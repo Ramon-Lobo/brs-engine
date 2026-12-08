@@ -5,6 +5,7 @@
  *
  *  Licensed under the MIT License. See LICENSE in the repository root for license information.
  *--------------------------------------------------------------------------------------------*/
+import * as os from "node:os";
 import * as path from "node:path";
 import { Worker } from "node:worker_threads";
 import { ImageData as NodeImageData } from "canvas";
@@ -49,6 +50,14 @@ export interface ExecuteAppOptions {
     sharedBuffer?: SharedArrayBuffer;
     /** Absolute path to the engine bundle used as the worker entry. Defaults to this bundle. */
     workerEntry?: string;
+    /**
+     * Size, in MB, of the app thread's V8 young generation (the whole generation, i.e. 3 semi-spaces, passed as
+     * `resourceLimits.maxYoungGenerationSizeMb`). A larger young generation means fewer scavenges and less GC
+     * CPU on allocation-heavy apps, at the cost of resident memory. Only the app thread is sized: Task threads
+     * keep V8's default. `0` keeps V8's default for the app thread too; when unset the value comes from the
+     * `BRS_YOUNG_GEN_MB` environment variable, then from {@link defaultYoungGenerationMb}.
+     */
+    youngGenerationMb?: number;
 }
 
 export interface AppResult {
@@ -86,6 +95,53 @@ function notifyAll(eventName: string, eventData?: any) {
     for (const [_id, callback] of observers) {
         callback(eventName, eventData);
     }
+}
+
+/** Environment variable that overrides the app thread's young generation size (MB, `0` = V8 default). */
+export const YOUNG_GEN_ENV = "BRS_YOUNG_GEN_MB";
+
+/**
+ * Default young generation size (MB) for the app thread, scaled with the memory the process may use: runners
+ * with little memory keep V8's default (`0`), larger ones get a bigger young generation.
+ * @param memoryBytes Usable memory: the smaller of physical memory and the container (cgroup) limit
+ * @returns Size in MB, `0` meaning "V8 default"
+ */
+export function defaultYoungGenerationMb(memoryBytes: number): number {
+    const gb = memoryBytes / 1024 ** 3;
+    if (gb >= 16) {
+        return 96;
+    }
+    if (gb >= 8) {
+        return 48;
+    }
+    return 0;
+}
+
+/**
+ * Resolves the young generation size for the app thread: explicit option, then the `BRS_YOUNG_GEN_MB` environment
+ * variable, then the memory-scaled default.
+ * @param explicit Value of {@link ExecuteAppOptions.youngGenerationMb}
+ * @param env Environment to read the override from
+ * @param memoryBytes Usable memory in bytes (defaults to the host's physical or container-limited memory)
+ * @returns Size in MB, or `undefined` to keep V8's default
+ */
+export function resolveYoungGenerationMb(
+    explicit?: number,
+    env: NodeJS.ProcessEnv = process.env,
+    memoryBytes?: number
+): number | undefined {
+    let value = explicit;
+    if (value === undefined && env[YOUNG_GEN_ENV] !== undefined && env[YOUNG_GEN_ENV] !== "") {
+        value = Number(env[YOUNG_GEN_ENV]);
+    }
+    if (value === undefined) {
+        const constrained = typeof process.constrainedMemory === "function" ? process.constrainedMemory() : 0;
+        const physical = os.totalmem();
+        // constrainedMemory() is 0 or a huge number when there is no cgroup limit
+        const usable = memoryBytes ?? (constrained > 0 && constrained < physical ? constrained : physical);
+        value = defaultYoungGenerationMb(usable);
+    }
+    return Number.isFinite(value) && value > 0 ? Math.floor(value) : undefined;
 }
 
 // App worker state
@@ -140,7 +196,13 @@ export async function executeApp(payload: AppPayload, options?: ExecuteAppOption
         // console output from inside the worker (engine diagnostics, third-party libraries)
         // must reach the host as an event, never the terminal directly — in frame-rendering
         // modes a stray write lands inside the frame region and flickers the screen.
-        appWorker = new Worker(workerEntry, { stdout: true, stderr: true });
+        // Only this thread's young generation is sized (see ExecuteAppOptions.youngGenerationMb).
+        const youngMb = resolveYoungGenerationMb(options?.youngGenerationMb);
+        appWorker = new Worker(workerEntry, {
+            stdout: true,
+            stderr: true,
+            ...(youngMb ? { resourceLimits: { maxYoungGenerationSizeMb: youngMb } } : {}),
+        });
         trackWorkerLoad(appWorker);
         appWorker.stdout.on("data", (chunk: Buffer) => notifyAll("stdout", chunk.toString()));
         appWorker.stderr.on("data", (chunk: Buffer) => notifyAll("stderr", chunk.toString()));

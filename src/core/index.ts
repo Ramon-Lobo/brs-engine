@@ -243,7 +243,14 @@ function mergeModuleExports(target: Record<string, any>, source: ModuleNamespace
 /// #else
 import { isMainThread, parentPort } from "node:worker_threads";
 import { ImageData as NodeImageData } from "canvas";
-export { executeApp, subscribeHost, unsubscribeHost, terminateApp } from "../node/host";
+export {
+    executeApp,
+    subscribeHost,
+    unsubscribeHost,
+    terminateApp,
+    resolveYoungGenerationMb,
+    defaultYoungGenerationMb,
+} from "../node/host";
 export type { ExecuteAppOptions } from "../node/host";
 
 /**

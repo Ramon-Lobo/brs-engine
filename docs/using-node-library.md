@@ -408,6 +408,12 @@ brs.subscribeHost("my-app", (event, data) => {
   to control the running app; when omitted, the host creates one internally.
 - `options.workerEntry` — absolute path to the engine bundle used as the worker entry. Defaults
   to the installed `brs.node.js`; set it if you relocate or bundle the library.
+- `options.youngGenerationMb` — size in MB of the app thread's V8 young generation
+  (`resourceLimits.maxYoungGenerationSizeMb`). A larger young generation means fewer scavenges, so less
+  garbage-collection CPU on allocation-heavy apps (many SceneGraph nodes), at the cost of resident memory.
+  Only the app thread is sized: Task threads keep V8's default. `0` keeps V8's default for the app thread too.
+  When omitted, the `BRS_YOUNG_GEN_MB` environment variable is used, and when that is not set either the size
+  scales with the memory available to the process (physical memory, or the container limit when lower).
 
 Use `terminateApp(reason?, timeoutMs?)` to request a graceful exit of the running app. Only one
 app can run on the host at a time. Packaging (`.bpk` generation) is not supported through

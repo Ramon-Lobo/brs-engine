@@ -72,4 +72,37 @@ describe("worker host (executeApp)", { timeout: 30000 }, () => {
             brs.unsubscribeHost("test");
         }
     });
+
+    it("runs an app with the app thread's young generation sized explicitly", async () => {
+        const file = path.join(__dirname, "resources", "cachefs-relaunch.brs");
+        const payload = await brs.createPayloadFromFiles([file], deviceData);
+        const result = await brs.executeApp(payload, { youngGenerationMb: 32 });
+        expect(result.exitReason).toEqual("EXIT_USER_NAV");
+    });
+});
+
+describe("app thread young generation size", () => {
+    const GB = 1024 ** 3;
+
+    it("scales the default with the memory available and keeps V8's default on small runners", () => {
+        expect(brs.defaultYoungGenerationMb(2 * GB)).toBe(0);
+        expect(brs.defaultYoungGenerationMb(7.7 * GB)).toBe(0);
+        expect(brs.defaultYoungGenerationMb(8 * GB)).toBe(48);
+        expect(brs.defaultYoungGenerationMb(32 * GB)).toBe(96);
+    });
+
+    it("prefers the explicit option, then the environment, then the memory-scaled default", () => {
+        const env = { BRS_YOUNG_GEN_MB: "64" };
+        expect(brs.resolveYoungGenerationMb(16, env, 32 * GB)).toBe(16);
+        expect(brs.resolveYoungGenerationMb(undefined, env, 2 * GB)).toBe(64);
+        expect(brs.resolveYoungGenerationMb(undefined, {}, 32 * GB)).toBe(96);
+        expect(brs.resolveYoungGenerationMb(undefined, {}, 2 * GB)).toBeUndefined();
+    });
+
+    it("treats 0, negative and non-numeric values as V8's default", () => {
+        expect(brs.resolveYoungGenerationMb(0, {}, 32 * GB)).toBeUndefined();
+        expect(brs.resolveYoungGenerationMb(undefined, { BRS_YOUNG_GEN_MB: "0" }, 32 * GB)).toBeUndefined();
+        expect(brs.resolveYoungGenerationMb(undefined, { BRS_YOUNG_GEN_MB: "-4" }, 32 * GB)).toBeUndefined();
+        expect(brs.resolveYoungGenerationMb(undefined, { BRS_YOUNG_GEN_MB: "abc" }, 32 * GB)).toBeUndefined();
+    });
 });
