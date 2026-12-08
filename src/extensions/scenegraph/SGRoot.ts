@@ -53,10 +53,13 @@ export class SGRoot {
     private _resolution: string;
     private readonly _autoSub: { search: string; replace: string };
     private readonly _threads: Map<number, { task?: Task; info: ThreadInfo }>;
-    private readonly _timers: Timer[];
+    /** Running Timers in start order. A Set: O(1) membership, and safe to edit while it is walked. */
+    private readonly _timers: Set<Timer>;
     private _walkingTimers: boolean = false;
+    /** Timers released while a `processTimers` walk was running; dropped at its end unless restarted. */
+    private readonly _releasedTimers: Timer[] = [];
     private _clockMinute: number = Math.floor(sgClock.now() / 60000);
-    private readonly _animations: AnimationBase[];
+    private readonly _animations: Set<AnimationBase>;
     private readonly _transitions: Set<UITransition> = new Set();
     private _uiTransitionsEnabled: boolean = true;
     private readonly _sfx: (SoundEffect | undefined)[];
@@ -214,8 +217,9 @@ export class SGRoot {
         return this._sfx;
     }
 
+    /** A snapshot of the running Timers (start order). Not a hot path: `processTimers` walks the Set. */
     get timers(): readonly Timer[] {
-        return this._timers;
+        return Array.from(this._timers);
     }
 
     /** The wall-clock minute (ms / 60000) that node clocks (Overhang, Video) should show. */
@@ -223,8 +227,14 @@ export class SGRoot {
         return this._clockMinute;
     }
 
-    get animations(): AnimationBase[] {
-        return this._animations;
+    /** A snapshot of the running Animations (start order). Not a hot path: `processAnimations` walks the Set. */
+    get animations(): readonly AnimationBase[] {
+        return Array.from(this._animations);
+    }
+
+    /** The number of Timers and Animations the render loop ticks right now. */
+    get trackedCounts(): { timers: number; animations: number } {
+        return { timers: this._timers.size, animations: this._animations.size };
     }
 
     /**
@@ -365,8 +375,8 @@ export class SGRoot {
         this._nodeDefMap = new Map<string, ComponentDefinition>();
         this._componentLibraries = new Map<string, string>();
         this._sfx = [];
-        this._timers = [];
-        this._animations = [];
+        this._timers = new Set();
+        this._animations = new Set();
         this._threads = new Map();
         // Add Render thread by default
         this._threadId = 0;
@@ -490,8 +500,8 @@ export class SGRoot {
      */
     closeScreen(screen: RoSGScreen) {
         if (screen === this._screen) {
-            this._timers.length = 0;
-            this._animations.length = 0;
+            this._timers.clear();
+            this._animations.clear();
             this.clearTransitions();
         }
     }
@@ -793,8 +803,9 @@ export class SGRoot {
         let fired = false;
         this._walkingTimers = true;
         try {
-            // Walk the live array: a Timer started by a fire observer is appended and still checked in
-            // this pass. Releases made during the walk are deferred to the end of it.
+            // Walk the live Set: a Timer started by a fire observer is appended and still checked in
+            // this pass. Releases made during the walk are deferred to the end of it, so a Timer that
+            // stops and restarts itself is not visited twice.
             for (const timer of this._timers) {
                 if (timer.active && timer.checkFire()) {
                     fired = true;
@@ -804,15 +815,13 @@ export class SGRoot {
             this._walkingTimers = false;
         }
         // Only a fire runs code that can release a timer, so a pass with no fire has nothing to drop.
-        if (fired) {
-            let kept = 0;
-            for (const timer of this._timers) {
-                if (timer.active) {
-                    this._timers[kept] = timer;
-                    kept++;
+        if (this._releasedTimers.length > 0) {
+            for (const timer of this._releasedTimers) {
+                if (!timer.active) {
+                    this._timers.delete(timer);
                 }
             }
-            this._timers.length = kept;
+            this._releasedTimers.length = 0;
         }
         return fired;
     }
@@ -836,9 +845,7 @@ export class SGRoot {
      * @param timer Timer whose control was set to "start"
      */
     trackTimer(timer: Timer) {
-        if (!this._timers.includes(timer)) {
-            this._timers.push(timer);
-        }
+        this._timers.add(timer);
     }
 
     /**
@@ -848,12 +855,26 @@ export class SGRoot {
      */
     releaseTimer(timer: Timer) {
         if (this._walkingTimers) {
+            this._releasedTimers.push(timer);
             return;
         }
-        const index = this._timers.indexOf(timer);
-        if (index > -1) {
-            this._timers.splice(index, 1);
-        }
+        this._timers.delete(timer);
+    }
+
+    /**
+     * Tracks a running Animation so processAnimations ticks it.
+     * @param animation Animation that entered the running state
+     */
+    trackAnimation(animation: AnimationBase) {
+        this._animations.add(animation);
+    }
+
+    /**
+     * Stops tracking an Animation that stopped or paused. Safe during processAnimations.
+     * @param animation Animation that is no longer running
+     */
+    releaseAnimation(animation: AnimationBase) {
+        this._animations.delete(animation);
     }
 
     /**
@@ -939,6 +960,7 @@ export class SGRoot {
     processAnimations(): boolean {
         let updated = false;
         for (const animation of this._animations) {
+            // A Set tolerates an animation stopping itself (or starting another) while it is walked.
             if (animation.tick()) {
                 updated = true;
             }
