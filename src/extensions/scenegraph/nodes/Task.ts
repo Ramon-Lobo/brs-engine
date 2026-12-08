@@ -913,7 +913,23 @@ export class Task extends Node {
         if (this.funcNames.size === 0) {
             return;
         }
-        this.callFuncM = buildCallFuncSnapshot(this.m);
+        const previous = this.callFuncM;
+        const snapshot = buildCallFuncSnapshot(this.m);
+        // The Task owns its snapshot, like a node owns its `m` (see `adoptM`): each callFunc
+        // dispatch takes and drops a reference while it runs, and without the owner's reference
+        // the count would fall to zero at every exit and dispose what the snapshot holds again.
+        snapshot.addReference();
+        this.callFuncM = snapshot;
+        previous?.removeReference();
+    }
+
+    dispose() {
+        const snapshot = this.callFuncM;
+        if (snapshot) {
+            this.callFuncM = undefined;
+            snapshot.removeReference();
+        }
+        super.dispose();
     }
 
     /**
