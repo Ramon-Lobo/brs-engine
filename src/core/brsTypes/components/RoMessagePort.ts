@@ -15,9 +15,68 @@ const IdlePauseMs = 0.2;
  *  Distinct from `0`, which by convention (see `wait()` below) means "block indefinitely". */
 export const PORT_NO_WAIT = -1;
 
+/**
+ * FIFO of events with O(1) amortized dequeue. `Array.shift()` moves the whole backlog on every call once the array
+ * is large (a Task that cannot keep up with a field that fires on every statement, as code coverage does), which
+ * made draining a backlog of N events cost N squared.
+ */
+class EventQueue {
+    private items: BrsEvent[] = [];
+    private head = 0;
+
+    get length(): number {
+        return this.items.length - this.head;
+    }
+
+    push(event: BrsEvent) {
+        this.items.push(event);
+    }
+
+    /** The oldest event, which stays queued. */
+    peek(): BrsEvent | undefined {
+        return this.items[this.head];
+    }
+
+    shift(): BrsEvent | undefined {
+        if (this.head >= this.items.length) {
+            return undefined;
+        }
+        const event = this.items[this.head];
+        this.items[this.head++] = undefined as unknown as BrsEvent;
+        if (this.head === this.items.length) {
+            this.items.length = 0;
+            this.head = 0;
+        } else if (this.head >= 1024 && this.head * 2 >= this.items.length) {
+            // Half of the array is consumed slots: drop them once, not on every call
+            this.items.splice(0, this.head);
+            this.head = 0;
+        }
+        return event;
+    }
+
+    clear() {
+        this.items.length = 0;
+        this.head = 0;
+    }
+
+    /** Removes and returns, in order, the events matching the predicate; the rest stay queued in order. */
+    drain(predicate: (event: BrsEvent) => boolean): BrsEvent[] {
+        const drained: BrsEvent[] = [];
+        const kept: BrsEvent[] = [];
+        for (let i = this.head; i < this.items.length; i++) {
+            (predicate(this.items[i]) ? drained : kept).push(this.items[i]);
+        }
+        if (drained.length > 0) {
+            this.items = kept;
+            this.head = 0;
+        }
+        return drained;
+    }
+}
+
 export class RoMessagePort extends BrsComponent implements BrsValue {
     readonly kind = ValueKind.Object;
-    private readonly messageQueue: BrsEvent[];
+    private readonly messageQueue: EventQueue;
     private readonly callbackQueue: Function[];
     private readonly callbackMap: Map<string, Function>;
     /** No longer reachable by any script (see `detach`): pushed messages are dropped. */
@@ -28,7 +87,7 @@ export class RoMessagePort extends BrsComponent implements BrsValue {
         this.registerMethods({
             ifMessagePort: [this.waitMessage, this.getMessage, this.peekMessage],
         });
-        this.messageQueue = [];
+        this.messageQueue = new EventQueue();
         this.callbackQueue = [];
         this.callbackMap = new Map();
     }
@@ -45,7 +104,7 @@ export class RoMessagePort extends BrsComponent implements BrsValue {
      */
     detach() {
         this.detached = true;
-        this.messageQueue.length = 0;
+        this.messageQueue.clear();
     }
 
     /** Whether the port was detached, so a message built for it would be dropped. */
@@ -58,14 +117,7 @@ export class RoMessagePort extends BrsComponent implements BrsValue {
      * Events not matching stay queued.
      */
     drainMessages(predicate: (event: BrsEvent) => boolean): BrsEvent[] {
-        const drained: BrsEvent[] = [];
-        for (let i = 0; i < this.messageQueue.length; i++) {
-            if (predicate(this.messageQueue[i])) {
-                drained.push(...this.messageQueue.splice(i, 1));
-                i--;
-            }
-        }
-        return drained;
+        return this.messageQueue.drain(predicate);
     }
 
     pushCallback(callback: Function) {
@@ -203,7 +255,7 @@ export class RoMessagePort extends BrsComponent implements BrsValue {
             this.runMessageLoopHooks(interpreter);
             this.updateMessageQueue(interpreter, PORT_NO_WAIT);
             if (this.messageQueue.length > 0) {
-                return this.messageQueue[0];
+                return this.messageQueue.peek() as BrsEvent;
             }
             if (this.callbackQueue.length > 0) {
                 const callback = this.callbackQueue.shift();
