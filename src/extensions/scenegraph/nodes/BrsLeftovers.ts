@@ -19,8 +19,9 @@ import { SGNodeType } from ".";
  * - `mark` (read only): `action = "mark"` stores the current start counter here.
  * - `action`: `"mark"`, `"report"` (the items started after `mark` and still running) or `"stop"` (the same
  *   items, stopped without notifying observers). Writing it fills `result`.
- * - `result`: `{ timers, animations, tasks, total, stopped, items: [{ kind, type, id, label }] }`, or the same for
- *   what was stopped.
+ * - `result`: `{ timers, animations, tasks, total, stopped, items: [{ kind, type, id, label, file, line }] }`, or the
+ *   same for what was stopped. `file` and `line` name the statement that started the item (the interpreter's
+ *   location at that moment) and are absent when the interpreter had none.
  */
 export class BrsLeftovers extends Node {
     static readonly defaultFields: FieldModel[] = [
@@ -60,11 +61,13 @@ export class BrsLeftovers extends Node {
         const counts = { timer: 0, animation: 0, task: 0 };
         const items = found.map(({ kind, item }) => {
             counts[kind]++;
+            const located = item.startFile !== undefined && item.startLine !== undefined;
             return {
                 kind,
                 type: (item as Node).nodeSubtype,
                 id: String((item as Node).getValueJS("id") ?? ""),
                 label: item.startLabel,
+                ...(located ? { file: item.startFile, line: item.startLine } : {}),
             };
         });
         if (stop) {

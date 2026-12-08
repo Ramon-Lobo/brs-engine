@@ -17,6 +17,8 @@ export class Timer extends Node {
     /** Set by `sgRoot.trackTimer` when the Timer starts (see `StartStamped`). */
     startSeq = 0;
     startLabel = "";
+    startFile?: string;
+    startLine?: number;
     private lastFireTime: number;
     private jsCallback?: Function;
 

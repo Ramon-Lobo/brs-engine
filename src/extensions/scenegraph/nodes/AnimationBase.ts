@@ -22,6 +22,8 @@ export abstract class AnimationBase extends Node {
     /** Set by `sgRoot.trackAnimation` when the animation starts (see `StartStamped`). */
     startSeq = 0;
     startLabel = "";
+    startFile?: string;
+    startLine?: number;
     private lastUpdateTime: number = 0;
     protected elapsedTime: number = 0;
     private delayRemaining: number = 0;
