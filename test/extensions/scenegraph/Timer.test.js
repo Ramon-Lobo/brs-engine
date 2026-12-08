@@ -266,3 +266,70 @@ describe("node clocks", () => {
         expect(overhang.clockText.getValueJS("text")).toBe("custom");
     });
 });
+
+/**
+ * The scene loop polls `processTimers` many times per frame, so a pass reads the clock once (again only after a
+ * fire) and reads `duration` straight from the field.
+ */
+describe("Timer polling", () => {
+    test("a pass with no fire reads the clock once, however many timers run", () => {
+        const timers = [createTimer(10, true), createTimer(20, true), createTimer(30, true)];
+        timers.forEach((timer) => setControl(timer, "start"));
+        let reads = 0;
+        sgClock.setSource({
+            now: () => fakeNow,
+            perfNow: () => {
+                reads++;
+                return fakeNow;
+            },
+        });
+        expect(sgRoot.processTimers()).toBe(false);
+        expect(reads).toBe(1);
+    });
+
+    test("the clock is read again after a fire, so a timer started by it sees a clock no older than its start", () => {
+        const next = createTimer(0);
+        const first = createTimer(1);
+        const reads = [];
+        first.setCallback(() => {
+            fakeNow += 5;
+            setControl(next, "start");
+        });
+        setControl(first, "start");
+        fakeNow += 1000;
+        sgClock.setSource({
+            now: () => fakeNow,
+            perfNow: () => {
+                reads.push(fakeNow);
+                return fakeNow;
+            },
+        });
+        expect(sgRoot.processTimers()).toBe(true);
+        expect(next.fires).toBe(1);
+        expect(first.fires).toBe(0);
+        expect(reads.length).toBeGreaterThanOrEqual(2);
+    });
+
+    test.each([
+        ["Float", () => new Float(0.5)],
+        ["Double", () => new core.Double(0.5)],
+        ["Int32", () => new core.Int32(1)],
+    ])("duration stored as %s is honored", (_name, make) => {
+        const timer = createTimer(1);
+        timer.setValue("duration", make());
+        setControl(timer, "start");
+        const ms = Number(make().getValue()) * 1000;
+        tick(ms - 1);
+        expect(timer.fires).toBe(0);
+        tick(1);
+        expect(timer.fires).toBe(1);
+    });
+
+    test("a stopped timer is never fired by checkFire", () => {
+        const timer = startTimer();
+        setControl(timer, "stop");
+        fakeNow += 5000;
+        expect(timer.checkFire(fakeNow)).toBe(false);
+        expect(timer.fires).toBe(0);
+    });
+});

@@ -1,4 +1,4 @@
-import { AAMember, BrsInvalid, BrsString, BrsType, isBrsString } from "brs-engine";
+import { AAMember, BrsInvalid, BrsString, BrsType, isBrsString, ValueKind } from "brs-engine";
 import { Node } from "./Node";
 import { sgRoot } from "../SGRoot";
 import { sgClock } from "../SGClock";
@@ -60,10 +60,18 @@ export class Timer extends Node {
         this.jsCallback = callback;
     }
 
-    checkFire() {
-        const now = sgClock.perfNow();
-        const duration = this.getValueJS("duration") as number;
-        if (this.active && (now - this.lastFireTime) / 1000 >= duration) {
+    /**
+     * Checks whether this Timer is due and, if so, fires it.
+     * @param now The clock reading for this pass (`sgClock.perfNow()`); `SGRoot.processTimers` reads the clock once
+     * per pass and again after each fire, instead of once per Timer per poll.
+     * @returns True if the Timer fired
+     */
+    checkFire(now: number = sgClock.perfNow()) {
+        if (!this.active) {
+            return false;
+        }
+        const duration = this.readDuration();
+        if ((now - this.lastFireTime) / 1000 >= duration) {
             this.lastFireTime = now;
             this.active = this.getValueJS("repeat") as boolean;
             this.fields.get("fire")?.setValue(BrsInvalid.Instance);
@@ -78,5 +86,20 @@ export class Timer extends Node {
             return true;
         }
         return false;
+    }
+
+    /**
+     * Reads `duration` without the string/boxing round trip of `getValueJS`: this runs for every running Timer on
+     * every poll of the scene loop (the frame-cap wait spins on it), so the plain number case is read directly.
+     */
+    private readDuration(): number {
+        const value = this.resolveField("duration")?.getValue();
+        if (
+            value &&
+            (value.kind === ValueKind.Float || value.kind === ValueKind.Double || value.kind === ValueKind.Int32)
+        ) {
+            return value.getValue();
+        }
+        return this.getValueJS("duration") as number;
     }
 }
