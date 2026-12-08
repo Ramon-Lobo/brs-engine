@@ -328,6 +328,10 @@ export class Interpreter implements Expr.Visitor<BrsType>, Stmt.Visitor<BrsType>
         let originalEnvironment = this._environment;
         let newEnv = environment ?? this._environment.createSubEnvironment();
         let retValue: BrsComponent | undefined = undefined;
+        if (environment) {
+            // an environment that is entered again keeps the references the exit below releases
+            newEnv.addReferences();
+        }
         try {
             this._environment = newEnv;
             const returnValue = func(this);

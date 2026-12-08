@@ -113,7 +113,15 @@ export class Environment {
     public setM(newMPointer: RoAssociativeArray, updateFunction: boolean = true): void {
         this.mPointer = newMPointer;
         if (updateFunction) {
-            this.function.set("m", this.mPointer);
+            // Keep the function scope's reference balanced: it is released again on function exit
+            const current = this.function.get("m");
+            if (current !== newMPointer) {
+                newMPointer.addReference();
+                this.function.set("m", newMPointer);
+                if (current instanceof BrsComponent) {
+                    current.removeReference();
+                }
+            }
         }
     }
 
@@ -155,6 +163,19 @@ export class Environment {
                 break;
             default:
                 break;
+        }
+    }
+
+    /**
+     * Takes a reference on every BrsComponent in function scope.
+     * Used when a function scope that outlives one run (an explicit environment passed to
+     * `inSubEnv`) is entered again, because `removeReferences` releases them on every exit.
+     */
+    public addReferences() {
+        for (const value of this.function.values()) {
+            if (value instanceof BrsComponent) {
+                value.addReference();
+            }
         }
     }
 
