@@ -20,8 +20,7 @@
 import * as fs from "node:fs";
 import * as http from "node:http";
 import * as https from "node:https";
-import * as crypto from "node:crypto";
-import { spawn } from "node:child_process";
+import { spawnSync } from "node:child_process";
 
 /**
  * `XMLHttpRequest` constructor.
@@ -32,6 +31,69 @@ import { spawn } from "node:child_process";
  *
  * @param {Object} opts optional "options" object
  */
+
+/** Largest response (headers line plus body) a synchronous request accepts; bigger ones fail with a 503 error. */
+const SYNC_MAX_RESPONSE_BYTES = 1024 * 1024 * 1024;
+/** Safety net for a synchronous request that never answers (the previous implementation waited forever). */
+const SYNC_TIMEOUT_MS = 5 * 60 * 1000;
+
+/**
+ * Script run by the child Node process of a synchronous request. Reads the request description from stdin
+ * ({ options, ssl, url, body (base64 | null) }) and writes the response to stdout: a JSON line
+ * ({ statusCode, headers }) followed by the raw body bytes, or "NODE-XMLHTTPREQUEST-ERROR:" plus a JSON error.
+ * It follows HTTP redirects (301/302/303/307/308), switching protocol (http<->https), updating the Host header and
+ * demoting 303 to GET, because this synchronous path backs download() for images and many CDNs 302-redirect.
+ */
+const SYNC_HELPER_SCRIPT = String.raw`
+const http = require('http'), https = require('https');
+const tlsKeys = ['pfx','key','passphrase','cert','ca','ciphers','rejectUnauthorized'];
+const maxRedirects = 10;
+function finish(payload) { process.stdout.write(payload, function() { process.exit(0); }); }
+function fail(error) { finish('NODE-XMLHTTPREQUEST-ERROR:' + JSON.stringify(error)); }
+const input = [];
+process.stdin.on('data', function(c) { input.push(c); });
+process.stdin.on('end', function() {
+    const req = JSON.parse(Buffer.concat(input).toString('utf8'));
+    const initialOptions = req.options;
+    function send(options, ssl, currentUrl, redirectsLeft, body) {
+        const doRequest = ssl ? https.request : http.request;
+        const request = doRequest(options, function(response) {
+            const sc = response.statusCode;
+            const loc = response.headers.location;
+            if ((sc === 301 || sc === 302 || sc === 303 || sc === 307 || sc === 308) && loc) {
+                response.resume();
+                if (redirectsLeft <= 0) { fail({ message: 'Too many redirects' }); return; }
+                const u = new URL(loc, currentUrl);
+                const nextSsl = u.protocol === 'https:';
+                const headers = Object.assign({}, options.headers);
+                headers.Host = u.host;
+                const isGet = sc === 303;
+                if (isGet) { delete headers['Content-Length']; delete headers['content-length']; }
+                const nextOptions = {
+                    hostname: u.hostname,
+                    port: u.port || (nextSsl ? 443 : 80),
+                    path: u.pathname + u.search,
+                    method: isGet ? 'GET' : options.method,
+                    headers: headers
+                };
+                for (const k of tlsKeys) { if (initialOptions[k] !== undefined) nextOptions[k] = initialOptions[k]; }
+                send(nextOptions, nextSsl, u.href, redirectsLeft - 1, isGet ? null : body);
+                return;
+            }
+            const chunks = [];
+            response.on('data', function(chunk) { chunks.push(Buffer.from(chunk)); });
+            response.on('end', function() {
+                const head = JSON.stringify({ statusCode: response.statusCode, headers: response.headers });
+                finish(Buffer.concat([Buffer.from(head + '\n', 'utf8')].concat(chunks)));
+            });
+            response.on('error', function(error) { fail(error); });
+        }).on('error', function(error) { fail(error); });
+        if (body) { request.write(body); }
+        request.end();
+    }
+    send(initialOptions, req.ssl, req.url, maxRedirects, req.body ? Buffer.from(req.body, 'base64') : null);
+});
+`;
 
 // Set some default headers
 const defaultHeaders = {
@@ -525,99 +587,54 @@ export class XMLHttpRequest {
             this.dispatchEvent("loadstart");
         } else {
             // Synchronous
-            // Create a temporary file for communication with the other Node process
-            const contentFile = `.node-xhr-content-${crypto.randomUUID()}`;
-            const syncFile = `.node-xhr-sync-${crypto.randomUUID()}`;
-            fs.writeFileSync(syncFile, "", "utf8");
-            // The request body (if any) embedded as a single-quoted JS string literal.
-            const bodyLiteral = data
-                ? "'" +
-                  JSON.stringify(data)
-                      .slice(1, -1)
-                      .replaceAll("'", String.raw`\'`) +
-                  "'"
-                : "null";
-            // The async request the other Node process executes. It follows HTTP
-            // redirects (301/302/303/307/308) — switching protocol (http<->https),
-            // updating the Host header, and demoting 303 to GET — because this
-            // synchronous path backs download() for images and many CDNs 302-redirect.
-            const execString = `
-                const http = require('http'), https = require('https'), fs = require('fs');
-                const contentFile = ${JSON.stringify(contentFile)};
-                const syncFile = ${JSON.stringify(syncFile)};
-                const initialOptions = ${JSON.stringify(options)};
-                const initialSsl = ${ssl ? "true" : "false"};
-                const initialUrl = ${JSON.stringify(this._settings.url)};
-                const tlsKeys = ['pfx','key','passphrase','cert','ca','ciphers','rejectUnauthorized'];
-                const maxRedirects = 10;
-                let responseText = '';
-                let responseData = Buffer.alloc(0);
-                function finish(payload) { fs.writeFileSync(contentFile, payload, 'utf8'); fs.unlinkSync(syncFile); }
-                function fail(error) { finish('NODE-XMLHTTPREQUEST-ERROR:' + JSON.stringify(error)); }
-                function send(options, ssl, currentUrl, redirectsLeft, body) {
-                    const doRequest = ssl ? https.request : http.request;
-                    const req = doRequest(options, function(response) {
-                        const sc = response.statusCode;
-                        const loc = response.headers.location;
-                        if ((sc === 301 || sc === 302 || sc === 303 || sc === 307 || sc === 308) && loc) {
-                            response.resume();
-                            if (redirectsLeft <= 0) { fail({ message: 'Too many redirects' }); return; }
-                            const u = new URL(loc, currentUrl);
-                            const nextSsl = u.protocol === 'https:';
-                            const headers = Object.assign({}, options.headers);
-                            headers.Host = u.host;
-                            const isGet = sc === 303;
-                            if (isGet) { delete headers['Content-Length']; delete headers['content-length']; }
-                            const nextOptions = {
-                                hostname: u.hostname,
-                                port: u.port || (nextSsl ? 443 : 80),
-                                path: u.pathname + u.search,
-                                method: isGet ? 'GET' : options.method,
-                                headers: headers
-                            };
-                            for (const k of tlsKeys) { if (initialOptions[k] !== undefined) nextOptions[k] = initialOptions[k]; }
-                            send(nextOptions, nextSsl, u.href, redirectsLeft - 1, isGet ? null : body);
-                            return;
-                        }
-                        response.on('data', function(chunk) {
-                            const d = Buffer.from(chunk);
-                            responseText += d.toString('utf8');
-                            responseData = Buffer.concat([responseData, d]);
-                        });
-                        response.on('end', function() {
-                            finish(JSON.stringify({ err: null, data: { statusCode: response.statusCode, headers: response.headers, text: responseText, data: responseData.toString('base64') } }));
-                        });
-                        response.on('error', function(error) { fail(error); });
-                    }).on('error', function(error) { fail(error); });
-                    if (body) { req.write(body); }
-                    req.end();
-                }
-                send(initialOptions, initialSsl, initialUrl, maxRedirects, ${bodyLiteral});
-            `;
-            // Start the other Node Process, executing this string
-            const syncProc = spawn(process.argv[0], ["-e", execString]);
-            while (fs.existsSync(syncFile)) {
-                // Wait while the sync file is empty
-            }
-            this.responseText = fs.readFileSync(contentFile, "utf8");
-            // Kill the child process once the file has data
-            syncProc.stdin.end();
-            // Remove the temporary file
-            fs.unlinkSync(contentFile);
-            if (/^NODE-XMLHTTPREQUEST-ERROR:/.exec(this.responseText)) {
-                // If the file returned an error, handle it
-                const errorObj = JSON.parse(this.responseText.replace(/^NODE-XMLHTTPREQUEST-ERROR:/, ""));
+            // The request runs in a short-lived child Node process that the calling thread waits for with
+            // `spawnSync`: the OS blocks the thread (no busy-wait) and the child is reaped when it exits (no
+            // defunct processes). The request description travels on the child's stdin (so a large POST body never
+            // hits a command-line length limit, e.g. on Windows) and the response comes back on its stdout as one
+            // JSON header line followed by the raw body bytes (no base64 or duplicated text).
+            const input = JSON.stringify({
+                options,
+                ssl,
+                url: this._settings.url,
+                body: data ? Buffer.from(data).toString("base64") : null,
+            });
+            const child = spawnSync(process.execPath, ["-e", SYNC_HELPER_SCRIPT], {
+                input,
+                maxBuffer: SYNC_MAX_RESPONSE_BYTES,
+                timeout: SYNC_TIMEOUT_MS,
+                killSignal: "SIGKILL",
+                windowsHide: true,
+                stdio: ["pipe", "pipe", "pipe"],
+            });
+            const output: Buffer = Buffer.isBuffer(child.stdout) ? child.stdout : Buffer.alloc(0);
+            const errorPrefix = "NODE-XMLHTTPREQUEST-ERROR:";
+            const newline = output.indexOf(10);
+            if (
+                child.error ||
+                child.status !== 0 ||
+                (newline < 0 && !output.toString("utf8", 0, 64).startsWith(errorPrefix))
+            ) {
+                // The helper could not run, was killed (timeout, output too large) or died without answering
+                const reason = child.error?.message ?? child.stderr?.toString("utf8").trim() ?? "";
+                this.handleError(
+                    { message: reason || `Synchronous request failed (exit ${child.status ?? child.signal})` },
+                    503
+                );
+            } else if (output.toString("utf8", 0, errorPrefix.length) === errorPrefix) {
+                // The helper reported a request error (connection, protocol, too many redirects...)
+                const errorObj = JSON.parse(output.toString("utf8").slice(errorPrefix.length));
                 this.handleError(errorObj, 503);
             } else {
-                // If the file returned okay, parse its data and move to the DONE state
-                const resp = JSON.parse(this.responseText.replace(/^NODE-XMLHTTPREQUEST-STATUS:[0-9]*,(.*)/, "$1"));
-                this.status = resp.data.statusCode;
+                // Parse the response header line, the rest of the output is the body; move to the DONE state
+                const head = JSON.parse(output.toString("utf8", 0, newline));
+                const body = Buffer.from(output.subarray(newline + 1));
+                this.status = head.statusCode;
                 this._response = {
                     statusCode: this.status,
-                    headers: resp.data.headers,
+                    headers: head.headers,
                 };
-                this.responseText = resp.data.text;
-                this.response = Buffer.from(resp.data.data, "base64");
+                this.responseText = body.toString("utf8");
+                this.response = body as Buffer<ArrayBuffer>;
                 this.setState(this.DONE);
             }
         }
