@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component name="OrderScene" extends="Scene">
+<script type="text/brightscript"><![CDATA[
+sub init()
+    m.log = []
+    m.queue = CreateObject("roRenderThreadQueue")
+    m.queue.AddMessageHandler("msg", "onMsg")
+    m.t = CreateObject("roSGNode", "OrderTask")
+    m.t.observeField("seq", "onSeq")
+    m.t.control = "RUN"
+end sub
+sub onMsg(data)
+    m.log.push("post" + data.n.ToStr())
+    check()
+end sub
+sub onSeq()
+    m.log.push("set" + m.t.seq.ToStr())
+    check()
+end sub
+sub check()
+    if m.log.count() = 10 then
+        print "order: "; m.log.join(" ")
+        m.global.finished = true
+    end if
+end sub
+]]></script>
+</component>

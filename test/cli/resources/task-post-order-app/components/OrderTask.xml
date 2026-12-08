@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component name="OrderTask" extends="Task">
+<interface><field id="seq" type="integer" /></interface>
+<script type="text/brightscript"><![CDATA[
+sub init()
+    m.top.functionName = "work"
+end sub
+sub work()
+    q = CreateObject("roRenderThreadQueue")
+    for i = 1 to 5
+        q.PostMessage("msg", { n: i })
+        m.top.seq = i
+    end for
+end sub
+]]></script>
+</component>
