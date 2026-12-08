@@ -256,6 +256,8 @@ export class Task extends Node {
     /** Set when the task is activated on the render thread (see `StartStamped`). */
     startSeq = 0;
     startLabel = "";
+    startFile?: string;
+    startLine?: number;
     /** True when this instance runs on a dedicated worker thread. */
     inThread: boolean;
     /** Incrementing identifier for rendezvous acknowledgements. */

@@ -148,6 +148,33 @@ describe("BrsLeftovers", () => {
         expect(framework.getValueJS("control")).toBe("start");
     });
 
+    test("names the file and line of the statement that started each item", () => {
+        const saved = sgRoot._interpreter;
+        const at = (file, line) => ({ location: { file, start: { line, column: 1 }, end: { line, column: 9 } } });
+        const h = harness();
+        act(h, "mark");
+        try {
+            sgRoot._interpreter = at("pkg:/components/Widget.brs", 12);
+            startTimer();
+            sgRoot._interpreter = at("pkg:/source/tests/Thing.spec.brs", 40);
+            startAnimation();
+            // No usable location (line 0, or no file): the item is reported without one.
+            sgRoot._interpreter = at("", 5);
+            startTimer();
+            sgRoot._interpreter = at("pkg:/x.brs", 0);
+            startTimer();
+        } finally {
+            sgRoot._interpreter = saved;
+        }
+        const items = act(h, "report").items;
+        expect(items.map((i) => [i.kind, i.file, i.line])).toEqual([
+            ["timer", "pkg:/components/Widget.brs", 12],
+            ["timer", undefined, undefined],
+            ["timer", undefined, undefined],
+            ["animation", "pkg:/source/tests/Thing.spec.brs", 40],
+        ]);
+    });
+
     test("a Timer restarted after the mark counts as started after it", () => {
         const timer = startTimer();
         const h = harness();

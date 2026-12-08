@@ -294,4 +294,7 @@ export type FreshFieldState = {
 export interface StartStamped {
     startSeq: number;
     startLabel: string;
+    /** File and line of the statement that started it; unset when the interpreter had no location. */
+    startFile?: string;
+    startLine?: number;
 }

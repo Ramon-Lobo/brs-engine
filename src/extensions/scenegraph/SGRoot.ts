@@ -961,6 +961,12 @@ export class SGRoot {
     stampStart(item: StartStamped) {
         item.startSeq = ++this._startSeq;
         item.startLabel = this._startLabel;
+        // The statement that started it: the interpreter's current location (two reads, nothing formatted).
+        const loc = this._interpreter?.location;
+        if (loc && loc.start.line > 0 && loc.file) {
+            item.startFile = loc.file;
+            item.startLine = loc.start.line;
+        }
     }
 
     /** The start counter now: everything started later has a higher `startSeq`. */
