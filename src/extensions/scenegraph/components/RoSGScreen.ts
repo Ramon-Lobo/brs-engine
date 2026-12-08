@@ -269,12 +269,17 @@ export class RoSGScreen extends BrsComponent implements BrsValue, BrsDraw2D, Dis
                 let timeStamp = Date.now();
                 while (timeStamp - this.lastMessage < this.maxMs) {
                     const fired = sgRoot.processTimers();
-                    if (fired) {
+                    // Serve what the Tasks asked for meanwhile (a field write waiting for its ack, a get, a
+                    // call): a thread blocked on the render thread should not wait for the end of the frame.
+                    // Without this each of those costs up to a whole frame period (16 ms at 60 fps), so a Task
+                    // that writes a field a thousand times, as a coverage-instrumented one does, took 15 s.
+                    const served = sgRoot.processTasks();
+                    if (fired || served) {
                         this.isDirty = true;
                     }
                     // Keep feeding Task fan-out slots as the tasks drain them. Runs no BrightScript.
                     const fanoutPending = sgRoot.flushFanouts();
-                    if (!fired && !fanoutPending) {
+                    if (!fired && !served && !fanoutPending) {
                         // Nothing to fire or feed: sleep a moment instead of spinning to the end of the frame
                         BrsDevice.idlePause(IdlePauseMs);
                     }

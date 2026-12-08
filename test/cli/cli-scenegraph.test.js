@@ -1681,6 +1681,27 @@ describe.concurrent("cli scenegraph", () => {
         ]);
     }, 60000);
 
+    it("Serves a Task's field writes during the render thread's frame wait, not once per frame", async () => {
+        let command = ["node", brsCliPath, "-r task-write-latency-app", "source/main.brs", "-c 0"].join(" ");
+
+        let { stdout } = await exec(command, {
+            cwd: path.join(__dirname, "resources"),
+        });
+        // A Task's write to its own field waits for the render thread to take it. The scene loop used to
+        // hold the thread for the rest of each frame after its task pass, so every write cost up to a
+        // frame period (16 ms at 60 fps): the first Task of a coverage-instrumented run, which writes one
+        // field per statement it executes, spent ~15 s on it. 400 writes now take well under a second.
+        expect(stdout.split("\n").map((line) => line.trimEnd())).toEqual([
+            "=== Task Write Latency ===",
+            "writes= 400",
+            "prompt=true",
+            "=== Task Write Latency Complete ===",
+            "------ Finished 'main.brs' execution [EXIT_USER_NAV] ------",
+            "",
+            "",
+        ]);
+    }, 60000);
+
     it("Runs a Task's XML onChange only on render, and keeps the Task's port out of render's m", async () => {
         let command = ["node", brsCliPath, "-r task-onchange-thread-app", "source/main.brs", "-c 0"].join(" ");
 
