@@ -225,12 +225,14 @@ export class Callable implements Brs.BrsValue, Brs.Boxable {
 
         let { signature, impl } = satisfiedSignature;
 
-        let mutableArgs = [...satisfiedSignature.coercedArgs];
+        // `coercedArgs` is built fresh by every `trySatisfySignature`, so this call owns it
+        const mutableArgs = satisfiedSignature.coercedArgs;
 
         return interpreter.inSubEnv((subInterpreter): Brs.BrsType | ReturnValue => {
             // first, we need to evaluate all of the parameter default values
             // and define them in a new environment
-            for (const [index, param] of signature.args.entries()) {
+            for (let index = 0; index < signature.args.length; index++) {
+                const param = signature.args[index];
                 if (param.defaultValue && mutableArgs[index] == null) {
                     mutableArgs[index] = subInterpreter.evaluate(param.defaultValue);
                 }
@@ -373,31 +375,39 @@ export class Callable implements Brs.BrsValue, Brs.Boxable {
     }
 
     private trySatisfySignature(sigAndImpl: SignatureAndImplementation, args: Brs.BrsType[]): SignatureSatisfaction {
-        let { signature, impl } = sigAndImpl;
-        let reasons: SignatureMismatch[] = [];
-        let requiredArgCount = signature.args.filter((arg) => !arg.defaultValue).length;
+        const { signature, impl } = sigAndImpl;
+        const reasons: SignatureMismatch[] = [];
+        const params = signature.args;
+        // Plain loops, no filter/slice/entries temporaries: this runs for every call the interpreter makes
+        // (and for every observer callback), so the allocations here are a measurable share of a busy app.
+        let requiredArgCount = 0;
+        for (let i = 0; i < params.length; i++) {
+            if (!params[i].defaultValue) {
+                requiredArgCount++;
+            }
+        }
 
         if (args.length < requiredArgCount) {
             reasons.push({
                 reason: MismatchReason.TooFewArguments,
-                expected: signature.args.length.toString(),
+                expected: params.length.toString(),
                 received: args.length.toString(),
             });
-        } else if (!signature.variadic && args.length > signature.args.length) {
+        } else if (!signature.variadic && args.length > params.length) {
             reasons.push({
                 reason: MismatchReason.TooManyArguments,
-                expected: signature.args.length.toString(),
+                expected: params.length.toString(),
                 received: args.length.toString(),
             });
         }
 
-        let coercedArgs = [...args];
-        const argsToCheck = signature.args.slice(0, Math.min(signature.args.length, args.length));
-        for (const [index, _value] of argsToCheck.entries()) {
-            let expected = signature.args[index];
-            let received = args[index];
+        const coercedArgs = args.slice();
+        const checked = Math.min(params.length, args.length);
+        for (let index = 0; index < checked; index++) {
+            const expected = params[index];
+            const received = args[index];
 
-            let coercedValue = tryCoerce(received, expected.type.kind);
+            const coercedValue = tryCoerce(received, expected.type.kind);
             if (coercedValue === undefined) {
                 reasons.push({
                     reason: MismatchReason.ArgumentTypeMismatch,
