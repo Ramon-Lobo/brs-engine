@@ -90,6 +90,36 @@ describe("per-thread old-generation caps", () => {
         expect(brs.resolveHeapMb(undefined, "BRS_COVERAGE_TASK_HEAP_MB", env)).toBeUndefined();
         expect(brs.resolveHeapMb(0, "BRS_APP_HEAP_MB", {})).toBeUndefined();
         expect(brs.resolveHeapMb(32, "BRS_APP_HEAP_MB", {})).toBeUndefined();
+        expect(brs.resolveHeapMb(64, "BRS_APP_HEAP_MB", {})).toBeUndefined();
+        expect(brs.resolveHeapMb(128, "BRS_APP_HEAP_MB", {})).toBe(128);
+    });
+
+    it("treats an explicit 0 as V8's default and lets it beat the environment variable", () => {
+        expect(brs.resolveHeapMb(0, "BRS_APP_HEAP_MB", { BRS_APP_HEAP_MB: "2048" })).toBeUndefined();
+    });
+
+    it("warns about a value it ignores, but not about 0 or an unset variable", () => {
+        const warnings = [];
+        const warn = (message) => warnings.push(message);
+        for (const bad of ["512MB", "abc", "0x100", "64", "-5"]) {
+            expect(brs.resolveHeapMb(undefined, "BRS_TASK_HEAP_MB", { BRS_TASK_HEAP_MB: bad }, warn)).toBeUndefined();
+        }
+        expect(warnings).toHaveLength(5);
+        expect(warnings[0]).toContain('BRS_TASK_HEAP_MB="512MB"');
+        expect(brs.resolveHeapMb(40, "BRS_TASK_HEAP_MB", {}, warn)).toBeUndefined();
+        expect(warnings).toHaveLength(6);
+        brs.resolveHeapMb(0, "BRS_TASK_HEAP_MB", {}, warn);
+        brs.resolveHeapMb(undefined, "BRS_TASK_HEAP_MB", {}, warn);
+        brs.resolveHeapMb(undefined, "BRS_TASK_HEAP_MB", { BRS_TASK_HEAP_MB: "" }, warn);
+        expect(warnings).toHaveLength(6);
+    });
+
+    it("spots a process-wide --max-old-space-size flag, on the command line or in NODE_OPTIONS", () => {
+        expect(brs.hasMaxOldSpaceFlag([], undefined)).toBe(false);
+        expect(brs.hasMaxOldSpaceFlag(["--max-old-space-size=4096"], undefined)).toBe(true);
+        expect(brs.hasMaxOldSpaceFlag([], "--foo --max-old-space-size=4096")).toBe(true);
+        expect(brs.hasMaxOldSpaceFlag([], "--max_old_space_size=512")).toBe(true);
+        expect(brs.hasMaxOldSpaceFlag(["--expose-gc"], "--max-semi-space-size=64")).toBe(false);
     });
 
     it("runs an app with the app and task caps set", async () => {
@@ -97,6 +127,28 @@ describe("per-thread old-generation caps", () => {
         const payload = await brs.createPayloadFromFiles([file], deviceData);
         const result = await brs.executeApp(payload, { appHeapMb: 512, taskHeapMb: 256, coverageTaskHeapMb: 128 });
         expect(result.exitReason).toEqual("EXIT_USER_NAV");
+    });
+});
+
+describe("a Task thread that runs out of memory", () => {
+    it("ends the app as crashed and reports the error instead of killing the host process", async () => {
+        const root = path.join(__dirname, "resources", "oom-task-app");
+        const payload = await brs.createPayloadFromFiles([], deviceData, undefined, root);
+        payload.extensions = [brs.SupportedExtension.SceneGraph];
+        payload.device.extensions = new Map([[brs.SupportedExtension.SceneGraph, "brs-sg.node.js"]]);
+        const events = [];
+        brs.subscribeHost("oom", (event, data) => {
+            if (event === "error" || event === "warning") {
+                events.push(String(data));
+            }
+        });
+        try {
+            const result = await brs.executeApp(payload, { taskHeapMb: 128 });
+            expect(result.exitReason).toEqual("EXIT_BRIGHTSCRIPT_CRASH");
+            expect(events.some((text) => text.includes("Task worker error") && /memory/i.test(text))).toBe(true);
+        } finally {
+            brs.unsubscribeHost("oom");
+        }
     });
 });
 
@@ -116,6 +168,17 @@ describe("app thread young generation size", () => {
         expect(brs.resolveYoungGenerationMb(undefined, env, 2 * GB)).toBe(64);
         expect(brs.resolveYoungGenerationMb(undefined, {}, 32 * GB)).toBe(96);
         expect(brs.resolveYoungGenerationMb(undefined, {}, 2 * GB)).toBeUndefined();
+    });
+
+    it("warns about a negative or non-numeric value, not about 0, and rejects 0x100", () => {
+        const warnings = [];
+        const warn = (message) => warnings.push(message);
+        brs.resolveYoungGenerationMb(undefined, { BRS_YOUNG_GEN_MB: "abc" }, 32 * GB, warn);
+        brs.resolveYoungGenerationMb(-4, {}, 32 * GB, warn);
+        expect(brs.resolveYoungGenerationMb(undefined, { BRS_YOUNG_GEN_MB: "0x100" }, 32 * GB, warn)).toBeUndefined();
+        expect(warnings).toHaveLength(3);
+        expect(brs.resolveYoungGenerationMb(0, { BRS_YOUNG_GEN_MB: "64" }, 32 * GB, warn)).toBeUndefined();
+        expect(warnings).toHaveLength(3);
     });
 
     it("treats 0, negative and non-numeric values as V8's default", () => {
