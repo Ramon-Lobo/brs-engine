@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component name="Tile" extends="Group">
+    <interface>
+        <field id="label" type="string" value="" onChange="onLabel" />
+        <field id="hits" type="integer" value="0" />
+        <function name="describe" />
+    </interface>
+    <children>
+        <Label id="text" />
+        <Rectangle id="bg" width="10" height="10" />
+    </children>
+    <script type="text/brightscript"><![CDATA[
+    sub init()
+        m.text = m.top.findNode("text")
+    end sub
+    sub onLabel()
+        m.text.text = m.top.label
+        m.top.hits = m.top.hits + 1
+    end sub
+    function describe() as string
+        return m.top.id + ":" + m.text.text + ":" + m.top.getChildCount().toStr()
+    end function
+    ]]></script>
+</component>

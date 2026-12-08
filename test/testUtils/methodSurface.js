@@ -55,14 +55,59 @@ function coreComponents(types) {
     };
 }
 
-module.exports = { methodSurface, coreComponents };
+/**
+ * The method surface of one node of every built-in SceneGraph type. Most types share one surface, so
+ * the result lists each distinct surface once and maps the type names to an index.
+ */
+function nodeSurfaces(scenegraph) {
+    const surfaces = [];
+    const keys = [];
+    const types = {};
+    for (const type of Object.values(scenegraph.SGNodeType)) {
+        let node;
+        try {
+            node = scenegraph.SGNodeFactory.createNode(type);
+        } catch (err) {
+            node = undefined;
+        }
+        if (!node || typeof node.getMethod !== "function") {
+            continue;
+        }
+        const surface = methodSurface(node);
+        const key = JSON.stringify(surface);
+        let index = keys.indexOf(key);
+        if (index < 0) {
+            index = keys.push(key) - 1;
+            surfaces.push(surface);
+        }
+        types[type] = index;
+    }
+    return { surfaces, types };
+}
+
+/** Mounts the common: volume some nodes (Video, dialogs) read while they are built. */
+function mountCommonVolume(core) {
+    const path = require("node:path");
+    const zip = require("node:fs").readFileSync(path.join(__dirname, "../../packages/scenegraph/assets/common.zip"));
+    core.BrsDevice.fileSystem.setup(zip.buffer, new ArrayBuffer(1024 * 1024), new ArrayBuffer(1024 * 1024));
+}
+
+module.exports = { methodSurface, coreComponents, nodeSurfaces, mountCommonVolume };
 
 if (require.main === module) {
     // node test/testUtils/methodSurface.js <path to brs.node.js> > test/brsTypes/resources/method-surface.json
-    const brs = require(require("node:path").resolve(process.argv[2]));
-    const out = {};
-    for (const [name, make] of Object.entries(coreComponents(brs.types))) {
-        out[name] = methodSurface(make());
+    // node test/testUtils/methodSurface.js --nodes <path to brs-sg.node.js> > test/extensions/scenegraph/resources/node-method-surface.json
+    const resolve = require("node:path").resolve;
+    if (process.argv[2] === "--nodes") {
+        const scenegraph = require(resolve(process.argv[3]));
+        mountCommonVolume(require("../../packages/node/bin/brs.node.js"));
+        process.stdout.write(JSON.stringify(nodeSurfaces(scenegraph), null, 1) + "\n");
+    } else {
+        const brs = require(resolve(process.argv[2]));
+        const out = {};
+        for (const [name, make] of Object.entries(coreComponents(brs.types))) {
+            out[name] = methodSurface(make());
+        }
+        process.stdout.write(JSON.stringify(out, null, 1) + "\n");
     }
-    process.stdout.write(JSON.stringify(out, null, 1) + "\n");
 }

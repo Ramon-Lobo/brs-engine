@@ -323,7 +323,7 @@ export class ContentNode extends Node {
                 args: [],
                 returns: ValueKind.Int32,
             },
-            impl: (interpreter: Interpreter) => {
+            impl: function (this: ContentNode, interpreter: Interpreter) {
                 const remote = this.rendezvousCall(interpreter, "count");
                 if (remote !== undefined) {
                     return remote;
@@ -343,7 +343,7 @@ export class ContentNode extends Node {
                 args: [],
                 returns: ValueKind.Object,
             },
-            impl: (interpreter: Interpreter) => {
+            impl: function (this: ContentNode, interpreter: Interpreter) {
                 const remote = this.rendezvousCall(interpreter, "keys");
                 if (remote !== undefined) {
                     return remote;
@@ -363,7 +363,7 @@ export class ContentNode extends Node {
                 args: [],
                 returns: ValueKind.Object,
             },
-            impl: (interpreter: Interpreter) => {
+            impl: function (this: ContentNode, interpreter: Interpreter) {
                 const remote = this.rendezvousCall(interpreter, "items");
                 if (remote !== undefined) {
                     return remote;
@@ -387,7 +387,7 @@ export class ContentNode extends Node {
                 args: [new StdlibArgument("fieldname", ValueKind.String)],
                 returns: ValueKind.Boolean,
             },
-            impl: (interpreter: Interpreter, fieldname: BrsString) => {
+            impl: function (this: ContentNode, interpreter: Interpreter, fieldname: BrsString) {
                 const remote = this.rendezvousCall(interpreter, "hasField", [fieldname]);
                 if (remote !== undefined) {
                     return remote;

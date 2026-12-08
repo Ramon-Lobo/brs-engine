@@ -1,0 +1,26 @@
+PROBE|start
+PROBE|read.array|error 2 Syntax Error.
+PROBE|readIndex.array|error 232 Attempt to use a non-numeric array index not allowed.
+PROBE|read.node|Invalid:invalid
+PROBE|readIndex.node|Invalid:invalid
+PROBE|read.aa|Invalid:invalid
+PROBE|readIndex.aa|Invalid:invalid
+PROBE|call.aa|1|3
+PROBE|shadow.aa|roString:mine
+PROBE|later.array|error 2 Syntax Error.|1|3
+PROBE|later.node|error 224 Function Call Operator ( ) attempted on non-function.
+PROBE|equal.same.array|error 2 Syntax Error.
+PROBE|equal.other.array|error 233 Use of uninitialized variable.
+PROBE|toStr.array|error 236 'Dot' Operator attempted with invalid BrightScript Component or interface reference.
+PROBE|equal.same.node|Boolean:true
+PROBE|equal.other.node|Boolean:true
+PROBE|toStr.node|invalid|invalid
+PROBE|getInterface|ifArray|ifEnum|ifSGNodeField|Invalid:invalid
+PROBE|findMemberFunction|ifArray|ifAssociativeArray|ifSGNodeDict|Invalid:invalid
+PROBE|interfaceCall|1|1|1
+PROBE|objFun|Integer:1
+PROBE|interfaceEqual|error 24 Type Mismatch. Operator "=" can't be applied to "ifArray" and "ifArray".
+PROBE|boxed.float|1.25|7.5
+PROBE|boxed.later|error 2 Syntax Error.
+PROBE|string.later|error 2 Syntax Error.
+PROBE|done

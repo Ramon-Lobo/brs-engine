@@ -1443,6 +1443,55 @@ describe.concurrent("cli scenegraph", () => {
         ]);
     }, 30000);
 
+    it("Node methods act on the node they are called on (methods are shared per node class)", async () => {
+        let command = ["node", brsCliPath, "-r node-methods-app", "source/main.brs", "-c 0"].join(" ");
+
+        let { stdout } = await exec(command, {
+            cwd: path.join(__dirname, "resources"),
+        });
+        // Children, fields, observers, AA-style access, callFunc, focus, interfaces and the http agent, each on
+        // several nodes of one class. The expected output was captured on the build where every node owned its
+        // own method Callables.
+        expect(stdout.split("\n").map((line) => line.trimEnd())).toEqual([
+            "=== Node Methods ===",
+            "children 2 1 2",
+            "subtype Group Label Poster Rectangle MainScene",
+            "parent a b",
+            "same truefalsetrue",
+            "later 2 2 2",
+            "identity truefalse",
+            "fields 1 7truefalse",
+            "types integer integer string",
+            "after 5 9 0.5",
+            "removed falsetruetrue",
+            "onScore a 6",
+            "onScore b 10",
+            "onScore b 100",
+            "content 5 6truetruetrue",
+            "keys change,description,focusable,focusedchild,id,title | change,description,focusable,focusedchild,id,title",
+            "lookup one two true",
+            "group counttruetruetrue",
+            "tree 1 0true",
+            "tiles t1:left:2 t2:right again:2 1 2",
+            "find right again left true",
+            "subtypes truefalse Group",
+            "clone right again  2false",
+            "focus truefalsetruefalse",
+            "rect 10 10",
+            "interfaces <Interface: ifSGNodeField><Interface: ifSGNodeChildren>invalid",
+            "member <Interface: ifSGNodeDict><Interface: ifAssociativeArray><Interface: ifHttpAgent>",
+            "filtered 2 2 6",
+            "agent truetrueroHttpAgent",
+            "agent set truetrueinvalid",
+            "removed 0 1",
+            "reparent a 1 3",
+            "=== Node Methods Complete ===",
+            "------ Finished 'main.brs' execution [EXIT_USER_NAV] ------",
+            "",
+            "",
+        ]);
+    }, 30000);
+
     it("Nested components keep callFunc, observer and child-field semantics (shared environments hold no host)", async () => {
         let command = ["node", brsCliPath, "-r nested-component-tree-app", "source/main.brs", "-c 0"].join(" ");
 
