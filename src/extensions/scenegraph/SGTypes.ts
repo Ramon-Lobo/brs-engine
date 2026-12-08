@@ -17,8 +17,10 @@ import type { Field } from "./nodes/Field";
 /** This interface is used to define a callback for field change notifications and events. */
 export interface BrsCallback {
     interpreter: Interpreter;
-    environment: Environment;
-    hostNode: Node;
+    /** Undefined once the node that registered the observer has been collected. */
+    readonly environment: Environment | undefined;
+    /** The node that registered the observer; undefined once it has been collected. */
+    readonly hostNode: Node | undefined;
     observer: Callable | RoMessagePort;
     eventParams: {
         fieldName: BrsString;
