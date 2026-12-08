@@ -57,7 +57,7 @@ export class RoString extends BrsComponent implements BrsValue, Comparable, Unbo
                 this.isEmpty,
                 this.format,
             ],
-            ifToStr: [new IfToStr(this).toStr],
+            ifToStr: [IfToStr.toStr()],
         });
     }
 
@@ -117,7 +117,7 @@ export class RoString extends BrsComponent implements BrsValue, Comparable, Unbo
                     args: [new StdlibArgument("s", ValueKind.String)],
                     returns: ValueKind.Void,
                 },
-                impl: (_, s: BrsString) => {
+                impl: function (this: RoString, _, s: BrsString) {
                     this.intrinsic = new BrsString(s.value);
                     return BrsInvalid.Instance;
                 },
@@ -127,7 +127,7 @@ export class RoString extends BrsComponent implements BrsValue, Comparable, Unbo
                     args: [new StdlibArgument("s", ValueKind.String), new StdlibArgument("len", ValueKind.Int32)],
                     returns: ValueKind.Void,
                 },
-                impl: (_, s: BrsString, len: Int32) => {
+                impl: function (this: RoString, _, s: BrsString, len: Int32) {
                     const length = len.getValue();
                     this.intrinsic = length <= 0 ? new BrsString("") : new BrsString(s.value.slice(0, length));
                     return BrsInvalid.Instance;
@@ -142,7 +142,9 @@ export class RoString extends BrsComponent implements BrsValue, Comparable, Unbo
                 args: [],
                 returns: ValueKind.String,
             },
-            impl: (_) => this.intrinsic,
+            impl: function (this: RoString, _) {
+                return this.intrinsic;
+            },
         });
     }
 
@@ -162,7 +164,7 @@ export class RoString extends BrsComponent implements BrsValue, Comparable, Unbo
                 ],
                 returns: ValueKind.String,
             },
-            impl: (_: Interpreter, ...args: BrsString[]) => {
+            impl: function (this: RoString, _: Interpreter, ...args: BrsString[]) {
                 let str = this.intrinsic.value;
                 let arg = 0;
                 const tokens = Array.from(new Set(str.match(/%([1-9])/g))).sort();
@@ -190,7 +192,7 @@ export class RoString extends BrsComponent implements BrsValue, Comparable, Unbo
                 args: [new StdlibArgument("s", ValueKind.String), new StdlibArgument("len", ValueKind.Int32)],
                 returns: ValueKind.Void,
             },
-            impl: (_, s: BrsString, len: Int32) => {
+            impl: function (this: RoString, _, s: BrsString, len: Int32) {
                 const length = len.getValue();
                 if (length > 0) {
                     this.intrinsic = this.intrinsic.concat(new BrsString(s.value.slice(0, length)));
@@ -207,7 +209,7 @@ export class RoString extends BrsComponent implements BrsValue, Comparable, Unbo
                 args: [],
                 returns: ValueKind.Int32,
             },
-            impl: (_) => {
+            impl: function (this: RoString, _) {
                 return new Int32(this.intrinsic.value.length);
             },
         });
@@ -220,7 +222,7 @@ export class RoString extends BrsComponent implements BrsValue, Comparable, Unbo
                 args: [new StdlibArgument("len", ValueKind.Int32)],
                 returns: ValueKind.String,
             },
-            impl: (_, len: Int32) => {
+            impl: function (this: RoString, _, len: Int32) {
                 return new BrsString(this.intrinsic.value.slice(0, len.getValue()));
             },
         });
@@ -233,7 +235,7 @@ export class RoString extends BrsComponent implements BrsValue, Comparable, Unbo
                 args: [new StdlibArgument("len", ValueKind.Int32)],
                 returns: ValueKind.String,
             },
-            impl: (_, len: Int32) => {
+            impl: function (this: RoString, _, len: Int32) {
                 const source = this.intrinsic.value;
                 const length = len.getValue();
                 return length <= 0 ? new BrsString("") : new BrsString(source.slice(-length));
@@ -253,7 +255,7 @@ export class RoString extends BrsComponent implements BrsValue, Comparable, Unbo
                     args: [new StdlibArgument("start_index", ValueKind.Int32)],
                     returns: ValueKind.String,
                 },
-                impl: (_, startIndex: Int32) => {
+                impl: function (this: RoString, _, startIndex: Int32) {
                     return new BrsString(this.intrinsic.value.slice(startIndex.getValue()));
                 },
             },
@@ -270,7 +272,7 @@ export class RoString extends BrsComponent implements BrsValue, Comparable, Unbo
                     ],
                     returns: ValueKind.String,
                 },
-                impl: (_, startIndex: Int32, numChars: Int32) => {
+                impl: function (this: RoString, _, startIndex: Int32, numChars: Int32) {
                     let source = this.intrinsic.value;
                     let start = Math.max(startIndex.getValue(), 0);
                     let length = Math.max(numChars.getValue(), 0);
@@ -289,7 +291,7 @@ export class RoString extends BrsComponent implements BrsValue, Comparable, Unbo
                     args: [new StdlibArgument("substring", ValueKind.String)],
                     returns: ValueKind.Int32,
                 },
-                impl: (_, substring: BrsString) => {
+                impl: function (this: RoString, _, substring: BrsString) {
                     return new Int32(this.intrinsic.value.indexOf(substring.value));
                 },
             },
@@ -305,7 +307,7 @@ export class RoString extends BrsComponent implements BrsValue, Comparable, Unbo
                     ],
                     returns: ValueKind.Int32,
                 },
-                impl: (_, startIndex: Int32, substring: BrsString) => {
+                impl: function (this: RoString, _, startIndex: Int32, substring: BrsString) {
                     if (substring.value === "") {
                         return new Int32(Math.max(0, startIndex.getValue()));
                     }
@@ -325,7 +327,7 @@ export class RoString extends BrsComponent implements BrsValue, Comparable, Unbo
                 args: [new StdlibArgument("from", ValueKind.String), new StdlibArgument("to", ValueKind.String)],
                 returns: ValueKind.String,
             },
-            impl: (_, from: BrsString, to: BrsString) => {
+            impl: function (this: RoString, _, from: BrsString, to: BrsString) {
                 if (from.value === "") {
                     return this.intrinsic;
                 }
@@ -348,7 +350,7 @@ export class RoString extends BrsComponent implements BrsValue, Comparable, Unbo
                 args: [],
                 returns: ValueKind.String,
             },
-            impl: (_) => {
+            impl: function (this: RoString, _) {
                 return new BrsString(this.intrinsic.value.trim());
             },
         });
@@ -361,7 +363,7 @@ export class RoString extends BrsComponent implements BrsValue, Comparable, Unbo
                 args: [],
                 returns: ValueKind.Int32,
             },
-            impl: (_) => {
+            impl: function (this: RoString, _) {
                 let int = Math.trunc(Number.parseFloat(this.intrinsic.value));
 
                 if (Number.isNaN(int)) {
@@ -381,7 +383,7 @@ export class RoString extends BrsComponent implements BrsValue, Comparable, Unbo
                 args: [],
                 returns: ValueKind.Float,
             },
-            impl: (_) => {
+            impl: function (this: RoString, _) {
                 let float = Number.parseFloat(this.intrinsic.value);
 
                 if (Number.isNaN(float)) {
@@ -404,7 +406,7 @@ export class RoString extends BrsComponent implements BrsValue, Comparable, Unbo
                 args: [new StdlibArgument("delim", ValueKind.String)],
                 returns: ValueKind.Object,
             },
-            impl: (_, delim: BrsString) => {
+            impl: function (this: RoString, _, delim: BrsString) {
                 let str = this.intrinsic.value;
                 let token: string[] = [];
                 let tokens: BrsType[] = [];
@@ -437,7 +439,7 @@ export class RoString extends BrsComponent implements BrsValue, Comparable, Unbo
                 args: [new StdlibArgument("separator", ValueKind.String)],
                 returns: ValueKind.Object,
             },
-            impl: (_, separator: BrsString) => {
+            impl: function (this: RoString, _, separator: BrsString) {
                 let parts;
                 if (separator.value === "") {
                     // split characters apart, preserving multi-character unicode structures
@@ -461,7 +463,7 @@ export class RoString extends BrsComponent implements BrsValue, Comparable, Unbo
                 args: [],
                 returns: ValueKind.String,
             },
-            impl: (_) => {
+            impl: function (this: RoString, _) {
                 return new BrsString(this.intrinsic.value.replaceAll(/(['"<>&])/g, String.raw`\$1`));
             },
         });
@@ -474,7 +476,7 @@ export class RoString extends BrsComponent implements BrsValue, Comparable, Unbo
                 args: [],
                 returns: ValueKind.String,
             },
-            impl: (_) => {
+            impl: function (this: RoString, _) {
                 return new BrsString(
                     // encoding courtesy of
                     // https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/encodeURIComponent#Description
@@ -494,7 +496,7 @@ export class RoString extends BrsComponent implements BrsValue, Comparable, Unbo
                 args: [],
                 returns: ValueKind.String,
             },
-            impl: (_) => {
+            impl: function (this: RoString, _) {
                 return new BrsString(decodeURIComponent(this.intrinsic.value));
             },
         });
@@ -507,7 +509,7 @@ export class RoString extends BrsComponent implements BrsValue, Comparable, Unbo
                 args: [],
                 returns: ValueKind.Boolean,
             },
-            impl: (_) => {
+            impl: function (this: RoString, _) {
                 return BrsBoolean.from(this.intrinsic.value.length === 0);
             },
         });
@@ -523,7 +525,7 @@ export class RoString extends BrsComponent implements BrsValue, Comparable, Unbo
                 args: [],
                 returns: ValueKind.String,
             },
-            impl: (_) => {
+            impl: function (this: RoString, _) {
                 return new BrsString(encodeURI(this.intrinsic.value));
             },
         });
@@ -539,7 +541,7 @@ export class RoString extends BrsComponent implements BrsValue, Comparable, Unbo
                 args: [],
                 returns: ValueKind.String,
             },
-            impl: (_) => {
+            impl: function (this: RoString, _) {
                 return new BrsString(decodeURI(this.intrinsic.value));
             },
         });
@@ -555,7 +557,7 @@ export class RoString extends BrsComponent implements BrsValue, Comparable, Unbo
                 args: [],
                 returns: ValueKind.String,
             },
-            impl: (_) => {
+            impl: function (this: RoString, _) {
                 return new BrsString(encodeURIComponent(this.intrinsic.value));
             },
         });
@@ -567,7 +569,7 @@ export class RoString extends BrsComponent implements BrsValue, Comparable, Unbo
                 args: [],
                 returns: ValueKind.String,
             },
-            impl: (_) => {
+            impl: function (this: RoString, _) {
                 return new BrsString(decodeURIComponent(this.intrinsic.value));
             },
         });
@@ -583,7 +585,7 @@ export class RoString extends BrsComponent implements BrsValue, Comparable, Unbo
                 ],
                 returns: ValueKind.Boolean,
             },
-            impl: (_: Interpreter, matchString: BrsString, position: Int32 | BrsInvalid) => {
+            impl: function (this: RoString, _: Interpreter, matchString: BrsString, position: Int32 | BrsInvalid) {
                 if (position instanceof BrsInvalid) {
                     return BrsBoolean.from(this.intrinsic.value.startsWith(matchString.value));
                 }
@@ -602,7 +604,7 @@ export class RoString extends BrsComponent implements BrsValue, Comparable, Unbo
                 ],
                 returns: ValueKind.Boolean,
             },
-            impl: (_: Interpreter, matchString: BrsString, position: Int32 | BrsInvalid) => {
+            impl: function (this: RoString, _: Interpreter, matchString: BrsString, position: Int32 | BrsInvalid) {
                 if (position instanceof BrsInvalid) {
                     return BrsBoolean.from(this.intrinsic.value.endsWith(matchString.value));
                 }
@@ -619,7 +621,7 @@ export class RoString extends BrsComponent implements BrsValue, Comparable, Unbo
                 variadic: true,
                 returns: ValueKind.String,
             },
-            impl: (interpreter: Interpreter, ...additionalArgs: BrsType[]) => {
+            impl: function (this: RoString, interpreter: Interpreter, ...additionalArgs: BrsType[]) {
                 // Documentation: https://developer.roku.com/docs/references/brightscript/language/format-strings.md
                 // Starting with the format keeps the array untyped: V8 clears the sign of a NaN stored in a numeric array.
                 const args: [string, ...any[]] = [this.intrinsic.value];

@@ -9,153 +9,160 @@ import { RuntimeError, RuntimeErrorDetail } from "../../error/BrsError";
 /**
  * BrightScript Interface ifArray
  * https://developer.roku.com/docs/references/brightscript/interfaces/ifarray.md
+ *
+ * Each method is a static getter that builds a method-style Callable: its implementation receives
+ * the component as `this` (see `Callable.isMethodStyle`), so one Callable serves every instance of
+ * the class that registers it.
  */
 export class IfArray {
-    private readonly component: BrsComponent & BrsArray;
-    private readonly name: string;
-
-    constructor(component: BrsComponent & BrsArray) {
-        this.component = component;
-        this.name = component.getComponentName();
+    static get peek(): Callable {
+        return new Callable("peek", {
+            signature: {
+                args: [],
+                returns: ValueKind.Dynamic,
+            },
+            impl: function (this: BrsComponent & BrsArray, _: Interpreter) {
+                return this.getValue().at(-1) ?? BrsInvalid.Instance;
+            },
+        });
     }
 
-    readonly peek = new Callable("peek", {
-        signature: {
-            args: [],
-            returns: ValueKind.Dynamic,
-        },
-        impl: (_: Interpreter) => {
-            return this.component.getValue().at(-1) ?? BrsInvalid.Instance;
-        },
-    });
+    static get pop(): Callable {
+        return new Callable("pop", {
+            signature: {
+                args: [],
+                returns: ValueKind.Dynamic,
+            },
+            impl: function (this: BrsComponent & BrsArray, _: Interpreter) {
+                return this.remove(this.tail()) || BrsInvalid.Instance;
+            },
+        });
+    }
 
-    readonly pop = new Callable("pop", {
-        signature: {
-            args: [],
-            returns: ValueKind.Dynamic,
-        },
-        impl: (_: Interpreter) => {
-            return this.component.remove(this.component.tail()) || BrsInvalid.Instance;
-        },
-    });
-
-    readonly push = new Callable("push", {
-        signature: {
-            args: [new StdlibArgument("talue", ValueKind.Dynamic)],
-            returns: ValueKind.Void,
-        },
-        impl: (interpreter: Interpreter, tvalue: BrsType) => {
-            const elements = this.component.getValue();
-            if (this.component.resizable || elements.length < this.component.maxSize) {
-                this.component.add(tvalue, true, "add");
-            } else {
-                BrsDevice.stderr.write(
-                    `warning,BRIGHTSCRIPT: ERROR: ${
-                        this.name
-                    }.Push: set ignored for index out of bounds on non-resizable array: ${interpreter.formatLocation()}`
-                );
-            }
-            return BrsInvalid.Instance;
-        },
-    });
-
-    readonly shift = new Callable("shift", {
-        signature: {
-            args: [],
-            returns: ValueKind.Dynamic,
-        },
-        impl: (_: Interpreter) => {
-            return this.component.remove(0) || BrsInvalid.Instance;
-        },
-    });
-
-    readonly unshift = new Callable("unshift", {
-        signature: {
-            args: [new StdlibArgument("tvalue", ValueKind.Dynamic)],
-            returns: ValueKind.Void,
-        },
-        impl: (interpreter: Interpreter, tvalue: BrsType) => {
-            const elements = this.component.getValue();
-            if (this.component.resizable || elements.length < this.component.maxSize) {
-                this.component.add(tvalue, false, "add");
-            } else {
-                BrsDevice.stderr.write(
-                    `warning,BRIGHTSCRIPT: ERROR: ${
-                        this.name
-                    }.Unshift: set ignored for index out of bounds on non-resizable array: ${interpreter.formatLocation()}`
-                );
-            }
-            return BrsInvalid.Instance;
-        },
-    });
-
-    readonly delete = new Callable("delete", {
-        signature: {
-            args: [new StdlibArgument("index", ValueKind.Int32)],
-            returns: ValueKind.Boolean,
-        },
-        impl: (_: Interpreter, index: Int32) => {
-            const idx = index.getValue();
-            // A hole (an entry never set) is still an entry: deleting it succeeds.
-            if (idx < 0 || idx >= this.component.getValue().length) {
-                return BrsBoolean.False;
-            }
-            this.component.remove(idx, true);
-            return BrsBoolean.True;
-        },
-    });
-
-    readonly count = new Callable("count", {
-        signature: {
-            args: [],
-            returns: ValueKind.Int32,
-        },
-        impl: (_: Interpreter) => {
-            return new Int32(this.component.getValue().length);
-        },
-    });
-
-    readonly clear = new Callable("clear", {
-        signature: {
-            args: [],
-            returns: ValueKind.Void,
-        },
-        impl: (_: Interpreter) => {
-            this.component.clear();
-            return BrsInvalid.Instance;
-        },
-    });
-
-    readonly append = new Callable("append", {
-        signature: {
-            args: [new StdlibArgument("array", ValueKind.Object)],
-            returns: ValueKind.Void,
-        },
-        impl: (interpreter: Interpreter, array: BrsComponent & BrsArray) => {
-            if (this.name !== array.getComponentName()) {
-                BrsDevice.stderr.write(
-                    `warning,BRIGHTSCRIPT: ERROR: ${
-                        this.name
-                    }.Append: invalid parameter type ${array.getComponentName()}: ${interpreter.formatLocation()}`
-                );
-                return BrsInvalid.Instance;
-            }
-            const comp = this.component;
-            const elem = comp.getValue();
-            if (comp.resizable || elem.length + array.getValue().length <= comp.maxSize) {
-                // don't copy "holes" where no value exists
-                const noGap: BrsType[] = [];
-                for (const element of array.getValue()) {
-                    if (element) {
-                        noGap.push(comp.addChildRef ? comp.addChildRef(element) : element);
-                    }
+    static get push(): Callable {
+        return new Callable("push", {
+            signature: {
+                args: [new StdlibArgument("talue", ValueKind.Dynamic)],
+                returns: ValueKind.Void,
+            },
+            impl: function (this: BrsComponent & BrsArray, interpreter: Interpreter, tvalue: BrsType) {
+                const elements = this.getValue();
+                if (this.resizable || elements.length < this.maxSize) {
+                    this.add(tvalue, true, "add");
+                } else {
+                    BrsDevice.stderr.write(
+                        `warning,BRIGHTSCRIPT: ERROR: ${this.getComponentName()}.Push: set ignored for index out of bounds on non-resizable array: ${interpreter.formatLocation()}`
+                    );
                 }
-                elem.push(...noGap);
-                this.component.updateNext(true, 0);
-            }
-            return BrsInvalid.Instance;
-        },
-    });
+                return BrsInvalid.Instance;
+            },
+        });
+    }
+
+    static get shift(): Callable {
+        return new Callable("shift", {
+            signature: {
+                args: [],
+                returns: ValueKind.Dynamic,
+            },
+            impl: function (this: BrsComponent & BrsArray, _: Interpreter) {
+                return this.remove(0) || BrsInvalid.Instance;
+            },
+        });
+    }
+
+    static get unshift(): Callable {
+        return new Callable("unshift", {
+            signature: {
+                args: [new StdlibArgument("tvalue", ValueKind.Dynamic)],
+                returns: ValueKind.Void,
+            },
+            impl: function (this: BrsComponent & BrsArray, interpreter: Interpreter, tvalue: BrsType) {
+                const elements = this.getValue();
+                if (this.resizable || elements.length < this.maxSize) {
+                    this.add(tvalue, false, "add");
+                } else {
+                    BrsDevice.stderr.write(
+                        `warning,BRIGHTSCRIPT: ERROR: ${this.getComponentName()}.Unshift: set ignored for index out of bounds on non-resizable array: ${interpreter.formatLocation()}`
+                    );
+                }
+                return BrsInvalid.Instance;
+            },
+        });
+    }
+
+    static get delete(): Callable {
+        return new Callable("delete", {
+            signature: {
+                args: [new StdlibArgument("index", ValueKind.Int32)],
+                returns: ValueKind.Boolean,
+            },
+            impl: function (this: BrsComponent & BrsArray, _: Interpreter, index: Int32) {
+                const idx = index.getValue();
+                // A hole (an entry never set) is still an entry: deleting it succeeds.
+                if (idx < 0 || idx >= this.getValue().length) {
+                    return BrsBoolean.False;
+                }
+                this.remove(idx, true);
+                return BrsBoolean.True;
+            },
+        });
+    }
+
+    static get count(): Callable {
+        return new Callable("count", {
+            signature: {
+                args: [],
+                returns: ValueKind.Int32,
+            },
+            impl: function (this: BrsComponent & BrsArray, _: Interpreter) {
+                return new Int32(this.getValue().length);
+            },
+        });
+    }
+
+    static get clear(): Callable {
+        return new Callable("clear", {
+            signature: {
+                args: [],
+                returns: ValueKind.Void,
+            },
+            impl: function (this: BrsComponent & BrsArray, _: Interpreter) {
+                this.clear();
+                return BrsInvalid.Instance;
+            },
+        });
+    }
+
+    static get append(): Callable {
+        return new Callable("append", {
+            signature: {
+                args: [new StdlibArgument("array", ValueKind.Object)],
+                returns: ValueKind.Void,
+            },
+            impl: function (this: BrsComponent & BrsArray, interpreter: Interpreter, array: BrsComponent & BrsArray) {
+                if (this.getComponentName() !== array.getComponentName()) {
+                    BrsDevice.stderr.write(
+                        `warning,BRIGHTSCRIPT: ERROR: ${this.getComponentName()}.Append: invalid parameter type ${array.getComponentName()}: ${interpreter.formatLocation()}`
+                    );
+                    return BrsInvalid.Instance;
+                }
+                const elem = this.getValue();
+                if (this.resizable || elem.length + array.getValue().length <= this.maxSize) {
+                    // don't copy "holes" where no value exists
+                    const noGap: BrsType[] = [];
+                    for (const element of array.getValue()) {
+                        if (element) {
+                            noGap.push(this.addChildRef ? this.addChildRef(element) : element);
+                        }
+                    }
+                    elem.push(...noGap);
+                    this.updateNext(true, 0);
+                }
+                return BrsInvalid.Instance;
+            },
+        });
+    }
 }
 
 /**
@@ -163,23 +170,18 @@ export class IfArray {
  * https://developer.roku.com/docs/references/brightscript/interfaces/ifarrayget.md
  */
 export class IfArrayGet {
-    readonly kind = ValueKind.Object;
-    private readonly component: BrsComponent & BrsCollection;
-
-    constructor(component: BrsComponent & BrsCollection) {
-        this.component = component;
+    static get getEntry(): Callable {
+        return new Callable("getEntry", {
+            signature: {
+                args: [new StdlibArgument("index", ValueKind.Dynamic)],
+                returns: ValueKind.Dynamic,
+            },
+            impl: function (this: BrsComponent & BrsCollection, interpreter: Interpreter, index: BrsType) {
+                toIntegerArg(interpreter, index);
+                return this.get(index);
+            },
+        });
     }
-
-    readonly getEntry = new Callable("getEntry", {
-        signature: {
-            args: [new StdlibArgument("index", ValueKind.Dynamic)],
-            returns: ValueKind.Dynamic,
-        },
-        impl: (interpreter: Interpreter, index: BrsType) => {
-            toIntegerArg(interpreter, index);
-            return this.component.get(index);
-        },
-    });
 }
 
 /**
@@ -187,24 +189,20 @@ export class IfArrayGet {
  * https://developer.roku.com/docs/references/brightscript/interfaces/ifarrayset.md
  */
 export class IfArraySet {
-    readonly kind = ValueKind.Object;
-    private readonly component: BrsComponent & BrsArray;
-
-    constructor(component: BrsComponent & BrsArray) {
-        this.component = component;
+    static get setEntry(): Callable {
+        return new Callable("setEntry", {
+            signature: {
+                args: [new StdlibArgument("index", ValueKind.Dynamic), new StdlibArgument("tvalue", ValueKind.Dynamic)],
+                returns: ValueKind.Void,
+            },
+            impl: function (this: BrsComponent & BrsArray, interpreter: Interpreter, index: BrsType, tvalue: BrsType) {
+                if (isWritableIndex(interpreter, this, index)) {
+                    this.set(index, tvalue, false, "add");
+                }
+                return BrsInvalid.Instance;
+            },
+        });
     }
-    readonly setEntry = new Callable("setEntry", {
-        signature: {
-            args: [new StdlibArgument("index", ValueKind.Dynamic), new StdlibArgument("tvalue", ValueKind.Dynamic)],
-            returns: ValueKind.Void,
-        },
-        impl: (interpreter: Interpreter, index: BrsType, tvalue: BrsType) => {
-            if (isWritableIndex(interpreter, this.component, index)) {
-                this.component.set(index, tvalue, false, "add");
-            }
-            return BrsInvalid.Instance;
-        },
-    });
 }
 
 /** The first index past the 32-bit `Integer` range; growing an array to it runs a device out of memory. */

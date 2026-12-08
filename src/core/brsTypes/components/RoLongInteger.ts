@@ -15,9 +15,13 @@ export class RoLongInteger extends BrsComponent implements BrsValue, Unboxable {
         super("roLongInteger");
 
         this.intrinsic = new Int64(isBrsNumber(initialValue) ? initialValue.getValue() : 0);
+    }
+
+    /** Built on the first method/interface lookup, once per class: the methods are shared by every instance. */
+    protected buildMethods() {
         this.registerMethods({
             ifLongInt: [this.getLongInt, this.setLongInt],
-            ifToStr: [new IfToStr(this).toStr],
+            ifToStr: [IfToStr.toStr()],
         });
     }
 
@@ -51,24 +55,28 @@ export class RoLongInteger extends BrsComponent implements BrsValue, Unboxable {
 
     // ---------- ifLongInt ----------
 
-    private readonly getLongInt = new Callable("getLongInt", {
-        signature: {
-            args: [],
-            returns: ValueKind.Int64,
-        },
-        impl: (_interpreter) => {
-            return this.intrinsic;
-        },
-    });
+    private get getLongInt(): Callable {
+        return new Callable("getLongInt", {
+            signature: {
+                args: [],
+                returns: ValueKind.Int64,
+            },
+            impl: function (this: RoLongInteger, _interpreter) {
+                return this.intrinsic;
+            },
+        });
+    }
 
-    private readonly setLongInt = new Callable("setLongInt", {
-        signature: {
-            args: [new StdlibArgument("value", ValueKind.Int64)],
-            returns: ValueKind.Void,
-        },
-        impl: (_interpreter, value: Int64) => {
-            this.intrinsic = value;
-            return BrsInvalid.Instance;
-        },
-    });
+    private get setLongInt(): Callable {
+        return new Callable("setLongInt", {
+            signature: {
+                args: [new StdlibArgument("value", ValueKind.Int64)],
+                returns: ValueKind.Void,
+            },
+            impl: function (this: RoLongInteger, _interpreter, value: Int64) {
+                this.intrinsic = value;
+                return BrsInvalid.Instance;
+            },
+        });
+    }
 }

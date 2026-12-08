@@ -1,0 +1,2937 @@
+{
+ "roAssociativeArray": {
+  "component": "roAssociativeArray",
+  "interfaces": [
+   {
+    "key": "ifassociativearray",
+    "name": "ifAssociativeArray",
+    "methods": [
+     "clear",
+     "delete",
+     "addreplace",
+     "count",
+     "doesexist",
+     "append",
+     "keys",
+     "values",
+     "items",
+     "lookup",
+     "lookupci",
+     "setmodecasesensitive"
+    ]
+   },
+   {
+    "key": "ifenum",
+    "name": "ifEnum",
+    "methods": [
+     "isempty",
+     "isnext",
+     "next",
+     "reset"
+    ]
+   }
+  ],
+  "methods": {
+   "clear": {
+    "name": "clear",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 11,
+      "variadic": false
+     }
+    ]
+   },
+   "delete": {
+    "name": "delete",
+    "signatures": [
+     {
+      "args": [
+       [
+        "str",
+        3,
+        null
+       ]
+      ],
+      "returns": 2,
+      "variadic": false
+     }
+    ]
+   },
+   "addreplace": {
+    "name": "addReplace",
+    "signatures": [
+     {
+      "args": [
+       [
+        "key",
+        3,
+        null
+       ],
+       [
+        "value",
+        10,
+        null
+       ]
+      ],
+      "returns": 11,
+      "variadic": false
+     }
+    ]
+   },
+   "count": {
+    "name": "count",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 4,
+      "variadic": false
+     }
+    ]
+   },
+   "doesexist": {
+    "name": "doesExist",
+    "signatures": [
+     {
+      "args": [
+       [
+        "str",
+        3,
+        null
+       ]
+      ],
+      "returns": 2,
+      "variadic": false
+     }
+    ]
+   },
+   "append": {
+    "name": "append",
+    "signatures": [
+     {
+      "args": [
+       [
+        "obj",
+        12,
+        null
+       ]
+      ],
+      "returns": 11,
+      "variadic": false
+     }
+    ]
+   },
+   "keys": {
+    "name": "keys",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 12,
+      "variadic": false
+     }
+    ]
+   },
+   "values": {
+    "name": "values",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 12,
+      "variadic": false
+     }
+    ]
+   },
+   "items": {
+    "name": "items",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 12,
+      "variadic": false
+     }
+    ]
+   },
+   "lookup": {
+    "name": "lookup",
+    "signatures": [
+     {
+      "args": [
+       [
+        "key",
+        3,
+        null
+       ]
+      ],
+      "returns": 10,
+      "variadic": false
+     }
+    ]
+   },
+   "lookupci": {
+    "name": "lookupCI",
+    "signatures": [
+     {
+      "args": [
+       [
+        "key",
+        3,
+        null
+       ]
+      ],
+      "returns": 10,
+      "variadic": false
+     }
+    ]
+   },
+   "setmodecasesensitive": {
+    "name": "setModeCaseSensitive",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 11,
+      "variadic": false
+     }
+    ]
+   },
+   "isempty": {
+    "name": "isEmpty",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 2,
+      "variadic": false
+     }
+    ]
+   },
+   "isnext": {
+    "name": "isNext",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 2,
+      "variadic": false
+     }
+    ]
+   },
+   "next": {
+    "name": "next",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 10,
+      "variadic": false
+     }
+    ]
+   },
+   "reset": {
+    "name": "reset",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 11,
+      "variadic": false
+     }
+    ]
+   }
+  }
+ },
+ "roArray": {
+  "component": "roArray",
+  "interfaces": [
+   {
+    "key": "ifarray",
+    "name": "ifArray",
+    "methods": [
+     "peek",
+     "pop",
+     "push",
+     "shift",
+     "unshift",
+     "delete",
+     "count",
+     "clear",
+     "append"
+    ]
+   },
+   {
+    "key": "ifarrayget",
+    "name": "ifArrayGet",
+    "methods": [
+     "getentry"
+    ]
+   },
+   {
+    "key": "ifarrayset",
+    "name": "ifArraySet",
+    "methods": [
+     "setentry"
+    ]
+   },
+   {
+    "key": "ifarrayjoin",
+    "name": "ifArrayJoin",
+    "methods": [
+     "join"
+    ]
+   },
+   {
+    "key": "ifarraysort",
+    "name": "ifArraySort",
+    "methods": [
+     "sort",
+     "sortby",
+     "reverse"
+    ]
+   },
+   {
+    "key": "ifarrayslice",
+    "name": "ifArraySlice",
+    "methods": [
+     "slice"
+    ]
+   },
+   {
+    "key": "ifarraysizeinfo",
+    "name": "ifArraySizeInfo",
+    "methods": [
+     "capacity",
+     "isresizable",
+     "reserve",
+     "shrinktofit"
+    ]
+   },
+   {
+    "key": "ifenum",
+    "name": "ifEnum",
+    "methods": [
+     "isempty",
+     "isnext",
+     "next",
+     "reset"
+    ]
+   }
+  ],
+  "methods": {
+   "peek": {
+    "name": "peek",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 10,
+      "variadic": false
+     }
+    ]
+   },
+   "pop": {
+    "name": "pop",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 10,
+      "variadic": false
+     }
+    ]
+   },
+   "push": {
+    "name": "push",
+    "signatures": [
+     {
+      "args": [
+       [
+        "talue",
+        10,
+        null
+       ]
+      ],
+      "returns": 11,
+      "variadic": false
+     }
+    ]
+   },
+   "shift": {
+    "name": "shift",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 10,
+      "variadic": false
+     }
+    ]
+   },
+   "unshift": {
+    "name": "unshift",
+    "signatures": [
+     {
+      "args": [
+       [
+        "tvalue",
+        10,
+        null
+       ]
+      ],
+      "returns": 11,
+      "variadic": false
+     }
+    ]
+   },
+   "delete": {
+    "name": "delete",
+    "signatures": [
+     {
+      "args": [
+       [
+        "index",
+        4,
+        null
+       ]
+      ],
+      "returns": 2,
+      "variadic": false
+     }
+    ]
+   },
+   "count": {
+    "name": "count",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 4,
+      "variadic": false
+     }
+    ]
+   },
+   "clear": {
+    "name": "clear",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 11,
+      "variadic": false
+     }
+    ]
+   },
+   "append": {
+    "name": "append",
+    "signatures": [
+     {
+      "args": [
+       [
+        "array",
+        12,
+        null
+       ]
+      ],
+      "returns": 11,
+      "variadic": false
+     }
+    ]
+   },
+   "getentry": {
+    "name": "getEntry",
+    "signatures": [
+     {
+      "args": [
+       [
+        "index",
+        10,
+        null
+       ]
+      ],
+      "returns": 10,
+      "variadic": false
+     }
+    ]
+   },
+   "setentry": {
+    "name": "setEntry",
+    "signatures": [
+     {
+      "args": [
+       [
+        "index",
+        10,
+        null
+       ],
+       [
+        "tvalue",
+        10,
+        null
+       ]
+      ],
+      "returns": 11,
+      "variadic": false
+     }
+    ]
+   },
+   "join": {
+    "name": "join",
+    "signatures": [
+     {
+      "args": [
+       [
+        "separator",
+        3,
+        null
+       ]
+      ],
+      "returns": 3,
+      "variadic": false
+     }
+    ]
+   },
+   "sort": {
+    "name": "sort",
+    "signatures": [
+     {
+      "args": [
+       [
+        "flags",
+        3,
+        ""
+       ]
+      ],
+      "returns": 11,
+      "variadic": false
+     }
+    ]
+   },
+   "sortby": {
+    "name": "sortBy",
+    "signatures": [
+     {
+      "args": [
+       [
+        "fieldName",
+        3,
+        null
+       ],
+       [
+        "flags",
+        3,
+        ""
+       ]
+      ],
+      "returns": 11,
+      "variadic": false
+     }
+    ]
+   },
+   "reverse": {
+    "name": "reverse",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 11,
+      "variadic": false
+     }
+    ]
+   },
+   "slice": {
+    "name": "slice",
+    "signatures": [
+     {
+      "args": [
+       [
+        "start",
+        10,
+        "0"
+       ],
+       [
+        "end",
+        10,
+        "invalid"
+       ]
+      ],
+      "returns": 12,
+      "variadic": false
+     }
+    ]
+   },
+   "capacity": {
+    "name": "capacity",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 4,
+      "variadic": false
+     }
+    ]
+   },
+   "isresizable": {
+    "name": "isResizable",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 2,
+      "variadic": false
+     }
+    ]
+   },
+   "reserve": {
+    "name": "reserve",
+    "signatures": [
+     {
+      "args": [
+       [
+        "minSize",
+        4,
+        null
+       ]
+      ],
+      "returns": 2,
+      "variadic": false
+     }
+    ]
+   },
+   "shrinktofit": {
+    "name": "shrinkToFit",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 2,
+      "variadic": false
+     }
+    ]
+   },
+   "isempty": {
+    "name": "isEmpty",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 2,
+      "variadic": false
+     }
+    ]
+   },
+   "isnext": {
+    "name": "isNext",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 2,
+      "variadic": false
+     }
+    ]
+   },
+   "next": {
+    "name": "next",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 10,
+      "variadic": false
+     }
+    ]
+   },
+   "reset": {
+    "name": "reset",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 11,
+      "variadic": false
+     }
+    ]
+   }
+  }
+ },
+ "roList": {
+  "component": "roList",
+  "interfaces": [
+   {
+    "key": "iflist",
+    "name": "ifList",
+    "methods": [
+     "addhead",
+     "addtail",
+     "gethead",
+     "gettail",
+     "removehead",
+     "removetail",
+     "resetindex",
+     "getindex",
+     "removeindex"
+    ]
+   },
+   {
+    "key": "iflisttoarray",
+    "name": "ifListToArray",
+    "methods": [
+     "toarray"
+    ]
+   },
+   {
+    "key": "ifarray",
+    "name": "ifArray",
+    "methods": [
+     "peek",
+     "pop",
+     "push",
+     "shift",
+     "unshift",
+     "delete",
+     "count",
+     "clear",
+     "append"
+    ]
+   },
+   {
+    "key": "ifarrayget",
+    "name": "ifArrayGet",
+    "methods": [
+     "getentry"
+    ]
+   },
+   {
+    "key": "ifarrayset",
+    "name": "ifArraySet",
+    "methods": [
+     "setentry"
+    ]
+   },
+   {
+    "key": "ifenum",
+    "name": "ifEnum",
+    "methods": [
+     "isempty",
+     "isnext",
+     "next",
+     "reset"
+    ]
+   }
+  ],
+  "methods": {
+   "addhead": {
+    "name": "addHead",
+    "signatures": [
+     {
+      "args": [
+       [
+        "tvalue",
+        10,
+        null
+       ]
+      ],
+      "returns": 11,
+      "variadic": false
+     }
+    ]
+   },
+   "addtail": {
+    "name": "addTail",
+    "signatures": [
+     {
+      "args": [
+       [
+        "tvalue",
+        10,
+        null
+       ]
+      ],
+      "returns": 11,
+      "variadic": false
+     }
+    ]
+   },
+   "gethead": {
+    "name": "getHead",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 10,
+      "variadic": false
+     }
+    ]
+   },
+   "gettail": {
+    "name": "getTail",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 10,
+      "variadic": false
+     }
+    ]
+   },
+   "removehead": {
+    "name": "removeHead",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 10,
+      "variadic": false
+     }
+    ]
+   },
+   "removetail": {
+    "name": "removeTail",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 10,
+      "variadic": false
+     }
+    ]
+   },
+   "resetindex": {
+    "name": "resetIndex",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 2,
+      "variadic": false
+     }
+    ]
+   },
+   "getindex": {
+    "name": "getIndex",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 10,
+      "variadic": false
+     }
+    ]
+   },
+   "removeindex": {
+    "name": "removeIndex",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 10,
+      "variadic": false
+     }
+    ]
+   },
+   "toarray": {
+    "name": "toArray",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 12,
+      "variadic": false
+     }
+    ]
+   },
+   "peek": {
+    "name": "peek",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 10,
+      "variadic": false
+     }
+    ]
+   },
+   "pop": {
+    "name": "pop",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 10,
+      "variadic": false
+     }
+    ]
+   },
+   "push": {
+    "name": "push",
+    "signatures": [
+     {
+      "args": [
+       [
+        "talue",
+        10,
+        null
+       ]
+      ],
+      "returns": 11,
+      "variadic": false
+     }
+    ]
+   },
+   "shift": {
+    "name": "shift",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 10,
+      "variadic": false
+     }
+    ]
+   },
+   "unshift": {
+    "name": "unshift",
+    "signatures": [
+     {
+      "args": [
+       [
+        "tvalue",
+        10,
+        null
+       ]
+      ],
+      "returns": 11,
+      "variadic": false
+     }
+    ]
+   },
+   "delete": {
+    "name": "delete",
+    "signatures": [
+     {
+      "args": [
+       [
+        "index",
+        4,
+        null
+       ]
+      ],
+      "returns": 2,
+      "variadic": false
+     }
+    ]
+   },
+   "count": {
+    "name": "count",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 4,
+      "variadic": false
+     }
+    ]
+   },
+   "clear": {
+    "name": "clear",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 11,
+      "variadic": false
+     }
+    ]
+   },
+   "append": {
+    "name": "append",
+    "signatures": [
+     {
+      "args": [
+       [
+        "array",
+        12,
+        null
+       ]
+      ],
+      "returns": 11,
+      "variadic": false
+     }
+    ]
+   },
+   "getentry": {
+    "name": "getEntry",
+    "signatures": [
+     {
+      "args": [
+       [
+        "index",
+        10,
+        null
+       ]
+      ],
+      "returns": 10,
+      "variadic": false
+     }
+    ]
+   },
+   "setentry": {
+    "name": "setEntry",
+    "signatures": [
+     {
+      "args": [
+       [
+        "index",
+        10,
+        null
+       ],
+       [
+        "tvalue",
+        10,
+        null
+       ]
+      ],
+      "returns": 11,
+      "variadic": false
+     }
+    ]
+   },
+   "isempty": {
+    "name": "isEmpty",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 2,
+      "variadic": false
+     }
+    ]
+   },
+   "isnext": {
+    "name": "isNext",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 2,
+      "variadic": false
+     }
+    ]
+   },
+   "next": {
+    "name": "next",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 10,
+      "variadic": false
+     }
+    ]
+   },
+   "reset": {
+    "name": "reset",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 11,
+      "variadic": false
+     }
+    ]
+   }
+  }
+ },
+ "roXMLList": {
+  "component": "roXMLList",
+  "interfaces": [
+   {
+    "key": "ifxmllist",
+    "name": "ifXMLList",
+    "methods": [
+     "getattributes",
+     "getchildelements",
+     "getnamedelements",
+     "getnamedelementsci",
+     "gettext",
+     "simplify"
+    ]
+   },
+   {
+    "key": "iflist",
+    "name": "ifList",
+    "methods": [
+     "addhead",
+     "addtail",
+     "gethead",
+     "gettail",
+     "removehead",
+     "removetail",
+     "resetindex",
+     "getindex",
+     "removeindex"
+    ]
+   },
+   {
+    "key": "iflisttoarray",
+    "name": "ifListToArray",
+    "methods": [
+     "toarray"
+    ]
+   },
+   {
+    "key": "ifarray",
+    "name": "ifArray",
+    "methods": [
+     "peek",
+     "pop",
+     "push",
+     "shift",
+     "unshift",
+     "delete",
+     "count",
+     "clear",
+     "append"
+    ]
+   },
+   {
+    "key": "ifarrayget",
+    "name": "ifArrayGet",
+    "methods": [
+     "getentry"
+    ]
+   },
+   {
+    "key": "ifarrayset",
+    "name": "ifArraySet",
+    "methods": [
+     "setentry"
+    ]
+   },
+   {
+    "key": "ifenum",
+    "name": "ifEnum",
+    "methods": [
+     "isempty",
+     "isnext",
+     "next",
+     "reset"
+    ]
+   }
+  ],
+  "methods": {
+   "getattributes": {
+    "name": "getAttributes",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 12,
+      "variadic": false
+     }
+    ]
+   },
+   "getchildelements": {
+    "name": "getChildElements",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 12,
+      "variadic": false
+     }
+    ]
+   },
+   "getnamedelements": {
+    "name": "getNamedElements",
+    "signatures": [
+     {
+      "args": [
+       [
+        "name",
+        3,
+        null
+       ]
+      ],
+      "returns": 12,
+      "variadic": false
+     }
+    ]
+   },
+   "getnamedelementsci": {
+    "name": "getNamedElementsCi",
+    "signatures": [
+     {
+      "args": [
+       [
+        "name",
+        3,
+        null
+       ]
+      ],
+      "returns": 12,
+      "variadic": false
+     }
+    ]
+   },
+   "gettext": {
+    "name": "getText",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 3,
+      "variadic": false
+     }
+    ]
+   },
+   "simplify": {
+    "name": "simplify",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 12,
+      "variadic": false
+     }
+    ]
+   },
+   "addhead": {
+    "name": "addHead",
+    "signatures": [
+     {
+      "args": [
+       [
+        "tvalue",
+        10,
+        null
+       ]
+      ],
+      "returns": 11,
+      "variadic": false
+     }
+    ]
+   },
+   "addtail": {
+    "name": "addTail",
+    "signatures": [
+     {
+      "args": [
+       [
+        "tvalue",
+        10,
+        null
+       ]
+      ],
+      "returns": 11,
+      "variadic": false
+     }
+    ]
+   },
+   "gethead": {
+    "name": "getHead",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 10,
+      "variadic": false
+     }
+    ]
+   },
+   "gettail": {
+    "name": "getTail",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 10,
+      "variadic": false
+     }
+    ]
+   },
+   "removehead": {
+    "name": "removeHead",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 10,
+      "variadic": false
+     }
+    ]
+   },
+   "removetail": {
+    "name": "removeTail",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 10,
+      "variadic": false
+     }
+    ]
+   },
+   "resetindex": {
+    "name": "resetIndex",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 2,
+      "variadic": false
+     }
+    ]
+   },
+   "getindex": {
+    "name": "getIndex",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 10,
+      "variadic": false
+     }
+    ]
+   },
+   "removeindex": {
+    "name": "removeIndex",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 10,
+      "variadic": false
+     }
+    ]
+   },
+   "toarray": {
+    "name": "toArray",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 12,
+      "variadic": false
+     }
+    ]
+   },
+   "peek": {
+    "name": "peek",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 10,
+      "variadic": false
+     }
+    ]
+   },
+   "pop": {
+    "name": "pop",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 10,
+      "variadic": false
+     }
+    ]
+   },
+   "push": {
+    "name": "push",
+    "signatures": [
+     {
+      "args": [
+       [
+        "talue",
+        10,
+        null
+       ]
+      ],
+      "returns": 11,
+      "variadic": false
+     }
+    ]
+   },
+   "shift": {
+    "name": "shift",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 10,
+      "variadic": false
+     }
+    ]
+   },
+   "unshift": {
+    "name": "unshift",
+    "signatures": [
+     {
+      "args": [
+       [
+        "tvalue",
+        10,
+        null
+       ]
+      ],
+      "returns": 11,
+      "variadic": false
+     }
+    ]
+   },
+   "delete": {
+    "name": "delete",
+    "signatures": [
+     {
+      "args": [
+       [
+        "index",
+        4,
+        null
+       ]
+      ],
+      "returns": 2,
+      "variadic": false
+     }
+    ]
+   },
+   "count": {
+    "name": "count",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 4,
+      "variadic": false
+     }
+    ]
+   },
+   "clear": {
+    "name": "clear",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 11,
+      "variadic": false
+     }
+    ]
+   },
+   "append": {
+    "name": "append",
+    "signatures": [
+     {
+      "args": [
+       [
+        "array",
+        12,
+        null
+       ]
+      ],
+      "returns": 11,
+      "variadic": false
+     }
+    ]
+   },
+   "getentry": {
+    "name": "getEntry",
+    "signatures": [
+     {
+      "args": [
+       [
+        "index",
+        10,
+        null
+       ]
+      ],
+      "returns": 10,
+      "variadic": false
+     }
+    ]
+   },
+   "setentry": {
+    "name": "setEntry",
+    "signatures": [
+     {
+      "args": [
+       [
+        "index",
+        10,
+        null
+       ],
+       [
+        "tvalue",
+        10,
+        null
+       ]
+      ],
+      "returns": 11,
+      "variadic": false
+     }
+    ]
+   },
+   "isempty": {
+    "name": "isEmpty",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 2,
+      "variadic": false
+     }
+    ]
+   },
+   "isnext": {
+    "name": "isNext",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 2,
+      "variadic": false
+     }
+    ]
+   },
+   "next": {
+    "name": "next",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 10,
+      "variadic": false
+     }
+    ]
+   },
+   "reset": {
+    "name": "reset",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 11,
+      "variadic": false
+     }
+    ]
+   }
+  }
+ },
+ "roByteArray": {
+  "component": "roByteArray",
+  "interfaces": [
+   {
+    "key": "ifbytearray",
+    "name": "ifByteArray",
+    "methods": [
+     "readfile",
+     "writefile",
+     "appendfile",
+     "setresize",
+     "fromhexstring",
+     "tohexstring",
+     "frombase64string",
+     "tobase64string",
+     "fromasciistring",
+     "toasciistring",
+     "getsignedbyte",
+     "getsignedlong",
+     "getcrc32",
+     "islittleendiancpu"
+    ]
+   },
+   {
+    "key": "ifarray",
+    "name": "ifArray",
+    "methods": [
+     "peek",
+     "pop",
+     "push",
+     "shift",
+     "unshift",
+     "delete",
+     "count",
+     "clear",
+     "append"
+    ]
+   },
+   {
+    "key": "ifarrayget",
+    "name": "ifArrayGet",
+    "methods": [
+     "getentry"
+    ]
+   },
+   {
+    "key": "ifarrayset",
+    "name": "ifArraySet",
+    "methods": [
+     "setentry"
+    ]
+   },
+   {
+    "key": "ifarrayslice",
+    "name": "ifArraySlice",
+    "methods": [
+     "slice"
+    ]
+   },
+   {
+    "key": "ifarraysizeinfo",
+    "name": "ifArraySizeInfo",
+    "methods": [
+     "capacity",
+     "isresizable"
+    ]
+   },
+   {
+    "key": "ifenum",
+    "name": "ifEnum",
+    "methods": [
+     "isempty",
+     "isnext",
+     "next",
+     "reset"
+    ]
+   }
+  ],
+  "methods": {
+   "readfile": {
+    "name": "readFile",
+    "signatures": [
+     {
+      "args": [
+       [
+        "path",
+        3,
+        null
+       ],
+       [
+        "index",
+        4,
+        "0"
+       ],
+       [
+        "length",
+        4,
+        "-1"
+       ]
+      ],
+      "returns": 2,
+      "variadic": false
+     }
+    ]
+   },
+   "writefile": {
+    "name": "writeFile",
+    "signatures": [
+     {
+      "args": [
+       [
+        "path",
+        3,
+        null
+       ],
+       [
+        "index",
+        4,
+        "0"
+       ],
+       [
+        "length",
+        4,
+        "-1"
+       ]
+      ],
+      "returns": 2,
+      "variadic": false
+     }
+    ]
+   },
+   "appendfile": {
+    "name": "appendFile",
+    "signatures": [
+     {
+      "args": [
+       [
+        "path",
+        3,
+        null
+       ],
+       [
+        "index",
+        4,
+        "0"
+       ],
+       [
+        "length",
+        4,
+        "-1"
+       ]
+      ],
+      "returns": 2,
+      "variadic": false
+     }
+    ]
+   },
+   "setresize": {
+    "name": "setResize",
+    "signatures": [
+     {
+      "args": [
+       [
+        "minSize",
+        10,
+        null
+       ],
+       [
+        "autoResize",
+        2,
+        null
+       ]
+      ],
+      "returns": 11,
+      "variadic": false
+     }
+    ]
+   },
+   "fromhexstring": {
+    "name": "fromHexString",
+    "signatures": [
+     {
+      "args": [
+       [
+        "hexStr",
+        3,
+        null
+       ]
+      ],
+      "returns": 11,
+      "variadic": false
+     }
+    ]
+   },
+   "tohexstring": {
+    "name": "toHexString",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 3,
+      "variadic": false
+     }
+    ]
+   },
+   "frombase64string": {
+    "name": "fromBase64String",
+    "signatures": [
+     {
+      "args": [
+       [
+        "hexStr",
+        3,
+        null
+       ]
+      ],
+      "returns": 11,
+      "variadic": false
+     }
+    ]
+   },
+   "tobase64string": {
+    "name": "toBase64String",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 3,
+      "variadic": false
+     }
+    ]
+   },
+   "fromasciistring": {
+    "name": "fromAsciiString",
+    "signatures": [
+     {
+      "args": [
+       [
+        "asciiStr",
+        3,
+        null
+       ]
+      ],
+      "returns": 11,
+      "variadic": false
+     }
+    ]
+   },
+   "toasciistring": {
+    "name": "toAsciiString",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 3,
+      "variadic": false
+     }
+    ]
+   },
+   "getsignedbyte": {
+    "name": "getSignedByte",
+    "signatures": [
+     {
+      "args": [
+       [
+        "index",
+        10,
+        null
+       ]
+      ],
+      "returns": 4,
+      "variadic": false
+     }
+    ]
+   },
+   "getsignedlong": {
+    "name": "getSignedLong",
+    "signatures": [
+     {
+      "args": [
+       [
+        "index",
+        10,
+        null
+       ]
+      ],
+      "returns": 4,
+      "variadic": false
+     }
+    ]
+   },
+   "getcrc32": {
+    "name": "getCRC32",
+    "signatures": [
+     {
+      "args": [
+       [
+        "index",
+        10,
+        "invalid"
+       ],
+       [
+        "length",
+        10,
+        "invalid"
+       ]
+      ],
+      "returns": 4,
+      "variadic": false
+     }
+    ]
+   },
+   "islittleendiancpu": {
+    "name": "isLittleEndianCPU",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 2,
+      "variadic": false
+     }
+    ]
+   },
+   "peek": {
+    "name": "peek",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 10,
+      "variadic": false
+     }
+    ]
+   },
+   "pop": {
+    "name": "pop",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 10,
+      "variadic": false
+     }
+    ]
+   },
+   "push": {
+    "name": "push",
+    "signatures": [
+     {
+      "args": [
+       [
+        "byte",
+        10,
+        null
+       ]
+      ],
+      "returns": 11,
+      "variadic": false
+     }
+    ]
+   },
+   "shift": {
+    "name": "shift",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 10,
+      "variadic": false
+     }
+    ]
+   },
+   "unshift": {
+    "name": "unshift",
+    "signatures": [
+     {
+      "args": [
+       [
+        "byte",
+        10,
+        null
+       ]
+      ],
+      "returns": 11,
+      "variadic": false
+     }
+    ]
+   },
+   "delete": {
+    "name": "delete",
+    "signatures": [
+     {
+      "args": [
+       [
+        "index",
+        10,
+        null
+       ]
+      ],
+      "returns": 2,
+      "variadic": false
+     }
+    ]
+   },
+   "count": {
+    "name": "count",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 4,
+      "variadic": false
+     }
+    ]
+   },
+   "clear": {
+    "name": "clear",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 11,
+      "variadic": false
+     }
+    ]
+   },
+   "append": {
+    "name": "append",
+    "signatures": [
+     {
+      "args": [
+       [
+        "array",
+        12,
+        null
+       ]
+      ],
+      "returns": 11,
+      "variadic": false
+     }
+    ]
+   },
+   "getentry": {
+    "name": "getEntry",
+    "signatures": [
+     {
+      "args": [
+       [
+        "index",
+        10,
+        null
+       ]
+      ],
+      "returns": 10,
+      "variadic": false
+     }
+    ]
+   },
+   "setentry": {
+    "name": "setEntry",
+    "signatures": [
+     {
+      "args": [
+       [
+        "index",
+        10,
+        null
+       ],
+       [
+        "value",
+        10,
+        null
+       ]
+      ],
+      "returns": 11,
+      "variadic": false
+     }
+    ]
+   },
+   "slice": {
+    "name": "slice",
+    "signatures": [
+     {
+      "args": [
+       [
+        "start",
+        10,
+        "0"
+       ],
+       [
+        "end",
+        10,
+        "invalid"
+       ]
+      ],
+      "returns": 12,
+      "variadic": false
+     }
+    ]
+   },
+   "capacity": {
+    "name": "capacity",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 4,
+      "variadic": false
+     }
+    ]
+   },
+   "isresizable": {
+    "name": "isResizable",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 2,
+      "variadic": false
+     }
+    ]
+   },
+   "isempty": {
+    "name": "isEmpty",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 2,
+      "variadic": false
+     }
+    ]
+   },
+   "isnext": {
+    "name": "isNext",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 2,
+      "variadic": false
+     }
+    ]
+   },
+   "next": {
+    "name": "next",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 10,
+      "variadic": false
+     }
+    ]
+   },
+   "reset": {
+    "name": "reset",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 11,
+      "variadic": false
+     }
+    ]
+   }
+  }
+ },
+ "roString": {
+  "component": "roString",
+  "interfaces": [
+   {
+    "key": "ifstring",
+    "name": "ifString",
+    "methods": [
+     "setstring",
+     "getstring"
+    ]
+   },
+   {
+    "key": "ifstringops",
+    "name": "ifStringOps",
+    "methods": [
+     "arg",
+     "appendstring",
+     "len",
+     "left",
+     "right",
+     "mid",
+     "instr",
+     "replace",
+     "trim",
+     "toint",
+     "tofloat",
+     "tokenize",
+     "split",
+     "getentityencode",
+     "escape",
+     "unescape",
+     "encodeuri",
+     "decodeuri",
+     "encodeuricomponent",
+     "decodeuricomponent",
+     "startswith",
+     "endswith",
+     "isempty",
+     "format"
+    ]
+   },
+   {
+    "key": "iftostr",
+    "name": "ifToStr",
+    "methods": [
+     "tostr"
+    ]
+   }
+  ],
+  "methods": {
+   "setstring": {
+    "name": "SetString",
+    "signatures": [
+     {
+      "args": [
+       [
+        "s",
+        3,
+        null
+       ]
+      ],
+      "returns": 11,
+      "variadic": false
+     },
+     {
+      "args": [
+       [
+        "s",
+        3,
+        null
+       ],
+       [
+        "len",
+        4,
+        null
+       ]
+      ],
+      "returns": 11,
+      "variadic": false
+     }
+    ]
+   },
+   "getstring": {
+    "name": "GetString",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 3,
+      "variadic": false
+     }
+    ]
+   },
+   "arg": {
+    "name": "Arg",
+    "signatures": [
+     {
+      "args": [
+       [
+        "arg1",
+        3,
+        null
+       ],
+       [
+        "arg2",
+        3,
+        "invalid"
+       ],
+       [
+        "arg3",
+        3,
+        "invalid"
+       ],
+       [
+        "arg4",
+        3,
+        "invalid"
+       ],
+       [
+        "arg5",
+        3,
+        "invalid"
+       ],
+       [
+        "arg6",
+        3,
+        "invalid"
+       ]
+      ],
+      "returns": 3,
+      "variadic": false
+     }
+    ]
+   },
+   "appendstring": {
+    "name": "AppendString",
+    "signatures": [
+     {
+      "args": [
+       [
+        "s",
+        3,
+        null
+       ],
+       [
+        "len",
+        4,
+        null
+       ]
+      ],
+      "returns": 11,
+      "variadic": false
+     }
+    ]
+   },
+   "len": {
+    "name": "Len",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 4,
+      "variadic": false
+     }
+    ]
+   },
+   "left": {
+    "name": "Left",
+    "signatures": [
+     {
+      "args": [
+       [
+        "len",
+        4,
+        null
+       ]
+      ],
+      "returns": 3,
+      "variadic": false
+     }
+    ]
+   },
+   "right": {
+    "name": "Right",
+    "signatures": [
+     {
+      "args": [
+       [
+        "len",
+        4,
+        null
+       ]
+      ],
+      "returns": 3,
+      "variadic": false
+     }
+    ]
+   },
+   "mid": {
+    "name": "Mid",
+    "signatures": [
+     {
+      "args": [
+       [
+        "start_index",
+        4,
+        null
+       ]
+      ],
+      "returns": 3,
+      "variadic": false
+     },
+     {
+      "args": [
+       [
+        "start_index",
+        4,
+        null
+       ],
+       [
+        "num_chars",
+        4,
+        null
+       ]
+      ],
+      "returns": 3,
+      "variadic": false
+     }
+    ]
+   },
+   "instr": {
+    "name": "Instr",
+    "signatures": [
+     {
+      "args": [
+       [
+        "substring",
+        3,
+        null
+       ]
+      ],
+      "returns": 4,
+      "variadic": false
+     },
+     {
+      "args": [
+       [
+        "start_index",
+        4,
+        null
+       ],
+       [
+        "substring",
+        3,
+        null
+       ]
+      ],
+      "returns": 4,
+      "variadic": false
+     }
+    ]
+   },
+   "replace": {
+    "name": "Replace",
+    "signatures": [
+     {
+      "args": [
+       [
+        "from",
+        3,
+        null
+       ],
+       [
+        "to",
+        3,
+        null
+       ]
+      ],
+      "returns": 3,
+      "variadic": false
+     }
+    ]
+   },
+   "trim": {
+    "name": "Trim",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 3,
+      "variadic": false
+     }
+    ]
+   },
+   "toint": {
+    "name": "ToInt",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 4,
+      "variadic": false
+     }
+    ]
+   },
+   "tofloat": {
+    "name": "ToFloat",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 6,
+      "variadic": false
+     }
+    ]
+   },
+   "tokenize": {
+    "name": "Tokenize",
+    "signatures": [
+     {
+      "args": [
+       [
+        "delim",
+        3,
+        null
+       ]
+      ],
+      "returns": 12,
+      "variadic": false
+     }
+    ]
+   },
+   "split": {
+    "name": "Split",
+    "signatures": [
+     {
+      "args": [
+       [
+        "separator",
+        3,
+        null
+       ]
+      ],
+      "returns": 12,
+      "variadic": false
+     }
+    ]
+   },
+   "getentityencode": {
+    "name": "GetEntityEncode",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 3,
+      "variadic": false
+     }
+    ]
+   },
+   "escape": {
+    "name": "Escape",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 3,
+      "variadic": false
+     }
+    ]
+   },
+   "unescape": {
+    "name": "Unescape",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 3,
+      "variadic": false
+     }
+    ]
+   },
+   "encodeuri": {
+    "name": "EncodeUri",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 3,
+      "variadic": false
+     }
+    ]
+   },
+   "decodeuri": {
+    "name": "DecodeUri",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 3,
+      "variadic": false
+     }
+    ]
+   },
+   "encodeuricomponent": {
+    "name": "EncodeUriComponent",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 3,
+      "variadic": false
+     }
+    ]
+   },
+   "decodeuricomponent": {
+    "name": "DecodeUriCOmponent",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 3,
+      "variadic": false
+     }
+    ]
+   },
+   "startswith": {
+    "name": "startsWith",
+    "signatures": [
+     {
+      "args": [
+       [
+        "matchString",
+        3,
+        null
+       ],
+       [
+        "position",
+        4,
+        "invalid"
+       ]
+      ],
+      "returns": 2,
+      "variadic": false
+     }
+    ]
+   },
+   "endswith": {
+    "name": "endsWith",
+    "signatures": [
+     {
+      "args": [
+       [
+        "matchString",
+        3,
+        null
+       ],
+       [
+        "position",
+        4,
+        "invalid"
+       ]
+      ],
+      "returns": 2,
+      "variadic": false
+     }
+    ]
+   },
+   "isempty": {
+    "name": "isEmpty",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 2,
+      "variadic": false
+     }
+    ]
+   },
+   "format": {
+    "name": "format",
+    "signatures": [
+     {
+      "args": [
+       [
+        "arg",
+        10,
+        "invalid"
+       ]
+      ],
+      "returns": 3,
+      "variadic": true
+     }
+    ]
+   },
+   "tostr": {
+    "name": "toStr",
+    "signatures": [
+     {
+      "args": [
+       [
+        "format",
+        3,
+        "invalid"
+       ]
+      ],
+      "returns": 3,
+      "variadic": false
+     }
+    ]
+   }
+  }
+ },
+ "roBoolean": {
+  "component": "roBoolean",
+  "interfaces": [
+   {
+    "key": "ifboolean",
+    "name": "ifBoolean",
+    "methods": [
+     "getboolean",
+     "setboolean"
+    ]
+   },
+   {
+    "key": "iftostr",
+    "name": "ifToStr",
+    "methods": [
+     "tostr"
+    ]
+   }
+  ],
+  "methods": {
+   "getboolean": {
+    "name": "getBoolean",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 2,
+      "variadic": false
+     }
+    ]
+   },
+   "setboolean": {
+    "name": "setBoolean",
+    "signatures": [
+     {
+      "args": [
+       [
+        "value",
+        2,
+        null
+       ]
+      ],
+      "returns": 11,
+      "variadic": false
+     }
+    ]
+   },
+   "tostr": {
+    "name": "toStr",
+    "signatures": [
+     {
+      "args": [
+       [
+        "format",
+        3,
+        "invalid"
+       ]
+      ],
+      "returns": 3,
+      "variadic": false
+     }
+    ]
+   }
+  }
+ },
+ "roInt": {
+  "component": "roInt",
+  "interfaces": [
+   {
+    "key": "ifint",
+    "name": "ifInt",
+    "methods": [
+     "getint",
+     "setint"
+    ]
+   },
+   {
+    "key": "ifintops",
+    "name": "ifIntOps",
+    "methods": [
+     "tostr"
+    ]
+   },
+   {
+    "key": "iftostr",
+    "name": "ifToStr",
+    "methods": [
+     "tostr"
+    ]
+   }
+  ],
+  "methods": {
+   "getint": {
+    "name": "getInt",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 7,
+      "variadic": false
+     }
+    ]
+   },
+   "setint": {
+    "name": "setInt",
+    "signatures": [
+     {
+      "args": [
+       [
+        "value",
+        4,
+        null
+       ]
+      ],
+      "returns": 11,
+      "variadic": false
+     }
+    ]
+   },
+   "tostr": {
+    "name": "toStr",
+    "signatures": [
+     {
+      "args": [
+       [
+        "format",
+        3,
+        "invalid"
+       ]
+      ],
+      "returns": 3,
+      "variadic": false
+     }
+    ]
+   }
+  }
+ },
+ "roLongInteger": {
+  "component": "roLongInteger",
+  "interfaces": [
+   {
+    "key": "iflongint",
+    "name": "ifLongInt",
+    "methods": [
+     "getlongint",
+     "setlongint"
+    ]
+   },
+   {
+    "key": "iftostr",
+    "name": "ifToStr",
+    "methods": [
+     "tostr"
+    ]
+   }
+  ],
+  "methods": {
+   "getlongint": {
+    "name": "getLongInt",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 5,
+      "variadic": false
+     }
+    ]
+   },
+   "setlongint": {
+    "name": "setLongInt",
+    "signatures": [
+     {
+      "args": [
+       [
+        "value",
+        5,
+        null
+       ]
+      ],
+      "returns": 11,
+      "variadic": false
+     }
+    ]
+   },
+   "tostr": {
+    "name": "toStr",
+    "signatures": [
+     {
+      "args": [
+       [
+        "format",
+        3,
+        "invalid"
+       ]
+      ],
+      "returns": 3,
+      "variadic": false
+     }
+    ]
+   }
+  }
+ },
+ "roFloat": {
+  "component": "roFloat",
+  "interfaces": [
+   {
+    "key": "iffloat",
+    "name": "ifFloat",
+    "methods": [
+     "getfloat",
+     "setfloat"
+    ]
+   },
+   {
+    "key": "iftostr",
+    "name": "ifToStr",
+    "methods": [
+     "tostr"
+    ]
+   }
+  ],
+  "methods": {
+   "getfloat": {
+    "name": "getFloat",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 6,
+      "variadic": false
+     }
+    ]
+   },
+   "setfloat": {
+    "name": "setFloat",
+    "signatures": [
+     {
+      "args": [
+       [
+        "value",
+        6,
+        null
+       ]
+      ],
+      "returns": 11,
+      "variadic": false
+     }
+    ]
+   },
+   "tostr": {
+    "name": "toStr",
+    "signatures": [
+     {
+      "args": [
+       [
+        "format",
+        3,
+        "invalid"
+       ]
+      ],
+      "returns": 3,
+      "variadic": false
+     }
+    ]
+   }
+  }
+ },
+ "roDouble": {
+  "component": "roDouble",
+  "interfaces": [
+   {
+    "key": "ifdouble",
+    "name": "ifDouble",
+    "methods": [
+     "getdouble",
+     "setdouble"
+    ]
+   },
+   {
+    "key": "iftostr",
+    "name": "ifToStr",
+    "methods": [
+     "tostr"
+    ]
+   }
+  ],
+  "methods": {
+   "getdouble": {
+    "name": "getDouble",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 7,
+      "variadic": false
+     }
+    ]
+   },
+   "setdouble": {
+    "name": "setDouble",
+    "signatures": [
+     {
+      "args": [
+       [
+        "value",
+        7,
+        null
+       ]
+      ],
+      "returns": 11,
+      "variadic": false
+     }
+    ]
+   },
+   "tostr": {
+    "name": "toStr",
+    "signatures": [
+     {
+      "args": [
+       [
+        "format",
+        3,
+        "invalid"
+       ]
+      ],
+      "returns": 3,
+      "variadic": false
+     }
+    ]
+   }
+  }
+ },
+ "roInvalid": {
+  "component": "roInvalid",
+  "interfaces": [
+   {
+    "key": "iftostr",
+    "name": "ifToStr",
+    "methods": [
+     "tostr"
+    ]
+   }
+  ],
+  "methods": {
+   "tostr": {
+    "name": "toStr",
+    "signatures": [
+     {
+      "args": [
+       [
+        "format",
+        3,
+        "invalid"
+       ]
+      ],
+      "returns": 3,
+      "variadic": false
+     }
+    ]
+   }
+  }
+ },
+ "roFunction": {
+  "component": "roFunction",
+  "interfaces": [
+   {
+    "key": "iffunction",
+    "name": "ifFunction",
+    "methods": [
+     "getsub",
+     "setsub"
+    ]
+   },
+   {
+    "key": "iftostr",
+    "name": "ifToStr",
+    "methods": [
+     "tostr"
+    ]
+   }
+  ],
+  "methods": {
+   "getsub": {
+    "name": "getSub",
+    "signatures": [
+     {
+      "args": [],
+      "returns": 8,
+      "variadic": false
+     }
+    ]
+   },
+   "setsub": {
+    "name": "setSub",
+    "signatures": [
+     {
+      "args": [
+       [
+        "value",
+        8,
+        null
+       ]
+      ],
+      "returns": 11,
+      "variadic": false
+     }
+    ]
+   },
+   "tostr": {
+    "name": "toStr",
+    "signatures": [
+     {
+      "args": [
+       [
+        "format",
+        3,
+        "invalid"
+       ]
+      ],
+      "returns": 3,
+      "variadic": false
+     }
+    ]
+   }
+  }
+ }
+}

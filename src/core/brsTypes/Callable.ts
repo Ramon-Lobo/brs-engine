@@ -185,6 +185,15 @@ export class Callable implements Brs.BrsValue, Brs.Boxable {
     private userDefined: boolean = false;
 
     /**
+     * The component a method-style Callable is bound to (see {@link bindTo}): passed as `this` to the
+     * implementation. Undefined for every other Callable.
+     */
+    private receiver: unknown = undefined;
+
+    /** Cached answer of {@link isMethodStyle}. */
+    private methodStyle: boolean | undefined = undefined;
+
+    /**
      * Calls the function this `Callable` represents with the provided `arg`uments using the
      * provided `Interpreter` instance.
      *
@@ -235,8 +244,39 @@ export class Callable implements Brs.BrsValue, Brs.Boxable {
             }
 
             // then return whatever the selected implementation would return
-            return impl(subInterpreter, ...mutableArgs);
+            return impl.call(this.receiver, subInterpreter, ...mutableArgs);
         });
+    }
+
+    /**
+     * Whether this is a method-style Callable: a component method written once per class, whose
+     * implementations are plain `function`s that take the component as `this` (an arrow function,
+     * which closes over one instance, has no `prototype` property). Such a Callable is shared by
+     * every instance of the class and must be bound with {@link bindTo} before it is called.
+     * @returns true when every implementation is a non-arrow function.
+     */
+    isMethodStyle(): boolean {
+        if (this.methodStyle === undefined) {
+            this.methodStyle =
+                this.receiver === undefined &&
+                this.signatures.length > 0 &&
+                this.signatures.every((s) => Object.hasOwn(s.impl, "prototype"));
+        }
+        return this.methodStyle;
+    }
+
+    /**
+     * Binds a method-style Callable to one component instance. The result shares this Callable's
+     * name and signatures (nothing is rebuilt), so it costs one small object.
+     * @param receiver the component the implementations receive as `this`.
+     * @returns the bound Callable.
+     */
+    bindTo(receiver: unknown): Callable {
+        const bound = new Callable(this.name);
+        (bound as { signatures: SignatureAndImplementation[] }).signatures = this.signatures;
+        bound.receiver = receiver;
+        bound.methodStyle = false;
+        return bound;
     }
 
     /**
