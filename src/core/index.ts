@@ -251,6 +251,7 @@ export {
     resolveYoungGenerationMb,
     defaultYoungGenerationMb,
     resolveHeapMb,
+    hasMaxOldSpaceFlag,
 } from "../node/host";
 export type { ExecuteAppOptions } from "../node/host";
 

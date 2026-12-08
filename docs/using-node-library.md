@@ -411,7 +411,9 @@ brs.subscribeHost("my-app", (event, data) => {
 - `options.youngGenerationMb` — size in MB of the app thread's V8 young generation
   (`resourceLimits.maxYoungGenerationSizeMb`). A larger young generation means fewer scavenges, so less
   garbage-collection CPU on allocation-heavy apps (many SceneGraph nodes), at the cost of resident memory.
-  Only the app thread is sized: Task threads keep V8's default. `0` keeps V8's default for the app thread too.
+  Only the app thread is sized: Task threads keep V8's default. `0` keeps V8's default for the app thread too
+  (and, as an explicit option, wins over the environment variable). A negative or non-numeric value is ignored with
+  a one-time host `warning`.
   When omitted, the `BRS_YOUNG_GEN_MB` environment variable is used, and when that is not set either the size
   scales with the memory available to the process (physical memory, or the container limit when lower).
 
@@ -419,11 +421,17 @@ brs.subscribeHost("my-app", (event, data) => {
   (`resourceLimits.maxOldGenerationSizeMb`) of the app thread, of every SceneGraph Task thread, and of the
   `CodeCoverage` Task thread (which falls back to `taskHeapMb`). Without a cap V8 lets each thread grow its old
   generation toward its default limit before it collects hard, so peak memory is far above the live data; a cap a
-  little above the thread's live set keeps the garbage down. A cap below the live set ends the thread with an
-  out-of-memory error. When omitted the `BRS_APP_HEAP_MB`, `BRS_TASK_HEAP_MB` and `BRS_COVERAGE_TASK_HEAP_MB`
-  environment variables are used, and when those are not set either V8's default applies. Values below 64 are
-  ignored. A process-wide `node --max-old-space-size` flag overrides these per-thread caps (Node applies the flag
-  to every thread), so leave the flag off when you set them.
+  little above the thread's live set keeps the garbage down. A cap below the live set makes the thread run out
+  of memory: a Task thread that does so is reported as a host `error` (`[host] Task worker error ...`) and ends
+  the app with `EXIT_BRIGHTSCRIPT_CRASH`, as an uncaught error in a Task does on a device; the process keeps
+  running. When omitted the `BRS_APP_HEAP_MB`, `BRS_TASK_HEAP_MB` and `BRS_COVERAGE_TASK_HEAP_MB` environment
+  variables are used, and when those are not set either V8's default applies. A cap is a plain number of MB of at
+  least 128 (a Task thread needs 64 to 96 MB just to load the engine); anything else (`512MB`, `abc`, `0x100`, a
+  number below 128) is ignored with a one-time host `warning`. An explicit option of `0` means V8's default and,
+  like any explicit option, wins over the environment variable (no warning). A process-wide
+  `node --max-old-space-size` flag (on the command line or in `NODE_OPTIONS`) overrides these per-thread caps (Node
+  applies the flag to every thread), so leave the flag off when you set them; the host gives a one-time `warning`
+  when both are present.
 
 Use `terminateApp(reason?, timeoutMs?)` to request a graceful exit of the running app. Only one
 app can run on the host at a time. Packaging (`.bpk` generation) is not supported through

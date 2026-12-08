@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component name="OomTask" extends="Task">
+<script type="text/brightscript"><![CDATA[
+sub init()
+    m.top.functionName = "work"
+end sub
+sub work()
+    a = []
+    for i = 1 to 2000000
+        a.push({ "k": i, "s": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" + str(i) })
+    end for
+    print "task done"; a.count()
+end sub
+]]></script>
+</component>

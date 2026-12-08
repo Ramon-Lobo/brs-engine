@@ -144,11 +144,14 @@ export function defaultYoungGenerationMb(memoryBytes: number): number {
 export function resolveYoungGenerationMb(
     explicit?: number,
     env: NodeJS.ProcessEnv = process.env,
-    memoryBytes?: number
+    memoryBytes?: number,
+    warn?: (message: string) => void
 ): number | undefined {
     let value = explicit;
+    let source = "youngGenerationMb";
     if (value === undefined && env[YOUNG_GEN_ENV] !== undefined && env[YOUNG_GEN_ENV] !== "") {
-        value = Number(env[YOUNG_GEN_ENV]);
+        value = parseMb(env[YOUNG_GEN_ENV]);
+        source = YOUNG_GEN_ENV;
     }
     if (value === undefined) {
         const constrained = typeof process.constrainedMemory === "function" ? process.constrainedMemory() : 0;
@@ -156,6 +159,8 @@ export function resolveYoungGenerationMb(
         // constrainedMemory() is 0 or a huge number when there is no cgroup limit
         const usable = memoryBytes ?? (constrained > 0 && constrained < physical ? constrained : physical);
         value = defaultYoungGenerationMb(usable);
+    } else if (!Number.isFinite(value) || value < 0) {
+        warn?.(`[host] Ignoring ${source}=${describeValue(source, value, env)}: not a size in MB, using the default.`);
     }
     return Number.isFinite(value) && value > 0 ? Math.floor(value) : undefined;
 }
@@ -166,25 +171,85 @@ export const TASK_HEAP_ENV = "BRS_TASK_HEAP_MB";
 export const COVERAGE_TASK_HEAP_ENV = "BRS_COVERAGE_TASK_HEAP_MB";
 
 /**
- * Resolves one per-thread old-generation cap: explicit option, then the environment variable.
+ * Smallest old-generation cap (MB) accepted for a thread. A Task thread that only loads the engine already needs
+ * between 64 and 96 MB, so a cap below this ends it with an out-of-memory error before it runs any code.
+ */
+export const MIN_HEAP_MB = 128;
+
+/**
+ * Parses a size given as plain decimal digits (what an environment variable carries): `"0x100"`, `"1e3"`, `"512MB"`
+ * and the like are not sizes.
+ * @param text Text to parse
+ * @returns The number, or NaN when the text is not a plain non-negative decimal number
+ */
+function parseMb(text: string): number {
+    return /^\s*\d+(\.\d+)?\s*$/.test(text) ? Number(text) : NaN;
+}
+
+/**
+ * Text of a rejected value for a warning: the raw text for an environment variable, the number for an option.
+ * @param source Option name or environment variable name
+ * @param value The rejected value
+ * @param env Environment the value may have come from
+ * @returns Text to show
+ */
+function describeValue(source: string, value: number, env: NodeJS.ProcessEnv): string {
+    return JSON.stringify(env[source] ?? value);
+}
+
+/**
+ * Resolves one per-thread old-generation cap: explicit option, then the environment variable. An explicit option
+ * of `0` means "V8's default" and, like any explicit option, beats the environment variable.
  * @param explicit Value of the matching {@link ExecuteAppOptions} field
  * @param envName Name of the environment variable that provides the fallback
  * @param env Environment to read the fallback from
- * @returns Cap in MB (at least 64), or `undefined` to keep V8's default
+ * @param warn Called with a message when a value is ignored because it is not a usable size (not `0`)
+ * @returns Cap in MB (at least {@link MIN_HEAP_MB}), or `undefined` to keep V8's default
  */
 export function resolveHeapMb(
     explicit: number | undefined,
     envName: string,
-    env: NodeJS.ProcessEnv = process.env
+    env: NodeJS.ProcessEnv = process.env,
+    warn?: (message: string) => void
 ): number | undefined {
     let value = explicit;
+    let source = envName;
     if (value === undefined && env[envName] !== undefined && env[envName] !== "") {
-        value = Number(env[envName]);
+        value = parseMb(env[envName]);
+    } else if (value !== undefined) {
+        source = "option for " + envName;
     }
-    return value !== undefined && Number.isFinite(value) && value >= 64 ? Math.floor(value) : undefined;
+    if (value === undefined || value === 0) {
+        return undefined;
+    }
+    if (!Number.isFinite(value) || value < MIN_HEAP_MB) {
+        const shown = explicit === undefined ? JSON.stringify(env[envName]) : String(value);
+        warn?.(
+            `[host] Ignoring ${source}=${shown}: a cap must be a number of MB, at least ${MIN_HEAP_MB}; V8's default applies.`
+        );
+        return undefined;
+    }
+    return Math.floor(value);
+}
+
+/**
+ * Tells whether the process was started with a flag that makes V8 ignore the per-thread heap caps: Node applies a
+ * process-wide `--max-old-space-size` to every thread, so a worker's `maxOldGenerationSizeMb` no longer limits it.
+ * @param execArgv Node options given on the command line (`process.execArgv`)
+ * @param nodeOptions Value of the `NODE_OPTIONS` environment variable
+ * @returns True when the flag is present
+ */
+export function hasMaxOldSpaceFlag(
+    execArgv: readonly string[] = process.execArgv,
+    nodeOptions: string | undefined = process.env.NODE_OPTIONS
+): boolean {
+    const flag = /^--max[-_]old[-_]space[-_]size(=|$)/;
+    return execArgv.some((arg) => flag.test(arg)) || (nodeOptions ?? "").split(/\s+/).some((arg) => flag.test(arg));
 }
 
 // App worker state
+/** Configuration warnings already given in this process (see executeApp). */
+const warnedConfig = new Set<string>();
 let appWorker: Worker | undefined;
 let currentPayload: AppPayload | undefined;
 let controlArray: Int32Array | undefined;
@@ -225,11 +290,25 @@ export async function executeApp(payload: AppPayload, options?: ExecuteAppOption
     device.registryBuffer ??= sharedMapBuffer(device.registry, RegistryInitialSize, RegistryMaxSize);
     device.channelCredBuffer ??= sharedMapBuffer(device.channelCredentials, ChannelCredInitialSize, ChannelCredMaxSize);
     device.cacheFSBuffer = getCacheVolume(device);
-    const taskHeapMb = resolveHeapMb(options?.taskHeapMb, TASK_HEAP_ENV);
-    initTaskModule(sharedBuffer, workerEntry, taskNotify, {
-        taskHeapMb,
-        coverageTaskHeapMb: resolveHeapMb(options?.coverageTaskHeapMb, COVERAGE_TASK_HEAP_ENV) ?? taskHeapMb,
-    });
+    // Each configuration warning is given once per process, however many apps it runs.
+    const warn = (message: string) => {
+        if (!warnedConfig.has(message)) {
+            warnedConfig.add(message);
+            notifyAll("warning", message);
+        }
+    };
+    const taskHeapMb = resolveHeapMb(options?.taskHeapMb, TASK_HEAP_ENV, process.env, warn);
+    const coverageTaskHeapMb =
+        resolveHeapMb(options?.coverageTaskHeapMb, COVERAGE_TASK_HEAP_ENV, process.env, warn) ?? taskHeapMb;
+    const youngMb = resolveYoungGenerationMb(options?.youngGenerationMb, process.env, undefined, warn);
+    const appHeapMb = resolveHeapMb(options?.appHeapMb, APP_HEAP_ENV, process.env, warn);
+    if ((taskHeapMb || coverageTaskHeapMb || appHeapMb) && hasMaxOldSpaceFlag()) {
+        warn(
+            "[host] A per-thread heap cap is set, but this process runs with --max-old-space-size, which overrides " +
+                "it on every thread: the caps have no effect. Drop the flag to use them."
+        );
+    }
+    initTaskModule(sharedBuffer, workerEntry, taskNotify, { taskHeapMb, coverageTaskHeapMb });
     currentPayload = payload;
     return new Promise<AppResult>((resolve) => {
         finishApp = (result: AppResult) => {
@@ -241,8 +320,6 @@ export async function executeApp(payload: AppPayload, options?: ExecuteAppOption
         // must reach the host as an event, never the terminal directly — in frame-rendering
         // modes a stray write lands inside the frame region and flickers the screen.
         // Only this thread's young generation is sized (see ExecuteAppOptions.youngGenerationMb).
-        const youngMb = resolveYoungGenerationMb(options?.youngGenerationMb);
-        const appHeapMb = resolveHeapMb(options?.appHeapMb, APP_HEAP_ENV);
         const appLimits = {
             ...(youngMb ? { maxYoungGenerationSizeMb: youngMb } : {}),
             ...(appHeapMb ? { maxOldGenerationSizeMb: appHeapMb } : {}),

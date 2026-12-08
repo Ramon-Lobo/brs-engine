@@ -7,6 +7,7 @@
  *--------------------------------------------------------------------------------------------*/
 import { Worker } from "node:worker_threads";
 import {
+    AppExitReason,
     AppPayload,
     isExtensionInfo,
     isNDKStart,
@@ -172,6 +173,17 @@ function runTask(taskData: TaskData, currentPayload: AppPayload) {
     // A leaked task worker must never keep the host process alive after the app ends.
     taskWorker.unref();
     taskWorker.once("online", () => onlineWorkers.add(taskWorker));
+    // An error the worker could not handle (running out of memory under its heap cap, an uncaught exception
+    // while it loads) arrives here. Without a listener Node rethrows it on the host and kills the process.
+    // A Task thread that dies takes the app with it on a device, so the app is ended with a crash reason.
+    taskWorker.on("error", (err: Error) => {
+        if (tasks.get(taskData.id) !== taskWorker) {
+            // The run that failed is already stopped; a new run of the same task may own the id
+            return;
+        }
+        notifyHost("error", `[host] Task worker error (${taskData.name}, thread ${taskData.id}): ${err.message}`);
+        notifyHost("appEnd", AppExitReason.Crashed);
+    });
     taskWorker.on("message", (data: any) => taskCallback(data, taskWorker));
     tasks.set(taskData.id, taskWorker);
     if (isTypeOf(taskData.fanout, "SharedArrayBuffer")) {
