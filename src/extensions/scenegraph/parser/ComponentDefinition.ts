@@ -90,14 +90,66 @@ export class ComponentDefinition {
     public functions: ComponentFunctions = {};
     public children: ComponentNode[] = [];
     public scripts: ComponentScript[] = [];
-    public environment: Environment | undefined;
+    private _environment: Environment | undefined;
+    private _scopeStatements?: Stmt.Statement[];
+    private lazySetup?: () => void;
+
+    /**
+     * Registers the function that builds this component's scope (lex/parse of its script closure and one
+     * Callable per function) the first time `environment` or `scopeStatements` is read. See
+     * `setupInterpreterWithSubEnvs`.
+     */
+    public setLazySetup(setup: () => void) {
+        this._environment = undefined;
+        this._scopeStatements = undefined;
+        this.lazySetup = setup;
+    }
+
+    /** True while the scope of this component has not been built yet. */
+    public get setupPending(): boolean {
+        return this.lazySetup !== undefined;
+    }
+
+    /** Builds the pending scope (at most once per registration). */
+    public ensureSetup() {
+        const setup = this.lazySetup;
+        if (setup) {
+            // Clear first: a failing setup is reported once and not retried on every read.
+            this.lazySetup = undefined;
+            setup();
+        }
+    }
+
+    /** The component's scope: one Callable per function of its (own + inherited) scripts. Built on first read. */
+    public get environment(): Environment | undefined {
+        this.ensureSetup();
+        return this._environment;
+    }
+
+    public set environment(env: Environment | undefined) {
+        this._environment = env;
+    }
+
     /**
      * The component's full parsed scope (own + inherited scripts), retained after setup so a
      * function value transferred across threads can be rebuilt from its AST by source location
      * (see Serializer's `_callable_` handling). Costs no extra memory in practice: these AST
      * nodes are already kept alive by the named-function Callables in `environment`.
+     * Reading it builds the scope when it is still pending; use `peekScopeStatements` to avoid that.
      */
-    public scopeStatements?: Stmt.Statement[];
+    public get scopeStatements(): Stmt.Statement[] | undefined {
+        this.ensureSetup();
+        return this._scopeStatements;
+    }
+
+    public set scopeStatements(statements: Stmt.Statement[] | undefined) {
+        this._scopeStatements = statements;
+    }
+
+    /** The retained AST when the scope is already built, without triggering the lazy setup. */
+    public peekScopeStatements(): Stmt.Statement[] | undefined {
+        return this._scopeStatements;
+    }
 
     constructor(readonly xmlPath: string) {}
 
@@ -262,28 +314,36 @@ export function setupInterpreterWithSubEnvs(
     if (!fs) {
         throw new Error("FileSystem not set");
     }
-    const options = interpreter.options;
-    const entryPoint = options.entryPoint ?? false;
     const componentScopeResolver = new ComponentScopeResolver(componentMap, fs, manifest);
+    const rootEnv = interpreter.environment;
+    // Lazy: a component's scope is built the first time its environment is read (first instantiation, callFunc,
+    // key event or Task start on this thread), not for every component of the package on every thread. A thread
+    // only uses a handful of components, and the lexer tokens, AST and Callables of the rest cost hundreds of MB.
+    // Consequence: a script that fails to lex/parse is reported when its component is first used, with the same
+    // message as before, instead of at load.
     for (const [, component] of componentMap) {
-        try {
-            component.environment = interpreter.environment.createSubEnvironment(/* includeModuleScope */ false);
-            const statements = componentScopeResolver.resolve(component);
-            component.scopeStatements = statements;
-            interpreter.inSubEnv((subInterpreter) => {
-                const componentMPointer = new RoAssociativeArray([]);
-                subInterpreter.options.entryPoint = false;
-                subInterpreter.environment.setM(componentMPointer);
-                subInterpreter.environment.setRootM(componentMPointer);
-                subInterpreter.exec(statements);
-                return BrsInvalid.Instance;
-            }, component.environment);
-        } catch (err: any) {
-            // A single malformed component must not abort loading the rest of the app.
-            postMessage(`error,[sg] Failed to set up component "${component.name}": ${err.message}`);
-        }
+        component.setLazySetup(() => {
+            const savedEntryPoint = interpreter.options.entryPoint;
+            try {
+                component.environment = rootEnv.createSubEnvironment(/* includeModuleScope */ false);
+                const statements = componentScopeResolver.resolve(component);
+                component.scopeStatements = statements;
+                interpreter.inSubEnv((subInterpreter) => {
+                    const componentMPointer = new RoAssociativeArray([]);
+                    subInterpreter.options.entryPoint = false;
+                    subInterpreter.environment.setM(componentMPointer);
+                    subInterpreter.environment.setRootM(componentMPointer);
+                    subInterpreter.exec(statements);
+                    return BrsInvalid.Instance;
+                }, component.environment);
+            } catch (err: any) {
+                // A single malformed component must not abort the rest of the app.
+                postMessage(`error,[sg] Failed to set up component "${component.name}": ${err.message}`);
+            } finally {
+                interpreter.options.entryPoint = savedEntryPoint;
+            }
+        });
     }
-    interpreter.options.entryPoint = entryPoint;
 }
 
 /**

@@ -31,6 +31,7 @@ import { createFlatNode } from "./NodeFactory";
 import { ContentNode, Node, SGNodeType } from "../nodes";
 import { FieldKind, ObservedField } from "../SGTypes";
 import { sgRoot } from "../SGRoot";
+import type { ComponentDefinition, ComponentScript } from "../parser/ComponentDefinition";
 import { RoSGNodeEvent } from "../events/RoSGNodeEvent";
 
 /**
@@ -403,17 +404,40 @@ function findFunctionExpression(location: SerializedCallableLocation): Expr.Func
     }
     let found: Expr.Function | undefined;
     const seen = new Set<any>();
+    const search = (def: ComponentDefinition) => {
+        const statements = def.scopeStatements; // builds the scope when it is still pending
+        return statements ? walkForFunction(statements, location, seen) : undefined;
+    };
+    // Component scopes are built lazily: look in the ones already built first, then build only the components
+    // whose own scripts contain the file, and only as a last resort (e.g. a function from a `Library`) the rest.
+    const pending: ComponentDefinition[] = [];
     for (const def of defMap.values()) {
-        if (!def.scopeStatements) {
+        if (def.setupPending) {
+            pending.push(def);
             continue;
         }
-        found = walkForFunction(def.scopeStatements, location, seen);
+        found = search(def);
         if (found) {
             break;
         }
     }
+    if (!found) {
+        const owners = pending.filter((def) => def.scripts.some((script) => scriptIsFile(script, location.file)));
+        for (const def of [...owners, ...pending.filter((def) => !owners.includes(def))]) {
+            found = search(def);
+            if (found) {
+                break;
+            }
+        }
+    }
     cache.set(key, found);
     return found;
+}
+
+/** True when the script's source file name (as recorded in AST locations) is `file`. */
+function scriptIsFile(script: ComponentScript, file: string): boolean {
+    const name = script.uri === undefined ? script.xmlPath || "xml" : script.uri.replaceAll(/[/\\]+/g, "/");
+    return name === file;
 }
 
 // Memoized per nodeDefMap instance so a new app load (which replaces the map) can't serve stale ASTs.
