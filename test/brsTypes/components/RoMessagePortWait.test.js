@@ -104,3 +104,87 @@ describe("roMessagePort wait idles between polls", () => {
         expect(performance.now() - start).toBeGreaterThanOrEqual(7);
     });
 });
+
+/**
+ * The port's queue dequeues in O(1): `Array.shift()` moves the whole backlog on every call, which made draining
+ * a large backlog quadratic.
+ */
+describe("roMessagePort queue", () => {
+    const { BrsEvent } = brs.types;
+    const makeEvent = (n) => {
+        const event = new brs.types.BrsString(String(n));
+        Object.setPrototypeOf(event, BrsEvent.prototype);
+        return event;
+    };
+
+    test("delivers events in order, across the compaction points", () => {
+        const interpreter = new Interpreter();
+        const port = new RoMessagePort();
+        const events = Array.from({ length: 5000 }, (_, i) => makeEvent(i));
+        events.forEach((e) => port.pushMessage(e));
+        for (let i = 0; i < 3000; i++) {
+            expect(port.getMethod("getMessage").call(interpreter)).toBe(events[i]);
+        }
+        // pushes after a partial drain still queue behind the rest
+        const late = makeEvent("late");
+        port.pushMessage(late);
+        for (let i = 3000; i < 5000; i++) {
+            expect(port.getMethod("getMessage").call(interpreter)).toBe(events[i]);
+        }
+        expect(port.getMethod("getMessage").call(interpreter)).toBe(late);
+        expect(port.getMethod("getMessage").call(interpreter)).toBe(brs.types.BrsInvalid.Instance);
+    });
+
+    test("peekMessage leaves the head queued", () => {
+        const interpreter = new Interpreter();
+        const port = new RoMessagePort();
+        const a = makeEvent("a");
+        const b = makeEvent("b");
+        port.pushMessage(a);
+        port.pushMessage(b);
+        expect(port.getMethod("peekMessage").call(interpreter)).toBe(a);
+        expect(port.getMethod("peekMessage").call(interpreter)).toBe(a);
+        expect(port.getMethod("getMessage").call(interpreter)).toBe(a);
+        expect(port.getMethod("peekMessage").call(interpreter)).toBe(b);
+    });
+
+    test("drainMessages takes the matching events in order and keeps the others queued in order", () => {
+        const interpreter = new Interpreter();
+        const port = new RoMessagePort();
+        const events = Array.from({ length: 10 }, (_, i) => makeEvent(i));
+        events.forEach((e) => port.pushMessage(e));
+        port.getMethod("getMessage").call(interpreter); // events[0] is gone already
+        const even = port.drainMessages((e) => Number(e.value) % 2 === 0);
+        expect(even).toEqual([events[2], events[4], events[6], events[8]]);
+        const rest = [];
+        for (let m = port.getMethod("getMessage").call(interpreter); m !== brs.types.BrsInvalid.Instance; ) {
+            rest.push(m);
+            m = port.getMethod("getMessage").call(interpreter);
+        }
+        expect(rest).toEqual([events[1], events[3], events[5], events[7], events[9]]);
+    });
+
+    test("draining a large backlog is not quadratic", () => {
+        const interpreter = new Interpreter();
+        const port = new RoMessagePort();
+        const event = makeEvent("x");
+        const n = 300000;
+        for (let i = 0; i < n; i++) {
+            port.pushMessage(event);
+        }
+        const start = performance.now();
+        for (let i = 0; i < n; i++) {
+            port.getMethod("getMessage").call(interpreter);
+        }
+        // O(1) dequeue: well under a second (shift() on a backlog this size takes tens of seconds)
+        expect(performance.now() - start).toBeLessThan(3000);
+    });
+
+    test("detach discards what is queued", () => {
+        const interpreter = new Interpreter();
+        const port = new RoMessagePort();
+        port.pushMessage(makeEvent(1));
+        port.detach();
+        expect(port.getMethod("getMessage").call(interpreter)).toBe(brs.types.BrsInvalid.Instance);
+    });
+});
