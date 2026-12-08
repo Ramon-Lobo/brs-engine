@@ -415,6 +415,16 @@ brs.subscribeHost("my-app", (event, data) => {
   When omitted, the `BRS_YOUNG_GEN_MB` environment variable is used, and when that is not set either the size
   scales with the memory available to the process (physical memory, or the container limit when lower).
 
+- `options.appHeapMb`, `options.taskHeapMb`, `options.coverageTaskHeapMb` — old-generation heap caps in MB
+  (`resourceLimits.maxOldGenerationSizeMb`) of the app thread, of every SceneGraph Task thread, and of the
+  `CodeCoverage` Task thread (which falls back to `taskHeapMb`). Without a cap V8 lets each thread grow its old
+  generation toward its default limit before it collects hard, so peak memory is far above the live data; a cap a
+  little above the thread's live set keeps the garbage down. A cap below the live set ends the thread with an
+  out-of-memory error. When omitted the `BRS_APP_HEAP_MB`, `BRS_TASK_HEAP_MB` and `BRS_COVERAGE_TASK_HEAP_MB`
+  environment variables are used, and when those are not set either V8's default applies. Values below 64 are
+  ignored. A process-wide `node --max-old-space-size` flag overrides these per-thread caps (Node applies the flag
+  to every thread), so leave the flag off when you set them.
+
 Use `terminateApp(reason?, timeoutMs?)` to request a graceful exit of the running app. Only one
 app can run on the host at a time. Packaging (`.bpk` generation) is not supported through
 `executeApp` — use the synchronous `executeFile` for that.

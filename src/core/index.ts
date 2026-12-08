@@ -250,6 +250,7 @@ export {
     terminateApp,
     resolveYoungGenerationMb,
     defaultYoungGenerationMb,
+    resolveHeapMb,
 } from "../node/host";
 export type { ExecuteAppOptions } from "../node/host";
 

@@ -76,6 +76,12 @@ let inDebugLib: boolean = false;
 inDebugLib = true;
 /// #endif
 
+/** Old-generation caps (MB) for Task threads; `undefined` keeps V8's default. */
+export type TaskHeapLimits = { taskHeapMb?: number; coverageTaskHeapMb?: number };
+let taskHeapLimits: TaskHeapLimits = {};
+/** Component name of the code coverage Task, which has its own cap. */
+const COVERAGE_TASK = "CodeCoverage";
+
 type NotifyCallback = (eventName: string, eventData?: any) => void;
 let notifyHost: NotifyCallback = () => {};
 
@@ -84,8 +90,15 @@ let notifyHost: NotifyCallback = () => {};
  * @param buffer Shared ArrayBuffer for inter-thread communication
  * @param entryPath Absolute path to the engine bundle used as the worker entry
  * @param notify Callback used to surface task events to the host
+ * @param heapLimits Old-generation caps for the Task threads
  */
-export function initTaskModule(buffer: ArrayBufferLike, entryPath: string, notify: NotifyCallback) {
+export function initTaskModule(
+    buffer: ArrayBufferLike,
+    entryPath: string,
+    notify: NotifyCallback,
+    heapLimits: TaskHeapLimits = {}
+) {
+    taskHeapLimits = heapLimits;
     sharedBuffer = buffer;
     workerEntry = entryPath;
     notifyHost = notify;
@@ -147,7 +160,12 @@ function runTask(taskData: TaskData, currentPayload: AppPayload) {
     }
     // Pipe stdout/stderr so console output from inside the task worker becomes a host
     // event instead of writing straight to the terminal (see the app worker in host.ts).
-    const taskWorker = new Worker(workerEntry, { stdout: true, stderr: true });
+    const heapMb = taskData.name === COVERAGE_TASK ? taskHeapLimits.coverageTaskHeapMb : taskHeapLimits.taskHeapMb;
+    const taskWorker = new Worker(workerEntry, {
+        stdout: true,
+        stderr: true,
+        ...(heapMb ? { resourceLimits: { maxOldGenerationSizeMb: heapMb } } : {}),
+    });
     trackWorkerLoad(taskWorker);
     taskWorker.stdout.on("data", (chunk: Buffer) => notifyHost("stdout", chunk.toString()));
     taskWorker.stderr.on("data", (chunk: Buffer) => notifyHost("stderr", chunk.toString()));
