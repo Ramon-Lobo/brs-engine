@@ -100,8 +100,24 @@ export class SGRoot {
     private readonly _transitions: Set<UITransition> = new Set();
     private _uiTransitionsEnabled: boolean = true;
     private readonly _sfx: (SoundEffect | undefined)[];
-    private _audio?: Audio;
-    private _video?: Video;
+    /**
+     * The Audio / Video node that media events go to. Held weakly: the last media node created must not
+     * keep its whole (possibly removed) tree alive through `componentOwner` / `parent`.
+     */
+    private _audioRef?: WeakRef<Audio>;
+    private _videoRef?: WeakRef<Video>;
+    private get _audio(): Audio | undefined {
+        return this._audioRef?.deref();
+    }
+    private set _audio(node: Audio | undefined) {
+        this._audioRef = node ? new WeakRef(node) : undefined;
+    }
+    private get _video(): Video | undefined {
+        return this._videoRef?.deref();
+    }
+    private set _video(node: Video | undefined) {
+        this._videoRef = node ? new WeakRef(node) : undefined;
+    }
     private _dirty: boolean = false;
     private _rendering: boolean = false;
     private _measuring: boolean = false;

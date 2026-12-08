@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="Branch" extends="Group">
+    <interface>
+        <field id="total" type="integer" value="0" />
+        <field id="firstValue" type="integer" alias="a.value" />
+        <field id="peer" type="node" />
+        <function name="sumAll" />
+        <function name="relay" />
+        <function name="watch" />
+        <function name="name" />
+    </interface>
+    <children>
+        <Leaf id="a" label="a" />
+        <Leaf id="b" label="b" />
+    </children>
+    <script type="text/brightscript"><![CDATA[
+    sub init()
+        m.a = m.top.findNode("a")
+        m.b = m.top.findNode("b")
+        ' observer registered in init
+        m.a.observeField("value", "onLeaf")
+        m.b.observeField("value", "onLeaf")
+    end sub
+
+    sub onLeaf(event as object)
+        m.top.total = m.a.value + m.b.value
+        print "Branch.onLeaf "; m.top.id; " total="; m.top.total
+    end sub
+
+    function sumAll() as integer
+        ' callFunc into children of the same component type as the callee, fields of children
+        x = m.a.callFunc("bump", 1)
+        y = m.b.callFunc("bump", 2)
+        return x + y + m.a.value
+    end function
+
+    function relay() as string
+        ' calls another instance of this same component type, then keeps using its own m
+        other = m.top.peer.callFunc("name")
+        return m.top.id + " saw " + other + " then " + m.top.id
+    end function
+
+    function name() as string
+        return m.top.id
+    end function
+
+    sub watch()
+        ' observer registered from inside a callFunc, on a child field
+        m.b.observeFieldScoped("label", "onLabelChange")
+    end sub
+
+    sub onLabelChange(event as object)
+        print "Branch.onLabelChange "; m.top.id; " "; m.b.id; " "; event.getData()
+    end sub
+    ]]></script>
+</component>
