@@ -37,7 +37,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
     readonly kind = ValueKind.Object;
     readonly nodeType: SGNodeType;
     // The roHttpAgent (and its ~9 ifHttpAgent Callables) is built on first access. Most nodes never
-    // touch it, so allocating it eagerly per node wasted memory on large content trees.
+    // touch it (not even the ones that call methods), so allocating it per node wasted memory.
     private lazyHttpAgent?: RoHttpAgent;
     m: RoAssociativeArray = new RoAssociativeArray([]);
     location: string = "";
@@ -52,9 +52,11 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
      * Builds and registers the node's method surface. Invoked lazily by BrsComponent on the first
      * `getMethod`/`hasInterface`/`GetInterface` — a data-only node (e.g. a ContentNode holding EPG
      * metadata) that never has a method called on it never allocates any of these ~70 Callables.
-     * Each method is a prototype getter, so reading it here builds a single Callable that is then
-     * cached in the component's method map. Subclasses override to add/override methods (calling
-     * `super.buildMethods()` first).
+     * Each method is a prototype getter whose implementation takes the node as `this`, so this runs
+     * once per node class: the Callables it reads become the method table every node of that class
+     * shares, and a node only gets a (small) bound Callable for each method it actually uses.
+     * Subclasses override to add/override methods (calling `super.buildMethods()` first); what they
+     * register must be method-style too, or the class falls back to one table per node.
      */
     protected buildMethods() {
         this.registerMethods({
@@ -139,8 +141,8 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 this.ancestorSubBoundingRect,
             ],
             ifSGNodeHttpAgentAccess: [this.getHttpAgent, this.setHttpAgent],
+            ifHttpAgent: this.httpAgentMethods,
         });
-        this.registerHttpAgent(this.httpAgent);
     }
 
     /** roHttpAgent, created on first access (rendering reads customHeaders; methods register it lazily). */
@@ -153,19 +155,33 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
         this.lazyHttpAgent = agent;
     }
 
-    private registerHttpAgent(agent: RoHttpAgent) {
-        this.registerMethods({
-            ifHttpAgent: [
-                agent.ifHttpAgent.addHeader,
-                agent.ifHttpAgent.setHeaders,
-                agent.ifHttpAgent.initClientCertificates,
-                agent.ifHttpAgent.setCertificatesFile,
-                agent.ifHttpAgent.setCertificatesDepth,
-                agent.ifHttpAgent.enableCookies,
-                agent.ifHttpAgent.getCookies,
-                agent.ifHttpAgent.addCookies,
-                agent.ifHttpAgent.clearCookies,
-            ],
+    /**
+     * The ifHttpAgent methods of a node. They are shared by every node of the class, so each one
+     * finds the node's roHttpAgent when it is called: the agent is created on first use and can be
+     * replaced by `setHttpAgent` without registering anything again.
+     */
+    private get httpAgentMethods(): Callable[] {
+        const names = [
+            "addHeader",
+            "setHeaders",
+            "initClientCertificates",
+            "setCertificatesFile",
+            "setCertificatesDepth",
+            "enableCookies",
+            "getCookies",
+            "addCookies",
+            "clearCookies",
+        ] as const;
+        // Only the signatures of this agent are used.
+        const template = new RoHttpAgent().ifHttpAgent;
+        return names.map((name) => {
+            const signatures = template[name].signatures.map(({ signature }, index) => ({
+                signature,
+                impl: function (this: RoSGNode, interpreter: Interpreter, ...args: BrsType[]) {
+                    return this.httpAgent.ifHttpAgent[name].signatures[index].impl(interpreter, ...args);
+                },
+            }));
+            return new Callable(name, ...signatures);
         });
     }
 
@@ -281,7 +297,12 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                     args: [new StdlibArgument("functionName", ValueKind.String)],
                     returns: ValueKind.Dynamic,
                 },
-                impl: (interpreter: Interpreter, functionName: BrsString, ...functionArgs: BrsType[]) => {
+                impl: function (
+                    this: RoSGNode,
+                    interpreter: Interpreter,
+                    functionName: BrsString,
+                    ...functionArgs: BrsType[]
+                ) {
                     const remote = this.rendezvousCallFunc(interpreter, functionName, functionArgs);
                     if (remote !== undefined) {
                         return remote;
@@ -304,7 +325,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 args: [],
                 returns: ValueKind.Void,
             },
-            impl: (interpreter: Interpreter) => {
+            impl: function (this: RoSGNode, interpreter: Interpreter) {
                 const remote = this.rendezvousCall(interpreter, "clear");
                 if (remote !== undefined) {
                     return remote;
@@ -322,7 +343,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 args: [new StdlibArgument("str", ValueKind.String)],
                 returns: ValueKind.Boolean,
             },
-            impl: (interpreter: Interpreter, str: BrsString) => {
+            impl: function (this: RoSGNode, interpreter: Interpreter, str: BrsString) {
                 const remote = this.rendezvousCall(interpreter, "delete", [str]);
                 if (remote !== undefined) {
                     return remote;
@@ -342,7 +363,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 args: [new StdlibArgument("key", ValueKind.String), new StdlibArgument("value", ValueKind.Dynamic)],
                 returns: ValueKind.Void,
             },
-            impl: (interpreter: Interpreter, key: BrsString, value: BrsType) => {
+            impl: function (this: RoSGNode, interpreter: Interpreter, key: BrsString, value: BrsType) {
                 const remote = this.rendezvousCall(interpreter, "addReplace", [key, value]);
                 if (remote !== undefined) {
                     return remote;
@@ -361,7 +382,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 args: [],
                 returns: ValueKind.Int32,
             },
-            impl: (interpreter: Interpreter) => {
+            impl: function (this: RoSGNode, interpreter: Interpreter) {
                 const remote = this.rendezvousCall(interpreter, "count");
                 if (remote !== undefined) {
                     return remote;
@@ -378,7 +399,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 args: [new StdlibArgument("str", ValueKind.String)],
                 returns: ValueKind.Boolean,
             },
-            impl: (interpreter: Interpreter, str: BrsString) => {
+            impl: function (this: RoSGNode, interpreter: Interpreter, str: BrsString) {
                 const remote = this.rendezvousCall(interpreter, "doesExist", [str]);
                 if (remote !== undefined) {
                     return remote;
@@ -397,7 +418,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 args: [new StdlibArgument("obj", ValueKind.Object)],
                 returns: ValueKind.Void,
             },
-            impl: (interpreter: Interpreter, obj: BrsType) => {
+            impl: function (this: RoSGNode, interpreter: Interpreter, obj: BrsType) {
                 const remote = this.rendezvousCall(interpreter, "append", [obj]);
                 if (remote !== undefined) {
                     return remote;
@@ -415,7 +436,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 args: [],
                 returns: ValueKind.Object,
             },
-            impl: (interpreter: Interpreter) => {
+            impl: function (this: RoSGNode, interpreter: Interpreter) {
                 const remote = this.rendezvousCall(interpreter, "keys");
                 if (remote !== undefined) {
                     return remote;
@@ -432,7 +453,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 args: [],
                 returns: ValueKind.Object,
             },
-            impl: (interpreter: Interpreter) => {
+            impl: function (this: RoSGNode, interpreter: Interpreter) {
                 const remote = this.rendezvousCall(interpreter, "items");
                 if (remote !== undefined) {
                     return remote;
@@ -453,7 +474,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 args: [new StdlibArgument("key", ValueKind.String)],
                 returns: ValueKind.Dynamic,
             },
-            impl: (interpreter: Interpreter, key: BrsString) => {
+            impl: function (this: RoSGNode, interpreter: Interpreter, key: BrsString) {
                 const remote = this.rendezvousCall(interpreter, "lookup", [key]);
                 if (remote !== undefined) {
                     return remote;
@@ -479,7 +500,13 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 ],
                 returns: ValueKind.Boolean,
             },
-            impl: (interpreter: Interpreter, fieldName: BrsString, type: BrsString, alwaysNotify: BrsBoolean) => {
+            impl: function (
+                this: RoSGNode,
+                interpreter: Interpreter,
+                fieldName: BrsString,
+                type: BrsString,
+                alwaysNotify: BrsBoolean
+            ) {
                 const remote = this.rendezvousCall(interpreter, "addField", [fieldName, type, alwaysNotify]);
                 if (remote !== undefined) {
                     // Mirror the field on this thread's copy: subsequent local reads/writes consult
@@ -505,7 +532,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 args: [new StdlibArgument("fields", ValueKind.Object)],
                 returns: ValueKind.Boolean,
             },
-            impl: (interpreter: Interpreter, fields: RoAssociativeArray) => {
+            impl: function (this: RoSGNode, interpreter: Interpreter, fields: RoAssociativeArray) {
                 const remote = this.rendezvousCall(interpreter, "addFields", [fields]);
                 if (remote !== undefined) {
                     // Mirror the fields on this thread's copy (see addField) — silently, so the local
@@ -532,7 +559,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 args: [],
                 returns: ValueKind.Object,
             },
-            impl: (_: Interpreter) => {
+            impl: function (this: RoSGNode, _: Interpreter) {
                 // This method does not Rendezvous because it needs to get information about the current thread.
                 return this.getThreadInfo();
             },
@@ -546,7 +573,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 args: [new StdlibArgument("queueNode", ValueKind.Boolean)],
                 returns: ValueKind.Void,
             },
-            impl: (interpreter: Interpreter, queueNode: BrsBoolean) => {
+            impl: function (this: RoSGNode, interpreter: Interpreter, queueNode: BrsBoolean) {
                 const remote = this.rendezvousCall(interpreter, "queueFields", [queueNode]);
                 if (remote !== undefined) {
                     return remote;
@@ -564,7 +591,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 args: [new StdlibArgument("fieldName", ValueKind.String), new StdlibArgument("data", ValueKind.Object)],
                 returns: ValueKind.Int32,
             },
-            impl: (interpreter: Interpreter, fieldName: BrsString, data: RoAssociativeArray) => {
+            impl: function (this: RoSGNode, interpreter: Interpreter, fieldName: BrsString, data: RoAssociativeArray) {
                 const remote = this.rendezvousCall(interpreter, "moveIntoField", [fieldName, data]);
                 if (remote !== undefined) {
                     return remote;
@@ -593,7 +620,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 args: [new StdlibArgument("fieldName", ValueKind.String)],
                 returns: ValueKind.Object,
             },
-            impl: (interpreter: Interpreter, fieldName: BrsString) => {
+            impl: function (this: RoSGNode, interpreter: Interpreter, fieldName: BrsString) {
                 const remote = this.rendezvousCall(interpreter, "moveFromField", [fieldName]);
                 if (remote !== undefined) {
                     return remote;
@@ -618,7 +645,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 args: [new StdlibArgument("fieldName", ValueKind.String), new StdlibArgument("data", ValueKind.Object)],
                 returns: ValueKind.Boolean,
             },
-            impl: (interpreter: Interpreter, fieldName: BrsString, data: RoAssociativeArray) => {
+            impl: function (this: RoSGNode, interpreter: Interpreter, fieldName: BrsString, data: RoAssociativeArray) {
                 const remote = this.rendezvousCall(interpreter, "setRef", [fieldName, data]);
                 if (remote !== undefined) {
                     return remote;
@@ -645,7 +672,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 args: [new StdlibArgument("fieldName", ValueKind.String)],
                 returns: ValueKind.Boolean,
             },
-            impl: (interpreter: Interpreter, fieldName: BrsString) => {
+            impl: function (this: RoSGNode, interpreter: Interpreter, fieldName: BrsString) {
                 const remote = this.rendezvousCall(interpreter, "canGetRef", [fieldName]);
                 if (remote !== undefined) {
                     return remote;
@@ -662,7 +689,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 args: [new StdlibArgument("fieldName", ValueKind.String)],
                 returns: ValueKind.Dynamic,
             },
-            impl: (interpreter: Interpreter, fieldName: BrsString) => {
+            impl: function (this: RoSGNode, interpreter: Interpreter, fieldName: BrsString) {
                 const remote = this.rendezvousCall(interpreter, "getRef", [fieldName]);
                 if (remote !== undefined) {
                     return remote;
@@ -686,7 +713,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 args: [new StdlibArgument("fieldName", ValueKind.String)],
                 returns: ValueKind.Dynamic,
             },
-            impl: (interpreter: Interpreter, fieldName: BrsString) => {
+            impl: function (this: RoSGNode, interpreter: Interpreter, fieldName: BrsString) {
                 const remote = this.rendezvousCall(interpreter, "getField", [fieldName]);
                 if (remote !== undefined) {
                     return remote;
@@ -703,7 +730,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 args: [],
                 returns: ValueKind.Object,
             },
-            impl: (interpreter: Interpreter) => {
+            impl: function (this: RoSGNode, interpreter: Interpreter) {
                 const remote = this.rendezvousCall(interpreter, "getFields");
                 if (remote !== undefined) {
                     return remote;
@@ -720,7 +747,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 args: [new StdlibArgument("fieldName", ValueKind.String)],
                 returns: ValueKind.String,
             },
-            impl: (interpreter: Interpreter, fieldName: BrsString) => {
+            impl: function (this: RoSGNode, interpreter: Interpreter, fieldName: BrsString) {
                 const remote = this.rendezvousCall(interpreter, "getFieldType", [fieldName]);
                 if (remote !== undefined) {
                     return remote;
@@ -739,7 +766,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 args: [],
                 returns: ValueKind.Object,
             },
-            impl: (interpreter: Interpreter) => {
+            impl: function (this: RoSGNode, interpreter: Interpreter) {
                 const remote = this.rendezvousCall(interpreter, "getFieldTypes");
                 if (remote !== undefined) {
                     return remote;
@@ -756,7 +783,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 args: [new StdlibArgument("fieldName", ValueKind.String)],
                 returns: ValueKind.Boolean,
             },
-            impl: (interpreter: Interpreter, fieldName: BrsString) => {
+            impl: function (this: RoSGNode, interpreter: Interpreter, fieldName: BrsString) {
                 const remote = this.rendezvousCall(interpreter, "hasField", [fieldName]);
                 if (remote !== undefined) {
                     return remote;
@@ -779,7 +806,13 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                     ],
                     returns: ValueKind.Boolean,
                 },
-                impl: (interpreter: Interpreter, fieldName: BrsString, funcName: BrsString, infoFields: RoArray) => {
+                impl: function (
+                    this: RoSGNode,
+                    interpreter: Interpreter,
+                    fieldName: BrsString,
+                    funcName: BrsString,
+                    infoFields: RoArray
+                ) {
                     const remote = this.rendezvousCall(interpreter, "observeField", [fieldName, funcName, infoFields]);
                     if (remote !== undefined) {
                         return remote;
@@ -796,7 +829,13 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                     ],
                     returns: ValueKind.Boolean,
                 },
-                impl: (interpreter: Interpreter, fieldName: BrsString, port: RoMessagePort, infoFields: RoArray) => {
+                impl: function (
+                    this: RoSGNode,
+                    interpreter: Interpreter,
+                    fieldName: BrsString,
+                    port: RoMessagePort,
+                    infoFields: RoArray
+                ) {
                     this.rendezvousCall(interpreter, "observeField", [fieldName, port, infoFields]);
                     return this.addObserver(interpreter, "unscoped", fieldName, port, infoFields);
                 },
@@ -811,7 +850,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 args: [new StdlibArgument("fieldName", ValueKind.String)],
                 returns: ValueKind.Boolean,
             },
-            impl: (interpreter: Interpreter, fieldName: BrsString) => {
+            impl: function (this: RoSGNode, interpreter: Interpreter, fieldName: BrsString) {
                 this.rendezvousCall(interpreter, "unobserveField", [fieldName]);
                 const name = fieldName.getValue();
                 this.removeObserver(name);
@@ -834,7 +873,13 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                     ],
                     returns: ValueKind.Boolean,
                 },
-                impl: (interpreter: Interpreter, fieldName: BrsString, funcName: BrsString, infoFields: RoArray) => {
+                impl: function (
+                    this: RoSGNode,
+                    interpreter: Interpreter,
+                    fieldName: BrsString,
+                    funcName: BrsString,
+                    infoFields: RoArray
+                ) {
                     const remote = this.rendezvousCall(interpreter, "observeFieldScoped", [
                         fieldName,
                         funcName,
@@ -855,7 +900,13 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                     ],
                     returns: ValueKind.Boolean,
                 },
-                impl: (interpreter: Interpreter, fieldName: BrsString, port: RoMessagePort, infoFields: RoArray) => {
+                impl: function (
+                    this: RoSGNode,
+                    interpreter: Interpreter,
+                    fieldName: BrsString,
+                    port: RoMessagePort,
+                    infoFields: RoArray
+                ) {
                     this.rendezvousCall(interpreter, "observeFieldScoped", [fieldName, port, infoFields]);
                     return this.addObserver(interpreter, "scoped", fieldName, port, infoFields);
                 },
@@ -876,7 +927,13 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                     ],
                     returns: ValueKind.Boolean,
                 },
-                impl: (interpreter: Interpreter, fieldName: BrsString, funcName: BrsString, infoFields: RoArray) => {
+                impl: function (
+                    this: RoSGNode,
+                    interpreter: Interpreter,
+                    fieldName: BrsString,
+                    funcName: BrsString,
+                    infoFields: RoArray
+                ) {
                     const remote = this.rendezvousCall(interpreter, "observeFieldScopedEx", [
                         fieldName,
                         funcName,
@@ -897,7 +954,13 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                     ],
                     returns: ValueKind.Boolean,
                 },
-                impl: (interpreter: Interpreter, fieldName: BrsString, port: RoMessagePort, infoFields: RoArray) => {
+                impl: function (
+                    this: RoSGNode,
+                    interpreter: Interpreter,
+                    fieldName: BrsString,
+                    port: RoMessagePort,
+                    infoFields: RoArray
+                ) {
                     this.rendezvousCall(interpreter, "observeFieldScopedEx", [fieldName, port, infoFields]);
                     return this.addObserver(interpreter, "scoped", fieldName, port, infoFields);
                 },
@@ -912,7 +975,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 args: [new StdlibArgument("fieldName", ValueKind.String)],
                 returns: ValueKind.Boolean,
             },
-            impl: (interpreter: Interpreter, fieldName: BrsString) => {
+            impl: function (this: RoSGNode, interpreter: Interpreter, fieldName: BrsString) {
                 this.rendezvousCall(interpreter, "unobserveFieldScoped", [fieldName]);
                 const name = fieldName.getValue();
                 if (!interpreter.environment.hostNode) {
@@ -936,7 +999,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 args: [new StdlibArgument("fieldName", ValueKind.String)],
                 returns: ValueKind.Boolean,
             },
-            impl: (interpreter: Interpreter, fieldName: BrsString) => {
+            impl: function (this: RoSGNode, interpreter: Interpreter, fieldName: BrsString) {
                 const remote = this.rendezvousCall(interpreter, "removeField", [fieldName]);
                 if (remote !== undefined) {
                     // Mirror the removal on this thread's copy (see addField).
@@ -956,7 +1019,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 args: [new StdlibArgument("fieldNames", ValueKind.Object)],
                 returns: ValueKind.Boolean,
             },
-            impl: (interpreter: Interpreter, fieldNames: RoArray) => {
+            impl: function (this: RoSGNode, interpreter: Interpreter, fieldNames: RoArray) {
                 const remote = this.rendezvousCall(interpreter, "removeFields", [fieldNames]);
                 if (remote !== undefined) {
                     // Mirror the removals on this thread's copy (see addField).
@@ -998,7 +1061,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 ],
                 returns: ValueKind.Boolean,
             },
-            impl: (interpreter: Interpreter, fieldName: BrsString, value: BrsType) => {
+            impl: function (this: RoSGNode, interpreter: Interpreter, fieldName: BrsString, value: BrsType) {
                 const remote = this.rendezvousCall(interpreter, "setField", [fieldName, value]);
                 if (remote !== undefined) {
                     return remote;
@@ -1033,7 +1096,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 args: [new StdlibArgument("fields", ValueKind.Object)],
                 returns: ValueKind.Boolean,
             },
-            impl: (interpreter: Interpreter, fields: RoAssociativeArray) => {
+            impl: function (this: RoSGNode, interpreter: Interpreter, fields: RoAssociativeArray) {
                 const remote = this.rendezvousCall(interpreter, "setFields", [fields]);
                 if (remote !== undefined) {
                     return remote;
@@ -1059,7 +1122,12 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 ],
                 returns: ValueKind.Uninitialized,
             },
-            impl: (interpreter: Interpreter, content: RoAssociativeArray | RoArray, createFields: BrsBoolean) => {
+            impl: function (
+                this: RoSGNode,
+                interpreter: Interpreter,
+                content: RoAssociativeArray | RoArray,
+                createFields: BrsBoolean
+            ) {
                 const remote = this.rendezvousCall(interpreter, "update", [content, createFields]);
                 if (remote !== undefined) {
                     return remote;
@@ -1078,7 +1146,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 args: [new StdlibArgument("beacon", ValueKind.String)],
                 returns: ValueKind.Int32,
             },
-            impl: (_: Interpreter, beacon: BrsString) => {
+            impl: function (this: RoSGNode, _: Interpreter, beacon: BrsString) {
                 const validBeacons = [
                     "AppLaunchComplete",
                     "AppDialogInitiate",
@@ -1101,7 +1169,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 args: [],
                 returns: ValueKind.Int32,
             },
-            impl: (interpreter: Interpreter) => {
+            impl: function (this: RoSGNode, interpreter: Interpreter) {
                 const remote = this.rendezvousCall(interpreter, "getChildCount");
                 if (remote !== undefined) {
                     return remote;
@@ -1119,7 +1187,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 args: [new StdlibArgument("child", ValueKind.Dynamic)],
                 returns: ValueKind.Boolean,
             },
-            impl: (interpreter: Interpreter, child: BrsType) => {
+            impl: function (this: RoSGNode, interpreter: Interpreter, child: BrsType) {
                 const remote = this.rendezvousCall(interpreter, "appendChild", [child]);
                 if (remote !== undefined) {
                     return remote;
@@ -1141,7 +1209,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 ],
                 returns: ValueKind.Object,
             },
-            impl: (interpreter: Interpreter, num_children: Int32, index: Int32) => {
+            impl: function (this: RoSGNode, interpreter: Interpreter, num_children: Int32, index: Int32) {
                 const remote = this.rendezvousCall(interpreter, "getChildren", [num_children, index]);
                 if (remote !== undefined) {
                     return remote;
@@ -1183,7 +1251,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 args: [new StdlibArgument("child", ValueKind.Dynamic)],
                 returns: ValueKind.Boolean,
             },
-            impl: (interpreter: Interpreter, child: BrsType) => {
+            impl: function (this: RoSGNode, interpreter: Interpreter, child: BrsType) {
                 const remote = this.rendezvousCall(interpreter, "removeChild", [child]);
                 if (remote !== undefined) {
                     return remote;
@@ -1200,7 +1268,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 args: [],
                 returns: ValueKind.Dynamic,
             },
-            impl: (interpreter: Interpreter) => {
+            impl: function (this: RoSGNode, interpreter: Interpreter) {
                 const remote = this.rendezvousCall(interpreter, "getParent");
                 if (remote !== undefined) {
                     return remote;
@@ -1218,7 +1286,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 args: [new StdlibArgument("nodeType", ValueKind.String)],
                 returns: ValueKind.Object,
             },
-            impl: (interpreter: Interpreter, nodeType: BrsString) => {
+            impl: function (this: RoSGNode, interpreter: Interpreter, nodeType: BrsString) {
                 const remote = this.rendezvousCall(interpreter, "createChild", [nodeType]);
                 if (remote !== undefined) {
                     return remote;
@@ -1243,7 +1311,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 args: [new StdlibArgument("newChild", ValueKind.Dynamic), new StdlibArgument("index", ValueKind.Int32)],
                 returns: ValueKind.Boolean,
             },
-            impl: (interpreter: Interpreter, newChild: BrsType, index: Int32) => {
+            impl: function (this: RoSGNode, interpreter: Interpreter, newChild: BrsType, index: Int32) {
                 const remote = this.rendezvousCall(interpreter, "replaceChild", [newChild, index]);
                 if (remote !== undefined) {
                     return remote;
@@ -1266,7 +1334,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 args: [new StdlibArgument("child_nodes", ValueKind.Dynamic)],
                 returns: ValueKind.Boolean,
             },
-            impl: (interpreter: Interpreter, child_nodes: BrsType) => {
+            impl: function (this: RoSGNode, interpreter: Interpreter, child_nodes: BrsType) {
                 const remote = this.rendezvousCall(interpreter, "removeChildren", [child_nodes]);
                 if (remote !== undefined) {
                     return remote;
@@ -1298,7 +1366,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 ],
                 returns: ValueKind.Boolean,
             },
-            impl: (interpreter: Interpreter, num_children: Int32, index: Int32) => {
+            impl: function (this: RoSGNode, interpreter: Interpreter, num_children: Int32, index: Int32) {
                 const remote = this.rendezvousCall(interpreter, "removeChildrenIndex", [num_children, index]);
                 if (remote !== undefined) {
                     return remote;
@@ -1320,7 +1388,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 args: [new StdlibArgument("index", ValueKind.Int32)],
                 returns: ValueKind.Dynamic,
             },
-            impl: (interpreter: Interpreter, index: Int32) => {
+            impl: function (this: RoSGNode, interpreter: Interpreter, index: Int32) {
                 const remote = this.rendezvousCall(interpreter, "getChild", [index]);
                 if (remote !== undefined) {
                     return remote;
@@ -1345,7 +1413,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 args: [new StdlibArgument("child_nodes", ValueKind.Dynamic)],
                 returns: ValueKind.Boolean,
             },
-            impl: (interpreter: Interpreter, child_nodes: BrsType) => {
+            impl: function (this: RoSGNode, interpreter: Interpreter, child_nodes: BrsType) {
                 const remote = this.rendezvousCall(interpreter, "appendChildren", [child_nodes]);
                 if (remote !== undefined) {
                     return remote;
@@ -1380,7 +1448,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 ],
                 returns: ValueKind.Dynamic,
             },
-            impl: (interpreter: Interpreter, num_children: Int32, subtype: BrsString) => {
+            impl: function (this: RoSGNode, interpreter: Interpreter, num_children: Int32, subtype: BrsString) {
                 const remote = this.rendezvousCall(interpreter, "createChildren", [num_children, subtype]);
                 if (remote !== undefined) {
                     return remote;
@@ -1411,7 +1479,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 ],
                 returns: ValueKind.Boolean,
             },
-            impl: (interpreter: Interpreter, child_nodes: BrsType, index: Int32) => {
+            impl: function (this: RoSGNode, interpreter: Interpreter, child_nodes: BrsType, index: Int32) {
                 const remote = this.rendezvousCall(interpreter, "replaceChildren", [child_nodes, index]);
                 if (remote !== undefined) {
                     return remote;
@@ -1447,7 +1515,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 ],
                 returns: ValueKind.Boolean,
             },
-            impl: (interpreter: Interpreter, child_nodes: BrsType, index: Int32) => {
+            impl: function (this: RoSGNode, interpreter: Interpreter, child_nodes: BrsType, index: Int32) {
                 const remote = this.rendezvousCall(interpreter, "insertChildren", [child_nodes, index]);
                 if (remote !== undefined) {
                     return remote;
@@ -1479,7 +1547,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 args: [new StdlibArgument("child", ValueKind.Dynamic), new StdlibArgument("index", ValueKind.Int32)],
                 returns: ValueKind.Boolean,
             },
-            impl: (interpreter: Interpreter, child: BrsType, index: Int32) => {
+            impl: function (this: RoSGNode, interpreter: Interpreter, child: BrsType, index: Int32) {
                 const remote = this.rendezvousCall(interpreter, "insertChild", [child, index]);
                 if (remote !== undefined) {
                     return remote;
@@ -1499,7 +1567,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 args: [new StdlibArgument("index", ValueKind.Int32)],
                 returns: ValueKind.Boolean,
             },
-            impl: (interpreter: Interpreter, index: Int32) => {
+            impl: function (this: RoSGNode, interpreter: Interpreter, index: Int32) {
                 const remote = this.rendezvousCall(interpreter, "removeChildIndex", [index]);
                 if (remote !== undefined) {
                     return remote;
@@ -1526,7 +1594,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 ],
                 returns: ValueKind.Boolean,
             },
-            impl: (interpreter: Interpreter, newParent: BrsType, adjustTransform: BrsBoolean) => {
+            impl: function (this: RoSGNode, interpreter: Interpreter, newParent: BrsType, adjustTransform: BrsBoolean) {
                 const remote = this.rendezvousCall(interpreter, "reparent", [newParent, adjustTransform]);
                 if (remote !== undefined) {
                     return remote;
@@ -1556,7 +1624,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 args: [],
                 returns: ValueKind.Dynamic,
             },
-            impl: (interpreter: Interpreter) => {
+            impl: function (this: RoSGNode, interpreter: Interpreter) {
                 const remote = this.rendezvousCall(interpreter, "boundingRect");
                 if (remote !== undefined) {
                     return remote;
@@ -1573,7 +1641,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 args: [],
                 returns: ValueKind.Dynamic,
             },
-            impl: (interpreter: Interpreter) => {
+            impl: function (this: RoSGNode, interpreter: Interpreter) {
                 const remote = this.rendezvousCall(interpreter, "localBoundingRect");
                 if (remote !== undefined) {
                     return remote;
@@ -1590,7 +1658,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 args: [],
                 returns: ValueKind.Dynamic,
             },
-            impl: (interpreter: Interpreter) => {
+            impl: function (this: RoSGNode, interpreter: Interpreter) {
                 const remote = this.rendezvousCall(interpreter, "sceneBoundingRect");
                 if (remote !== undefined) {
                     return remote;
@@ -1607,7 +1675,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 args: [new StdlibArgument("itemNumber", ValueKind.String)],
                 returns: ValueKind.Dynamic,
             },
-            impl: (interpreter: Interpreter, itemNumber: BrsString) => {
+            impl: function (this: RoSGNode, interpreter: Interpreter, itemNumber: BrsString) {
                 const remote = this.rendezvousCall(interpreter, "subBoundingRect", [itemNumber]);
                 if (remote !== undefined) {
                     return remote;
@@ -1624,7 +1692,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 args: [new StdlibArgument("itemNumber", ValueKind.String)],
                 returns: ValueKind.Dynamic,
             },
-            impl: (interpreter: Interpreter, itemNumber: BrsString) => {
+            impl: function (this: RoSGNode, interpreter: Interpreter, itemNumber: BrsString) {
                 const remote = this.rendezvousCall(interpreter, "localSubBoundingRect", [itemNumber]);
                 if (remote !== undefined) {
                     return remote;
@@ -1641,7 +1709,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 args: [new StdlibArgument("itemNumber", ValueKind.String)],
                 returns: ValueKind.Dynamic,
             },
-            impl: (interpreter: Interpreter, itemNumber: BrsString) => {
+            impl: function (this: RoSGNode, interpreter: Interpreter, itemNumber: BrsString) {
                 const remote = this.rendezvousCall(interpreter, "sceneSubBoundingRect", [itemNumber]);
                 if (remote !== undefined) {
                     return remote;
@@ -1658,7 +1726,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 args: [new StdlibArgument("ancestor", ValueKind.Object)],
                 returns: ValueKind.Dynamic,
             },
-            impl: (interpreter: Interpreter, ancestor: RoSGNode) => {
+            impl: function (this: RoSGNode, interpreter: Interpreter, ancestor: RoSGNode) {
                 const remote = this.rendezvousCall(interpreter, "ancestorBoundingRect", [ancestor]);
                 if (remote !== undefined) {
                     return remote;
@@ -1679,7 +1747,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 ],
                 returns: ValueKind.Dynamic,
             },
-            impl: (interpreter: Interpreter, itemNumber: BrsString, ancestor: RoSGNode) => {
+            impl: function (this: RoSGNode, interpreter: Interpreter, itemNumber: BrsString, ancestor: RoSGNode) {
                 const remote = this.rendezvousCall(interpreter, "ancestorSubBoundingRect", [itemNumber, ancestor]);
                 if (remote !== undefined) {
                     return remote;
@@ -1715,7 +1783,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 args: [],
                 returns: ValueKind.Boolean,
             },
-            impl: (interpreter: Interpreter) => {
+            impl: function (this: RoSGNode, interpreter: Interpreter) {
                 const remote = this.rendezvousCall(interpreter, "hasFocus");
                 if (remote !== undefined) {
                     return remote;
@@ -1742,7 +1810,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 args: [new StdlibArgument("on", ValueKind.Boolean)],
                 returns: ValueKind.Boolean,
             },
-            impl: (interpreter: Interpreter, on: BrsBoolean) => {
+            impl: function (this: RoSGNode, interpreter: Interpreter, on: BrsBoolean) {
                 const remote = this.rendezvousCall(interpreter, "setFocus", [on]);
                 if (remote !== undefined) {
                     return remote;
@@ -1773,7 +1841,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 args: [],
                 returns: ValueKind.Boolean,
             },
-            impl: (interpreter: Interpreter) => {
+            impl: function (this: RoSGNode, interpreter: Interpreter) {
                 const remote = this.rendezvousCall(interpreter, "isInFocusChain");
                 if (remote !== undefined) {
                     return remote;
@@ -1864,7 +1932,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 args: [new StdlibArgument("name", ValueKind.String)],
                 returns: ValueKind.Dynamic,
             },
-            impl: (interpreter: Interpreter, name: BrsString) => {
+            impl: function (this: RoSGNode, interpreter: Interpreter, name: BrsString) {
                 const remote = this.rendezvousCall(interpreter, "findNode", [name]);
                 if (remote !== undefined) {
                     return remote;
@@ -1911,7 +1979,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 args: [new StdlibArgument("nodeType", ValueKind.String)],
                 returns: ValueKind.Boolean,
             },
-            impl: (interpreter: Interpreter, nodeType: BrsString) => {
+            impl: function (this: RoSGNode, interpreter: Interpreter, nodeType: BrsString) {
                 const remote = this.rendezvousCall(interpreter, "isSubtype", [nodeType]);
                 if (remote !== undefined) {
                     return remote;
@@ -1931,7 +1999,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 args: [new StdlibArgument("nodeType", ValueKind.String)],
                 returns: ValueKind.String,
             },
-            impl: (interpreter: Interpreter, nodeType: BrsString) => {
+            impl: function (this: RoSGNode, interpreter: Interpreter, nodeType: BrsString) {
                 const remote = this.rendezvousCall(interpreter, "parentSubtype", [nodeType]);
                 if (remote !== undefined) {
                     return remote;
@@ -1955,7 +2023,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 args: [new StdlibArgument("roSGNode", ValueKind.Dynamic)],
                 returns: ValueKind.Boolean,
             },
-            impl: (interpreter: Interpreter, roSGNode: RoSGNode) => {
+            impl: function (this: RoSGNode, interpreter: Interpreter, roSGNode: RoSGNode) {
                 const remote = this.rendezvousCall(interpreter, "isSameNode", [roSGNode]);
                 if (remote !== undefined) {
                     return remote;
@@ -1972,7 +2040,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 args: [],
                 returns: ValueKind.String,
             },
-            impl: (interpreter: Interpreter) => {
+            impl: function (this: RoSGNode, interpreter: Interpreter) {
                 const remote = this.rendezvousCall(interpreter, "subtype");
                 if (remote !== undefined) {
                     return remote;
@@ -1989,7 +2057,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 args: [],
                 returns: ValueKind.String,
             },
-            impl: (interpreter: Interpreter) => {
+            impl: function (this: RoSGNode, interpreter: Interpreter) {
                 const remote = this.rendezvousCall(interpreter, "getSubtype");
                 if (remote !== undefined) {
                     return remote;
@@ -2006,7 +2074,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 args: [new StdlibArgument("isDeepCopy", ValueKind.Boolean)],
                 returns: ValueKind.Object,
             },
-            impl: (interpreter: Interpreter, isDeepCopy: BrsBoolean) => {
+            impl: function (this: RoSGNode, interpreter: Interpreter, isDeepCopy: BrsBoolean) {
                 const remote = this.rendezvousCall(interpreter, "clone", [isDeepCopy]);
                 if (remote !== undefined) {
                     return remote;
@@ -2023,7 +2091,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 args: [],
                 returns: ValueKind.Object,
             },
-            impl: (interpreter: Interpreter) => {
+            impl: function (this: RoSGNode, interpreter: Interpreter) {
                 const remote = this.rendezvousCall(interpreter, "getScene");
                 if (remote !== undefined) {
                     if (remote instanceof RoSGNode && remote.nodeType === "Scene") {
@@ -2043,7 +2111,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 args: [],
                 returns: ValueKind.Object,
             },
-            impl: (interpreter: Interpreter) => {
+            impl: function (this: RoSGNode, interpreter: Interpreter) {
                 const remote = this.rendezvousCall(interpreter, "getHttpAgent");
                 if (remote !== undefined) {
                     return remote;
@@ -2060,14 +2128,13 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 args: [new StdlibArgument("httpAgent", ValueKind.Object)],
                 returns: ValueKind.Boolean,
             },
-            impl: (interpreter: Interpreter, httpAgent: RoHttpAgent) => {
+            impl: function (this: RoSGNode, interpreter: Interpreter, httpAgent: RoHttpAgent) {
                 const remote = this.rendezvousCall(interpreter, "setHttpAgent", [httpAgent]);
                 if (remote !== undefined) {
                     return remote;
                 }
                 if (httpAgent instanceof RoHttpAgent) {
                     this.httpAgent = httpAgent;
-                    this.registerHttpAgent(httpAgent);
                     return BrsBoolean.True;
                 }
                 return BrsBoolean.False;

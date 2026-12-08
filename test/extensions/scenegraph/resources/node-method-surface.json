@@ -1,0 +1,3833 @@
+{
+ "surfaces": [
+  {
+   "component": "roSGNode",
+   "interfaces": [
+    {
+     "key": "ifassociativearray",
+     "name": "ifAssociativeArray",
+     "methods": [
+      "clear",
+      "delete",
+      "addreplace",
+      "count",
+      "doesexist",
+      "append",
+      "keys",
+      "items",
+      "lookup",
+      "lookupci"
+     ]
+    },
+    {
+     "key": "iftypedcomponent",
+     "name": "ifTypedComponent",
+     "methods": [
+      "getsubtype"
+     ]
+    },
+    {
+     "key": "ifsgnodefield",
+     "name": "ifSGNodeField",
+     "methods": [
+      "addfield",
+      "addfields",
+      "getfield",
+      "getfields",
+      "getfieldtype",
+      "getfieldtypes",
+      "hasfield",
+      "observefield",
+      "unobservefield",
+      "observefieldscoped",
+      "observefieldscopedex",
+      "unobservefieldscoped",
+      "removefield",
+      "removefields",
+      "setfield",
+      "setfields",
+      "update",
+      "signalbeacon",
+      "threadinfo",
+      "queuefields",
+      "moveintofield",
+      "movefromfield",
+      "setref",
+      "cangetref",
+      "getref"
+     ]
+    },
+    {
+     "key": "ifsgnodechildren",
+     "name": "ifSGNodeChildren",
+     "methods": [
+      "appendchild",
+      "getchildcount",
+      "getchildren",
+      "removechild",
+      "getparent",
+      "createchild",
+      "replacechild",
+      "removechildren",
+      "appendchildren",
+      "getchild",
+      "insertchild",
+      "removechildrenindex",
+      "removechildindex",
+      "reparent",
+      "createchildren",
+      "replacechildren",
+      "insertchildren",
+      "getscene"
+     ]
+    },
+    {
+     "key": "ifsgnodefocus",
+     "name": "ifSGNodeFocus",
+     "methods": [
+      "hasfocus",
+      "setfocus",
+      "isinfocuschain"
+     ]
+    },
+    {
+     "key": "ifsgnodedict",
+     "name": "ifSGNodeDict",
+     "methods": [
+      "findnode",
+      "issamenode",
+      "subtype",
+      "callfunc",
+      "issubtype",
+      "parentsubtype",
+      "clone"
+     ]
+    },
+    {
+     "key": "ifsgnodeboundingrect",
+     "name": "ifSGNodeBoundingRect",
+     "methods": [
+      "boundingrect",
+      "localboundingrect",
+      "sceneboundingrect",
+      "subboundingrect",
+      "localsubboundingrect",
+      "scenesubboundingrect",
+      "ancestorboundingrect",
+      "ancestorsubboundingrect"
+     ]
+    },
+    {
+     "key": "ifsgnodehttpagentaccess",
+     "name": "ifSGNodeHttpAgentAccess",
+     "methods": [
+      "gethttpagent",
+      "sethttpagent"
+     ]
+    },
+    {
+     "key": "ifhttpagent",
+     "name": "ifHttpAgent",
+     "methods": [
+      "addheader",
+      "setheaders",
+      "initclientcertificates",
+      "setcertificatesfile",
+      "setcertificatesdepth",
+      "enablecookies",
+      "getcookies",
+      "addcookies",
+      "clearcookies"
+     ]
+    }
+   ],
+   "methods": {
+    "clear": {
+     "name": "clear",
+     "signatures": [
+      {
+       "args": [],
+       "returns": 11,
+       "variadic": false
+      }
+     ]
+    },
+    "delete": {
+     "name": "delete",
+     "signatures": [
+      {
+       "args": [
+        [
+         "str",
+         3,
+         null
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "addreplace": {
+     "name": "addReplace",
+     "signatures": [
+      {
+       "args": [
+        [
+         "key",
+         3,
+         null
+        ],
+        [
+         "value",
+         10,
+         null
+        ]
+       ],
+       "returns": 11,
+       "variadic": false
+      }
+     ]
+    },
+    "count": {
+     "name": "count",
+     "signatures": [
+      {
+       "args": [],
+       "returns": 4,
+       "variadic": false
+      }
+     ]
+    },
+    "doesexist": {
+     "name": "doesExist",
+     "signatures": [
+      {
+       "args": [
+        [
+         "str",
+         3,
+         null
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "append": {
+     "name": "append",
+     "signatures": [
+      {
+       "args": [
+        [
+         "obj",
+         12,
+         null
+        ]
+       ],
+       "returns": 11,
+       "variadic": false
+      }
+     ]
+    },
+    "keys": {
+     "name": "keys",
+     "signatures": [
+      {
+       "args": [],
+       "returns": 12,
+       "variadic": false
+      }
+     ]
+    },
+    "items": {
+     "name": "items",
+     "signatures": [
+      {
+       "args": [],
+       "returns": 12,
+       "variadic": false
+      }
+     ]
+    },
+    "lookup": {
+     "name": "lookup",
+     "signatures": [
+      {
+       "args": [
+        [
+         "key",
+         3,
+         null
+        ]
+       ],
+       "returns": 10,
+       "variadic": false
+      }
+     ]
+    },
+    "lookupci": {
+     "name": "lookupCI",
+     "signatures": [
+      {
+       "args": [
+        [
+         "key",
+         3,
+         null
+        ]
+       ],
+       "returns": 10,
+       "variadic": false
+      }
+     ]
+    },
+    "getsubtype": {
+     "name": "getSubtype",
+     "signatures": [
+      {
+       "args": [],
+       "returns": 3,
+       "variadic": false
+      }
+     ]
+    },
+    "addfield": {
+     "name": "addField",
+     "signatures": [
+      {
+       "args": [
+        [
+         "fieldName",
+         3,
+         null
+        ],
+        [
+         "type",
+         3,
+         null
+        ],
+        [
+         "alwaysNotify",
+         2,
+         null
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "addfields": {
+     "name": "addFields",
+     "signatures": [
+      {
+       "args": [
+        [
+         "fields",
+         12,
+         null
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "getfield": {
+     "name": "getField",
+     "signatures": [
+      {
+       "args": [
+        [
+         "fieldName",
+         3,
+         null
+        ]
+       ],
+       "returns": 10,
+       "variadic": false
+      }
+     ]
+    },
+    "getfields": {
+     "name": "getFields",
+     "signatures": [
+      {
+       "args": [],
+       "returns": 12,
+       "variadic": false
+      }
+     ]
+    },
+    "getfieldtype": {
+     "name": "getFieldType",
+     "signatures": [
+      {
+       "args": [
+        [
+         "fieldName",
+         3,
+         null
+        ]
+       ],
+       "returns": 3,
+       "variadic": false
+      }
+     ]
+    },
+    "getfieldtypes": {
+     "name": "getFieldTypes",
+     "signatures": [
+      {
+       "args": [],
+       "returns": 12,
+       "variadic": false
+      }
+     ]
+    },
+    "hasfield": {
+     "name": "hasField",
+     "signatures": [
+      {
+       "args": [
+        [
+         "fieldName",
+         3,
+         null
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "observefield": {
+     "name": "observeField",
+     "signatures": [
+      {
+       "args": [
+        [
+         "fieldName",
+         3,
+         null
+        ],
+        [
+         "functionName",
+         3,
+         null
+        ],
+        [
+         "infoFields",
+         12,
+         "invalid"
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      },
+      {
+       "args": [
+        [
+         "fieldName",
+         3,
+         null
+        ],
+        [
+         "port",
+         12,
+         null
+        ],
+        [
+         "infoFields",
+         12,
+         "invalid"
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "unobservefield": {
+     "name": "unobserveField",
+     "signatures": [
+      {
+       "args": [
+        [
+         "fieldName",
+         3,
+         null
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "observefieldscoped": {
+     "name": "observeFieldScoped",
+     "signatures": [
+      {
+       "args": [
+        [
+         "fieldName",
+         3,
+         null
+        ],
+        [
+         "functionName",
+         3,
+         null
+        ],
+        [
+         "infoFields",
+         12,
+         "invalid"
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      },
+      {
+       "args": [
+        [
+         "fieldName",
+         3,
+         null
+        ],
+        [
+         "port",
+         12,
+         null
+        ],
+        [
+         "infoFields",
+         12,
+         "invalid"
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "observefieldscopedex": {
+     "name": "observeFieldScopedEx",
+     "signatures": [
+      {
+       "args": [
+        [
+         "fieldName",
+         3,
+         null
+        ],
+        [
+         "functionName",
+         3,
+         null
+        ],
+        [
+         "infoFields",
+         12,
+         "invalid"
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      },
+      {
+       "args": [
+        [
+         "fieldName",
+         3,
+         null
+        ],
+        [
+         "port",
+         12,
+         null
+        ],
+        [
+         "infoFields",
+         12,
+         "invalid"
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "unobservefieldscoped": {
+     "name": "unobserveFieldScoped",
+     "signatures": [
+      {
+       "args": [
+        [
+         "fieldName",
+         3,
+         null
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "removefield": {
+     "name": "removeField",
+     "signatures": [
+      {
+       "args": [
+        [
+         "fieldName",
+         3,
+         null
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "removefields": {
+     "name": "removeFields",
+     "signatures": [
+      {
+       "args": [
+        [
+         "fieldNames",
+         12,
+         null
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "setfield": {
+     "name": "setField",
+     "signatures": [
+      {
+       "args": [
+        [
+         "fieldName",
+         3,
+         null
+        ],
+        [
+         "value",
+         10,
+         null
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "setfields": {
+     "name": "setFields",
+     "signatures": [
+      {
+       "args": [
+        [
+         "fields",
+         12,
+         null
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "update": {
+     "name": "update",
+     "signatures": [
+      {
+       "args": [
+        [
+         "content",
+         12,
+         null
+        ],
+        [
+         "createFields",
+         2,
+         "false"
+        ]
+       ],
+       "returns": 9,
+       "variadic": false
+      }
+     ]
+    },
+    "signalbeacon": {
+     "name": "signalBeacon",
+     "signatures": [
+      {
+       "args": [
+        [
+         "beacon",
+         3,
+         null
+        ]
+       ],
+       "returns": 4,
+       "variadic": false
+      }
+     ]
+    },
+    "threadinfo": {
+     "name": "threadInfo",
+     "signatures": [
+      {
+       "args": [],
+       "returns": 12,
+       "variadic": false
+      }
+     ]
+    },
+    "queuefields": {
+     "name": "queueFields",
+     "signatures": [
+      {
+       "args": [
+        [
+         "queueNode",
+         2,
+         null
+        ]
+       ],
+       "returns": 11,
+       "variadic": false
+      }
+     ]
+    },
+    "moveintofield": {
+     "name": "moveIntoField",
+     "signatures": [
+      {
+       "args": [
+        [
+         "fieldName",
+         3,
+         null
+        ],
+        [
+         "data",
+         12,
+         null
+        ]
+       ],
+       "returns": 4,
+       "variadic": false
+      }
+     ]
+    },
+    "movefromfield": {
+     "name": "moveFromField",
+     "signatures": [
+      {
+       "args": [
+        [
+         "fieldName",
+         3,
+         null
+        ]
+       ],
+       "returns": 12,
+       "variadic": false
+      }
+     ]
+    },
+    "setref": {
+     "name": "setRef",
+     "signatures": [
+      {
+       "args": [
+        [
+         "fieldName",
+         3,
+         null
+        ],
+        [
+         "data",
+         12,
+         null
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "cangetref": {
+     "name": "canGetRef",
+     "signatures": [
+      {
+       "args": [
+        [
+         "fieldName",
+         3,
+         null
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "getref": {
+     "name": "getRef",
+     "signatures": [
+      {
+       "args": [
+        [
+         "fieldName",
+         3,
+         null
+        ]
+       ],
+       "returns": 10,
+       "variadic": false
+      }
+     ]
+    },
+    "appendchild": {
+     "name": "appendChild",
+     "signatures": [
+      {
+       "args": [
+        [
+         "child",
+         10,
+         null
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "getchildcount": {
+     "name": "getChildCount",
+     "signatures": [
+      {
+       "args": [],
+       "returns": 4,
+       "variadic": false
+      }
+     ]
+    },
+    "getchildren": {
+     "name": "getChildren",
+     "signatures": [
+      {
+       "args": [
+        [
+         "num_children",
+         4,
+         null
+        ],
+        [
+         "index",
+         4,
+         null
+        ]
+       ],
+       "returns": 12,
+       "variadic": false
+      }
+     ]
+    },
+    "removechild": {
+     "name": "removeChild",
+     "signatures": [
+      {
+       "args": [
+        [
+         "child",
+         10,
+         null
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "getparent": {
+     "name": "getParent",
+     "signatures": [
+      {
+       "args": [],
+       "returns": 10,
+       "variadic": false
+      }
+     ]
+    },
+    "createchild": {
+     "name": "createChild",
+     "signatures": [
+      {
+       "args": [
+        [
+         "nodeType",
+         3,
+         null
+        ]
+       ],
+       "returns": 12,
+       "variadic": false
+      }
+     ]
+    },
+    "replacechild": {
+     "name": "replaceChild",
+     "signatures": [
+      {
+       "args": [
+        [
+         "newChild",
+         10,
+         null
+        ],
+        [
+         "index",
+         4,
+         null
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "removechildren": {
+     "name": "removeChildren",
+     "signatures": [
+      {
+       "args": [
+        [
+         "child_nodes",
+         10,
+         null
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "appendchildren": {
+     "name": "appendChildren",
+     "signatures": [
+      {
+       "args": [
+        [
+         "child_nodes",
+         10,
+         null
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "getchild": {
+     "name": "getChild",
+     "signatures": [
+      {
+       "args": [
+        [
+         "index",
+         4,
+         null
+        ]
+       ],
+       "returns": 10,
+       "variadic": false
+      }
+     ]
+    },
+    "insertchild": {
+     "name": "insertChild",
+     "signatures": [
+      {
+       "args": [
+        [
+         "child",
+         10,
+         null
+        ],
+        [
+         "index",
+         4,
+         null
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "removechildrenindex": {
+     "name": "removeChildrenIndex",
+     "signatures": [
+      {
+       "args": [
+        [
+         "num_children",
+         4,
+         null
+        ],
+        [
+         "index",
+         4,
+         null
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "removechildindex": {
+     "name": "removeChildIndex",
+     "signatures": [
+      {
+       "args": [
+        [
+         "index",
+         4,
+         null
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "reparent": {
+     "name": "reparent",
+     "signatures": [
+      {
+       "args": [
+        [
+         "newParent",
+         10,
+         null
+        ],
+        [
+         "adjustTransform",
+         2,
+         null
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "createchildren": {
+     "name": "createChildren",
+     "signatures": [
+      {
+       "args": [
+        [
+         "num_children",
+         4,
+         null
+        ],
+        [
+         "subtype",
+         3,
+         null
+        ]
+       ],
+       "returns": 10,
+       "variadic": false
+      }
+     ]
+    },
+    "replacechildren": {
+     "name": "replaceChildren",
+     "signatures": [
+      {
+       "args": [
+        [
+         "child_nodes",
+         10,
+         null
+        ],
+        [
+         "index",
+         4,
+         null
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "insertchildren": {
+     "name": "insertChildren",
+     "signatures": [
+      {
+       "args": [
+        [
+         "child_nodes",
+         10,
+         null
+        ],
+        [
+         "index",
+         4,
+         null
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "getscene": {
+     "name": "getScene",
+     "signatures": [
+      {
+       "args": [],
+       "returns": 12,
+       "variadic": false
+      }
+     ]
+    },
+    "hasfocus": {
+     "name": "hasFocus",
+     "signatures": [
+      {
+       "args": [],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "setfocus": {
+     "name": "setFocus",
+     "signatures": [
+      {
+       "args": [
+        [
+         "on",
+         2,
+         null
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "isinfocuschain": {
+     "name": "isInFocusChain",
+     "signatures": [
+      {
+       "args": [],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "findnode": {
+     "name": "findNode",
+     "signatures": [
+      {
+       "args": [
+        [
+         "name",
+         3,
+         null
+        ]
+       ],
+       "returns": 10,
+       "variadic": false
+      }
+     ]
+    },
+    "issamenode": {
+     "name": "isSameNode",
+     "signatures": [
+      {
+       "args": [
+        [
+         "roSGNode",
+         10,
+         null
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "subtype": {
+     "name": "subtype",
+     "signatures": [
+      {
+       "args": [],
+       "returns": 3,
+       "variadic": false
+      }
+     ]
+    },
+    "callfunc": {
+     "name": "callFunc",
+     "signatures": [
+      {
+       "args": [
+        [
+         "functionName",
+         3,
+         null
+        ]
+       ],
+       "returns": 10,
+       "variadic": false
+      },
+      {
+       "args": [
+        [
+         "functionName",
+         3,
+         null
+        ]
+       ],
+       "returns": 10,
+       "variadic": false
+      },
+      {
+       "args": [
+        [
+         "functionName",
+         3,
+         null
+        ],
+        [
+         "arg0",
+         10,
+         null
+        ]
+       ],
+       "returns": 10,
+       "variadic": false
+      },
+      {
+       "args": [
+        [
+         "functionName",
+         3,
+         null
+        ],
+        [
+         "arg0",
+         10,
+         null
+        ],
+        [
+         "arg1",
+         10,
+         null
+        ]
+       ],
+       "returns": 10,
+       "variadic": false
+      },
+      {
+       "args": [
+        [
+         "functionName",
+         3,
+         null
+        ],
+        [
+         "arg0",
+         10,
+         null
+        ],
+        [
+         "arg1",
+         10,
+         null
+        ],
+        [
+         "arg2",
+         10,
+         null
+        ]
+       ],
+       "returns": 10,
+       "variadic": false
+      },
+      {
+       "args": [
+        [
+         "functionName",
+         3,
+         null
+        ],
+        [
+         "arg0",
+         10,
+         null
+        ],
+        [
+         "arg1",
+         10,
+         null
+        ],
+        [
+         "arg2",
+         10,
+         null
+        ],
+        [
+         "arg3",
+         10,
+         null
+        ]
+       ],
+       "returns": 10,
+       "variadic": false
+      },
+      {
+       "args": [
+        [
+         "functionName",
+         3,
+         null
+        ],
+        [
+         "arg0",
+         10,
+         null
+        ],
+        [
+         "arg1",
+         10,
+         null
+        ],
+        [
+         "arg2",
+         10,
+         null
+        ],
+        [
+         "arg3",
+         10,
+         null
+        ],
+        [
+         "arg4",
+         10,
+         null
+        ]
+       ],
+       "returns": 10,
+       "variadic": false
+      },
+      {
+       "args": [
+        [
+         "functionName",
+         3,
+         null
+        ],
+        [
+         "arg0",
+         10,
+         null
+        ],
+        [
+         "arg1",
+         10,
+         null
+        ],
+        [
+         "arg2",
+         10,
+         null
+        ],
+        [
+         "arg3",
+         10,
+         null
+        ],
+        [
+         "arg4",
+         10,
+         null
+        ],
+        [
+         "arg5",
+         10,
+         null
+        ]
+       ],
+       "returns": 10,
+       "variadic": false
+      },
+      {
+       "args": [
+        [
+         "functionName",
+         3,
+         null
+        ],
+        [
+         "arg0",
+         10,
+         null
+        ],
+        [
+         "arg1",
+         10,
+         null
+        ],
+        [
+         "arg2",
+         10,
+         null
+        ],
+        [
+         "arg3",
+         10,
+         null
+        ],
+        [
+         "arg4",
+         10,
+         null
+        ],
+        [
+         "arg5",
+         10,
+         null
+        ],
+        [
+         "arg6",
+         10,
+         null
+        ]
+       ],
+       "returns": 10,
+       "variadic": false
+      },
+      {
+       "args": [
+        [
+         "functionName",
+         3,
+         null
+        ],
+        [
+         "arg0",
+         10,
+         null
+        ],
+        [
+         "arg1",
+         10,
+         null
+        ],
+        [
+         "arg2",
+         10,
+         null
+        ],
+        [
+         "arg3",
+         10,
+         null
+        ],
+        [
+         "arg4",
+         10,
+         null
+        ],
+        [
+         "arg5",
+         10,
+         null
+        ],
+        [
+         "arg6",
+         10,
+         null
+        ],
+        [
+         "arg7",
+         10,
+         null
+        ]
+       ],
+       "returns": 10,
+       "variadic": false
+      },
+      {
+       "args": [
+        [
+         "functionName",
+         3,
+         null
+        ],
+        [
+         "arg0",
+         10,
+         null
+        ],
+        [
+         "arg1",
+         10,
+         null
+        ],
+        [
+         "arg2",
+         10,
+         null
+        ],
+        [
+         "arg3",
+         10,
+         null
+        ],
+        [
+         "arg4",
+         10,
+         null
+        ],
+        [
+         "arg5",
+         10,
+         null
+        ],
+        [
+         "arg6",
+         10,
+         null
+        ],
+        [
+         "arg7",
+         10,
+         null
+        ],
+        [
+         "arg8",
+         10,
+         null
+        ]
+       ],
+       "returns": 10,
+       "variadic": false
+      }
+     ]
+    },
+    "issubtype": {
+     "name": "isSubtype",
+     "signatures": [
+      {
+       "args": [
+        [
+         "nodeType",
+         3,
+         null
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "parentsubtype": {
+     "name": "parentSubtype",
+     "signatures": [
+      {
+       "args": [
+        [
+         "nodeType",
+         3,
+         null
+        ]
+       ],
+       "returns": 3,
+       "variadic": false
+      }
+     ]
+    },
+    "clone": {
+     "name": "clone",
+     "signatures": [
+      {
+       "args": [
+        [
+         "isDeepCopy",
+         2,
+         null
+        ]
+       ],
+       "returns": 12,
+       "variadic": false
+      }
+     ]
+    },
+    "boundingrect": {
+     "name": "boundingRect",
+     "signatures": [
+      {
+       "args": [],
+       "returns": 10,
+       "variadic": false
+      }
+     ]
+    },
+    "localboundingrect": {
+     "name": "localBoundingRect",
+     "signatures": [
+      {
+       "args": [],
+       "returns": 10,
+       "variadic": false
+      }
+     ]
+    },
+    "sceneboundingrect": {
+     "name": "sceneBoundingRect",
+     "signatures": [
+      {
+       "args": [],
+       "returns": 10,
+       "variadic": false
+      }
+     ]
+    },
+    "subboundingrect": {
+     "name": "subBoundingRect",
+     "signatures": [
+      {
+       "args": [
+        [
+         "itemNumber",
+         3,
+         null
+        ]
+       ],
+       "returns": 10,
+       "variadic": false
+      }
+     ]
+    },
+    "localsubboundingrect": {
+     "name": "localSubBoundingRect",
+     "signatures": [
+      {
+       "args": [
+        [
+         "itemNumber",
+         3,
+         null
+        ]
+       ],
+       "returns": 10,
+       "variadic": false
+      }
+     ]
+    },
+    "scenesubboundingrect": {
+     "name": "sceneSubBoundingRect",
+     "signatures": [
+      {
+       "args": [
+        [
+         "itemNumber",
+         3,
+         null
+        ]
+       ],
+       "returns": 10,
+       "variadic": false
+      }
+     ]
+    },
+    "ancestorboundingrect": {
+     "name": "ancestorBoundingRect",
+     "signatures": [
+      {
+       "args": [
+        [
+         "ancestor",
+         12,
+         null
+        ]
+       ],
+       "returns": 10,
+       "variadic": false
+      }
+     ]
+    },
+    "ancestorsubboundingrect": {
+     "name": "ancestorSubBoundingRect",
+     "signatures": [
+      {
+       "args": [
+        [
+         "itemNumber",
+         3,
+         null
+        ],
+        [
+         "ancestor",
+         12,
+         null
+        ]
+       ],
+       "returns": 10,
+       "variadic": false
+      }
+     ]
+    },
+    "gethttpagent": {
+     "name": "getHttpAgent",
+     "signatures": [
+      {
+       "args": [],
+       "returns": 12,
+       "variadic": false
+      }
+     ]
+    },
+    "sethttpagent": {
+     "name": "setHttpAgent",
+     "signatures": [
+      {
+       "args": [
+        [
+         "httpAgent",
+         12,
+         null
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "addheader": {
+     "name": "addHeader",
+     "signatures": [
+      {
+       "args": [
+        [
+         "name",
+         3,
+         null
+        ],
+        [
+         "value",
+         3,
+         null
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "setheaders": {
+     "name": "setHeaders",
+     "signatures": [
+      {
+       "args": [
+        [
+         "headers",
+         10,
+         null
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "initclientcertificates": {
+     "name": "initClientCertificates",
+     "signatures": [
+      {
+       "args": [],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "setcertificatesfile": {
+     "name": "setCertificatesFile",
+     "signatures": [
+      {
+       "args": [
+        [
+         "certificate",
+         3,
+         null
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "setcertificatesdepth": {
+     "name": "setCertificatesDepth",
+     "signatures": [
+      {
+       "args": [
+        [
+         "depth",
+         4,
+         null
+        ]
+       ],
+       "returns": 11,
+       "variadic": false
+      }
+     ]
+    },
+    "enablecookies": {
+     "name": "enableCookies",
+     "signatures": [
+      {
+       "args": [],
+       "returns": 11,
+       "variadic": false
+      }
+     ]
+    },
+    "getcookies": {
+     "name": "getCookies",
+     "signatures": [
+      {
+       "args": [
+        [
+         "domain",
+         3,
+         null
+        ],
+        [
+         "path",
+         3,
+         null
+        ]
+       ],
+       "returns": 12,
+       "variadic": false
+      }
+     ]
+    },
+    "addcookies": {
+     "name": "addCookies",
+     "signatures": [
+      {
+       "args": [
+        [
+         "cookies",
+         12,
+         null
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "clearcookies": {
+     "name": "clearCookies",
+     "signatures": [
+      {
+       "args": [],
+       "returns": 11,
+       "variadic": false
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "roSGNode",
+   "interfaces": [
+    {
+     "key": "ifassociativearray",
+     "name": "ifAssociativeArray",
+     "methods": [
+      "clear",
+      "delete",
+      "addreplace",
+      "count",
+      "doesexist",
+      "append",
+      "keys",
+      "items",
+      "lookup",
+      "lookupci"
+     ]
+    },
+    {
+     "key": "iftypedcomponent",
+     "name": "ifTypedComponent",
+     "methods": [
+      "getsubtype"
+     ]
+    },
+    {
+     "key": "ifsgnodefield",
+     "name": "ifSGNodeField",
+     "methods": [
+      "addfield",
+      "addfields",
+      "getfield",
+      "getfields",
+      "getfieldtype",
+      "getfieldtypes",
+      "hasfield",
+      "observefield",
+      "unobservefield",
+      "observefieldscoped",
+      "observefieldscopedex",
+      "unobservefieldscoped",
+      "removefield",
+      "removefields",
+      "setfield",
+      "setfields",
+      "update",
+      "signalbeacon",
+      "threadinfo",
+      "queuefields",
+      "moveintofield",
+      "movefromfield",
+      "setref",
+      "cangetref",
+      "getref"
+     ]
+    },
+    {
+     "key": "ifsgnodechildren",
+     "name": "ifSGNodeChildren",
+     "methods": [
+      "appendchild",
+      "getchildcount",
+      "getchildren",
+      "removechild",
+      "getparent",
+      "createchild",
+      "replacechild",
+      "removechildren",
+      "appendchildren",
+      "getchild",
+      "insertchild",
+      "removechildrenindex",
+      "removechildindex",
+      "reparent",
+      "createchildren",
+      "replacechildren",
+      "insertchildren",
+      "getscene"
+     ]
+    },
+    {
+     "key": "ifsgnodefocus",
+     "name": "ifSGNodeFocus",
+     "methods": [
+      "hasfocus",
+      "setfocus",
+      "isinfocuschain"
+     ]
+    },
+    {
+     "key": "ifsgnodedict",
+     "name": "ifSGNodeDict",
+     "methods": [
+      "findnode",
+      "issamenode",
+      "subtype",
+      "callfunc",
+      "issubtype",
+      "parentsubtype",
+      "clone"
+     ]
+    },
+    {
+     "key": "ifsgnodeboundingrect",
+     "name": "ifSGNodeBoundingRect",
+     "methods": [
+      "boundingrect",
+      "localboundingrect",
+      "sceneboundingrect",
+      "subboundingrect",
+      "localsubboundingrect",
+      "scenesubboundingrect",
+      "ancestorboundingrect",
+      "ancestorsubboundingrect"
+     ]
+    },
+    {
+     "key": "ifsgnodehttpagentaccess",
+     "name": "ifSGNodeHttpAgentAccess",
+     "methods": [
+      "gethttpagent",
+      "sethttpagent"
+     ]
+    },
+    {
+     "key": "ifhttpagent",
+     "name": "ifHttpAgent",
+     "methods": [
+      "addheader",
+      "setheaders",
+      "initclientcertificates",
+      "setcertificatesfile",
+      "setcertificatesdepth",
+      "enablecookies",
+      "getcookies",
+      "addcookies",
+      "clearcookies"
+     ]
+    }
+   ],
+   "methods": {
+    "clear": {
+     "name": "clear",
+     "signatures": [
+      {
+       "args": [],
+       "returns": 11,
+       "variadic": false
+      }
+     ]
+    },
+    "delete": {
+     "name": "delete",
+     "signatures": [
+      {
+       "args": [
+        [
+         "str",
+         3,
+         null
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "addreplace": {
+     "name": "addReplace",
+     "signatures": [
+      {
+       "args": [
+        [
+         "key",
+         3,
+         null
+        ],
+        [
+         "value",
+         10,
+         null
+        ]
+       ],
+       "returns": 11,
+       "variadic": false
+      }
+     ]
+    },
+    "count": {
+     "name": "count",
+     "signatures": [
+      {
+       "args": [],
+       "returns": 4,
+       "variadic": false
+      }
+     ]
+    },
+    "doesexist": {
+     "name": "doesExist",
+     "signatures": [
+      {
+       "args": [
+        [
+         "str",
+         3,
+         null
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "append": {
+     "name": "append",
+     "signatures": [
+      {
+       "args": [
+        [
+         "obj",
+         12,
+         null
+        ]
+       ],
+       "returns": 11,
+       "variadic": false
+      }
+     ]
+    },
+    "keys": {
+     "name": "keys",
+     "signatures": [
+      {
+       "args": [],
+       "returns": 12,
+       "variadic": false
+      }
+     ]
+    },
+    "items": {
+     "name": "items",
+     "signatures": [
+      {
+       "args": [],
+       "returns": 12,
+       "variadic": false
+      }
+     ]
+    },
+    "lookup": {
+     "name": "lookup",
+     "signatures": [
+      {
+       "args": [
+        [
+         "key",
+         3,
+         null
+        ]
+       ],
+       "returns": 10,
+       "variadic": false
+      }
+     ]
+    },
+    "lookupci": {
+     "name": "lookupCI",
+     "signatures": [
+      {
+       "args": [
+        [
+         "key",
+         3,
+         null
+        ]
+       ],
+       "returns": 10,
+       "variadic": false
+      }
+     ]
+    },
+    "getsubtype": {
+     "name": "getSubtype",
+     "signatures": [
+      {
+       "args": [],
+       "returns": 3,
+       "variadic": false
+      }
+     ]
+    },
+    "addfield": {
+     "name": "addField",
+     "signatures": [
+      {
+       "args": [
+        [
+         "fieldName",
+         3,
+         null
+        ],
+        [
+         "type",
+         3,
+         null
+        ],
+        [
+         "alwaysNotify",
+         2,
+         null
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "addfields": {
+     "name": "addFields",
+     "signatures": [
+      {
+       "args": [
+        [
+         "fields",
+         12,
+         null
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "getfield": {
+     "name": "getField",
+     "signatures": [
+      {
+       "args": [
+        [
+         "fieldName",
+         3,
+         null
+        ]
+       ],
+       "returns": 10,
+       "variadic": false
+      }
+     ]
+    },
+    "getfields": {
+     "name": "getFields",
+     "signatures": [
+      {
+       "args": [],
+       "returns": 12,
+       "variadic": false
+      }
+     ]
+    },
+    "getfieldtype": {
+     "name": "getFieldType",
+     "signatures": [
+      {
+       "args": [
+        [
+         "fieldName",
+         3,
+         null
+        ]
+       ],
+       "returns": 3,
+       "variadic": false
+      }
+     ]
+    },
+    "getfieldtypes": {
+     "name": "getFieldTypes",
+     "signatures": [
+      {
+       "args": [],
+       "returns": 12,
+       "variadic": false
+      }
+     ]
+    },
+    "hasfield": {
+     "name": "hasField",
+     "signatures": [
+      {
+       "args": [
+        [
+         "fieldname",
+         3,
+         null
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "observefield": {
+     "name": "observeField",
+     "signatures": [
+      {
+       "args": [
+        [
+         "fieldName",
+         3,
+         null
+        ],
+        [
+         "functionName",
+         3,
+         null
+        ],
+        [
+         "infoFields",
+         12,
+         "invalid"
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      },
+      {
+       "args": [
+        [
+         "fieldName",
+         3,
+         null
+        ],
+        [
+         "port",
+         12,
+         null
+        ],
+        [
+         "infoFields",
+         12,
+         "invalid"
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "unobservefield": {
+     "name": "unobserveField",
+     "signatures": [
+      {
+       "args": [
+        [
+         "fieldName",
+         3,
+         null
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "observefieldscoped": {
+     "name": "observeFieldScoped",
+     "signatures": [
+      {
+       "args": [
+        [
+         "fieldName",
+         3,
+         null
+        ],
+        [
+         "functionName",
+         3,
+         null
+        ],
+        [
+         "infoFields",
+         12,
+         "invalid"
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      },
+      {
+       "args": [
+        [
+         "fieldName",
+         3,
+         null
+        ],
+        [
+         "port",
+         12,
+         null
+        ],
+        [
+         "infoFields",
+         12,
+         "invalid"
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "observefieldscopedex": {
+     "name": "observeFieldScopedEx",
+     "signatures": [
+      {
+       "args": [
+        [
+         "fieldName",
+         3,
+         null
+        ],
+        [
+         "functionName",
+         3,
+         null
+        ],
+        [
+         "infoFields",
+         12,
+         "invalid"
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      },
+      {
+       "args": [
+        [
+         "fieldName",
+         3,
+         null
+        ],
+        [
+         "port",
+         12,
+         null
+        ],
+        [
+         "infoFields",
+         12,
+         "invalid"
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "unobservefieldscoped": {
+     "name": "unobserveFieldScoped",
+     "signatures": [
+      {
+       "args": [
+        [
+         "fieldName",
+         3,
+         null
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "removefield": {
+     "name": "removeField",
+     "signatures": [
+      {
+       "args": [
+        [
+         "fieldName",
+         3,
+         null
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "removefields": {
+     "name": "removeFields",
+     "signatures": [
+      {
+       "args": [
+        [
+         "fieldNames",
+         12,
+         null
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "setfield": {
+     "name": "setField",
+     "signatures": [
+      {
+       "args": [
+        [
+         "fieldName",
+         3,
+         null
+        ],
+        [
+         "value",
+         10,
+         null
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "setfields": {
+     "name": "setFields",
+     "signatures": [
+      {
+       "args": [
+        [
+         "fields",
+         12,
+         null
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "update": {
+     "name": "update",
+     "signatures": [
+      {
+       "args": [
+        [
+         "content",
+         12,
+         null
+        ],
+        [
+         "createFields",
+         2,
+         "false"
+        ]
+       ],
+       "returns": 9,
+       "variadic": false
+      }
+     ]
+    },
+    "signalbeacon": {
+     "name": "signalBeacon",
+     "signatures": [
+      {
+       "args": [
+        [
+         "beacon",
+         3,
+         null
+        ]
+       ],
+       "returns": 4,
+       "variadic": false
+      }
+     ]
+    },
+    "threadinfo": {
+     "name": "threadInfo",
+     "signatures": [
+      {
+       "args": [],
+       "returns": 12,
+       "variadic": false
+      }
+     ]
+    },
+    "queuefields": {
+     "name": "queueFields",
+     "signatures": [
+      {
+       "args": [
+        [
+         "queueNode",
+         2,
+         null
+        ]
+       ],
+       "returns": 11,
+       "variadic": false
+      }
+     ]
+    },
+    "moveintofield": {
+     "name": "moveIntoField",
+     "signatures": [
+      {
+       "args": [
+        [
+         "fieldName",
+         3,
+         null
+        ],
+        [
+         "data",
+         12,
+         null
+        ]
+       ],
+       "returns": 4,
+       "variadic": false
+      }
+     ]
+    },
+    "movefromfield": {
+     "name": "moveFromField",
+     "signatures": [
+      {
+       "args": [
+        [
+         "fieldName",
+         3,
+         null
+        ]
+       ],
+       "returns": 12,
+       "variadic": false
+      }
+     ]
+    },
+    "setref": {
+     "name": "setRef",
+     "signatures": [
+      {
+       "args": [
+        [
+         "fieldName",
+         3,
+         null
+        ],
+        [
+         "data",
+         12,
+         null
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "cangetref": {
+     "name": "canGetRef",
+     "signatures": [
+      {
+       "args": [
+        [
+         "fieldName",
+         3,
+         null
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "getref": {
+     "name": "getRef",
+     "signatures": [
+      {
+       "args": [
+        [
+         "fieldName",
+         3,
+         null
+        ]
+       ],
+       "returns": 10,
+       "variadic": false
+      }
+     ]
+    },
+    "appendchild": {
+     "name": "appendChild",
+     "signatures": [
+      {
+       "args": [
+        [
+         "child",
+         10,
+         null
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "getchildcount": {
+     "name": "getChildCount",
+     "signatures": [
+      {
+       "args": [],
+       "returns": 4,
+       "variadic": false
+      }
+     ]
+    },
+    "getchildren": {
+     "name": "getChildren",
+     "signatures": [
+      {
+       "args": [
+        [
+         "num_children",
+         4,
+         null
+        ],
+        [
+         "index",
+         4,
+         null
+        ]
+       ],
+       "returns": 12,
+       "variadic": false
+      }
+     ]
+    },
+    "removechild": {
+     "name": "removeChild",
+     "signatures": [
+      {
+       "args": [
+        [
+         "child",
+         10,
+         null
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "getparent": {
+     "name": "getParent",
+     "signatures": [
+      {
+       "args": [],
+       "returns": 10,
+       "variadic": false
+      }
+     ]
+    },
+    "createchild": {
+     "name": "createChild",
+     "signatures": [
+      {
+       "args": [
+        [
+         "nodeType",
+         3,
+         null
+        ]
+       ],
+       "returns": 12,
+       "variadic": false
+      }
+     ]
+    },
+    "replacechild": {
+     "name": "replaceChild",
+     "signatures": [
+      {
+       "args": [
+        [
+         "newChild",
+         10,
+         null
+        ],
+        [
+         "index",
+         4,
+         null
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "removechildren": {
+     "name": "removeChildren",
+     "signatures": [
+      {
+       "args": [
+        [
+         "child_nodes",
+         10,
+         null
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "appendchildren": {
+     "name": "appendChildren",
+     "signatures": [
+      {
+       "args": [
+        [
+         "child_nodes",
+         10,
+         null
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "getchild": {
+     "name": "getChild",
+     "signatures": [
+      {
+       "args": [
+        [
+         "index",
+         4,
+         null
+        ]
+       ],
+       "returns": 10,
+       "variadic": false
+      }
+     ]
+    },
+    "insertchild": {
+     "name": "insertChild",
+     "signatures": [
+      {
+       "args": [
+        [
+         "child",
+         10,
+         null
+        ],
+        [
+         "index",
+         4,
+         null
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "removechildrenindex": {
+     "name": "removeChildrenIndex",
+     "signatures": [
+      {
+       "args": [
+        [
+         "num_children",
+         4,
+         null
+        ],
+        [
+         "index",
+         4,
+         null
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "removechildindex": {
+     "name": "removeChildIndex",
+     "signatures": [
+      {
+       "args": [
+        [
+         "index",
+         4,
+         null
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "reparent": {
+     "name": "reparent",
+     "signatures": [
+      {
+       "args": [
+        [
+         "newParent",
+         10,
+         null
+        ],
+        [
+         "adjustTransform",
+         2,
+         null
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "createchildren": {
+     "name": "createChildren",
+     "signatures": [
+      {
+       "args": [
+        [
+         "num_children",
+         4,
+         null
+        ],
+        [
+         "subtype",
+         3,
+         null
+        ]
+       ],
+       "returns": 10,
+       "variadic": false
+      }
+     ]
+    },
+    "replacechildren": {
+     "name": "replaceChildren",
+     "signatures": [
+      {
+       "args": [
+        [
+         "child_nodes",
+         10,
+         null
+        ],
+        [
+         "index",
+         4,
+         null
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "insertchildren": {
+     "name": "insertChildren",
+     "signatures": [
+      {
+       "args": [
+        [
+         "child_nodes",
+         10,
+         null
+        ],
+        [
+         "index",
+         4,
+         null
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "getscene": {
+     "name": "getScene",
+     "signatures": [
+      {
+       "args": [],
+       "returns": 12,
+       "variadic": false
+      }
+     ]
+    },
+    "hasfocus": {
+     "name": "hasFocus",
+     "signatures": [
+      {
+       "args": [],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "setfocus": {
+     "name": "setFocus",
+     "signatures": [
+      {
+       "args": [
+        [
+         "on",
+         2,
+         null
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "isinfocuschain": {
+     "name": "isInFocusChain",
+     "signatures": [
+      {
+       "args": [],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "findnode": {
+     "name": "findNode",
+     "signatures": [
+      {
+       "args": [
+        [
+         "name",
+         3,
+         null
+        ]
+       ],
+       "returns": 10,
+       "variadic": false
+      }
+     ]
+    },
+    "issamenode": {
+     "name": "isSameNode",
+     "signatures": [
+      {
+       "args": [
+        [
+         "roSGNode",
+         10,
+         null
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "subtype": {
+     "name": "subtype",
+     "signatures": [
+      {
+       "args": [],
+       "returns": 3,
+       "variadic": false
+      }
+     ]
+    },
+    "callfunc": {
+     "name": "callFunc",
+     "signatures": [
+      {
+       "args": [
+        [
+         "functionName",
+         3,
+         null
+        ]
+       ],
+       "returns": 10,
+       "variadic": false
+      },
+      {
+       "args": [
+        [
+         "functionName",
+         3,
+         null
+        ]
+       ],
+       "returns": 10,
+       "variadic": false
+      },
+      {
+       "args": [
+        [
+         "functionName",
+         3,
+         null
+        ],
+        [
+         "arg0",
+         10,
+         null
+        ]
+       ],
+       "returns": 10,
+       "variadic": false
+      },
+      {
+       "args": [
+        [
+         "functionName",
+         3,
+         null
+        ],
+        [
+         "arg0",
+         10,
+         null
+        ],
+        [
+         "arg1",
+         10,
+         null
+        ]
+       ],
+       "returns": 10,
+       "variadic": false
+      },
+      {
+       "args": [
+        [
+         "functionName",
+         3,
+         null
+        ],
+        [
+         "arg0",
+         10,
+         null
+        ],
+        [
+         "arg1",
+         10,
+         null
+        ],
+        [
+         "arg2",
+         10,
+         null
+        ]
+       ],
+       "returns": 10,
+       "variadic": false
+      },
+      {
+       "args": [
+        [
+         "functionName",
+         3,
+         null
+        ],
+        [
+         "arg0",
+         10,
+         null
+        ],
+        [
+         "arg1",
+         10,
+         null
+        ],
+        [
+         "arg2",
+         10,
+         null
+        ],
+        [
+         "arg3",
+         10,
+         null
+        ]
+       ],
+       "returns": 10,
+       "variadic": false
+      },
+      {
+       "args": [
+        [
+         "functionName",
+         3,
+         null
+        ],
+        [
+         "arg0",
+         10,
+         null
+        ],
+        [
+         "arg1",
+         10,
+         null
+        ],
+        [
+         "arg2",
+         10,
+         null
+        ],
+        [
+         "arg3",
+         10,
+         null
+        ],
+        [
+         "arg4",
+         10,
+         null
+        ]
+       ],
+       "returns": 10,
+       "variadic": false
+      },
+      {
+       "args": [
+        [
+         "functionName",
+         3,
+         null
+        ],
+        [
+         "arg0",
+         10,
+         null
+        ],
+        [
+         "arg1",
+         10,
+         null
+        ],
+        [
+         "arg2",
+         10,
+         null
+        ],
+        [
+         "arg3",
+         10,
+         null
+        ],
+        [
+         "arg4",
+         10,
+         null
+        ],
+        [
+         "arg5",
+         10,
+         null
+        ]
+       ],
+       "returns": 10,
+       "variadic": false
+      },
+      {
+       "args": [
+        [
+         "functionName",
+         3,
+         null
+        ],
+        [
+         "arg0",
+         10,
+         null
+        ],
+        [
+         "arg1",
+         10,
+         null
+        ],
+        [
+         "arg2",
+         10,
+         null
+        ],
+        [
+         "arg3",
+         10,
+         null
+        ],
+        [
+         "arg4",
+         10,
+         null
+        ],
+        [
+         "arg5",
+         10,
+         null
+        ],
+        [
+         "arg6",
+         10,
+         null
+        ]
+       ],
+       "returns": 10,
+       "variadic": false
+      },
+      {
+       "args": [
+        [
+         "functionName",
+         3,
+         null
+        ],
+        [
+         "arg0",
+         10,
+         null
+        ],
+        [
+         "arg1",
+         10,
+         null
+        ],
+        [
+         "arg2",
+         10,
+         null
+        ],
+        [
+         "arg3",
+         10,
+         null
+        ],
+        [
+         "arg4",
+         10,
+         null
+        ],
+        [
+         "arg5",
+         10,
+         null
+        ],
+        [
+         "arg6",
+         10,
+         null
+        ],
+        [
+         "arg7",
+         10,
+         null
+        ]
+       ],
+       "returns": 10,
+       "variadic": false
+      },
+      {
+       "args": [
+        [
+         "functionName",
+         3,
+         null
+        ],
+        [
+         "arg0",
+         10,
+         null
+        ],
+        [
+         "arg1",
+         10,
+         null
+        ],
+        [
+         "arg2",
+         10,
+         null
+        ],
+        [
+         "arg3",
+         10,
+         null
+        ],
+        [
+         "arg4",
+         10,
+         null
+        ],
+        [
+         "arg5",
+         10,
+         null
+        ],
+        [
+         "arg6",
+         10,
+         null
+        ],
+        [
+         "arg7",
+         10,
+         null
+        ],
+        [
+         "arg8",
+         10,
+         null
+        ]
+       ],
+       "returns": 10,
+       "variadic": false
+      }
+     ]
+    },
+    "issubtype": {
+     "name": "isSubtype",
+     "signatures": [
+      {
+       "args": [
+        [
+         "nodeType",
+         3,
+         null
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "parentsubtype": {
+     "name": "parentSubtype",
+     "signatures": [
+      {
+       "args": [
+        [
+         "nodeType",
+         3,
+         null
+        ]
+       ],
+       "returns": 3,
+       "variadic": false
+      }
+     ]
+    },
+    "clone": {
+     "name": "clone",
+     "signatures": [
+      {
+       "args": [
+        [
+         "isDeepCopy",
+         2,
+         null
+        ]
+       ],
+       "returns": 12,
+       "variadic": false
+      }
+     ]
+    },
+    "boundingrect": {
+     "name": "boundingRect",
+     "signatures": [
+      {
+       "args": [],
+       "returns": 10,
+       "variadic": false
+      }
+     ]
+    },
+    "localboundingrect": {
+     "name": "localBoundingRect",
+     "signatures": [
+      {
+       "args": [],
+       "returns": 10,
+       "variadic": false
+      }
+     ]
+    },
+    "sceneboundingrect": {
+     "name": "sceneBoundingRect",
+     "signatures": [
+      {
+       "args": [],
+       "returns": 10,
+       "variadic": false
+      }
+     ]
+    },
+    "subboundingrect": {
+     "name": "subBoundingRect",
+     "signatures": [
+      {
+       "args": [
+        [
+         "itemNumber",
+         3,
+         null
+        ]
+       ],
+       "returns": 10,
+       "variadic": false
+      }
+     ]
+    },
+    "localsubboundingrect": {
+     "name": "localSubBoundingRect",
+     "signatures": [
+      {
+       "args": [
+        [
+         "itemNumber",
+         3,
+         null
+        ]
+       ],
+       "returns": 10,
+       "variadic": false
+      }
+     ]
+    },
+    "scenesubboundingrect": {
+     "name": "sceneSubBoundingRect",
+     "signatures": [
+      {
+       "args": [
+        [
+         "itemNumber",
+         3,
+         null
+        ]
+       ],
+       "returns": 10,
+       "variadic": false
+      }
+     ]
+    },
+    "ancestorboundingrect": {
+     "name": "ancestorBoundingRect",
+     "signatures": [
+      {
+       "args": [
+        [
+         "ancestor",
+         12,
+         null
+        ]
+       ],
+       "returns": 10,
+       "variadic": false
+      }
+     ]
+    },
+    "ancestorsubboundingrect": {
+     "name": "ancestorSubBoundingRect",
+     "signatures": [
+      {
+       "args": [
+        [
+         "itemNumber",
+         3,
+         null
+        ],
+        [
+         "ancestor",
+         12,
+         null
+        ]
+       ],
+       "returns": 10,
+       "variadic": false
+      }
+     ]
+    },
+    "gethttpagent": {
+     "name": "getHttpAgent",
+     "signatures": [
+      {
+       "args": [],
+       "returns": 12,
+       "variadic": false
+      }
+     ]
+    },
+    "sethttpagent": {
+     "name": "setHttpAgent",
+     "signatures": [
+      {
+       "args": [
+        [
+         "httpAgent",
+         12,
+         null
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "addheader": {
+     "name": "addHeader",
+     "signatures": [
+      {
+       "args": [
+        [
+         "name",
+         3,
+         null
+        ],
+        [
+         "value",
+         3,
+         null
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "setheaders": {
+     "name": "setHeaders",
+     "signatures": [
+      {
+       "args": [
+        [
+         "headers",
+         10,
+         null
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "initclientcertificates": {
+     "name": "initClientCertificates",
+     "signatures": [
+      {
+       "args": [],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "setcertificatesfile": {
+     "name": "setCertificatesFile",
+     "signatures": [
+      {
+       "args": [
+        [
+         "certificate",
+         3,
+         null
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "setcertificatesdepth": {
+     "name": "setCertificatesDepth",
+     "signatures": [
+      {
+       "args": [
+        [
+         "depth",
+         4,
+         null
+        ]
+       ],
+       "returns": 11,
+       "variadic": false
+      }
+     ]
+    },
+    "enablecookies": {
+     "name": "enableCookies",
+     "signatures": [
+      {
+       "args": [],
+       "returns": 11,
+       "variadic": false
+      }
+     ]
+    },
+    "getcookies": {
+     "name": "getCookies",
+     "signatures": [
+      {
+       "args": [
+        [
+         "domain",
+         3,
+         null
+        ],
+        [
+         "path",
+         3,
+         null
+        ]
+       ],
+       "returns": 12,
+       "variadic": false
+      }
+     ]
+    },
+    "addcookies": {
+     "name": "addCookies",
+     "signatures": [
+      {
+       "args": [
+        [
+         "cookies",
+         12,
+         null
+        ]
+       ],
+       "returns": 2,
+       "variadic": false
+      }
+     ]
+    },
+    "clearcookies": {
+     "name": "clearCookies",
+     "signatures": [
+      {
+       "args": [],
+       "returns": 11,
+       "variadic": false
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "types": {
+  "Node": 0,
+  "ContentNode": 1,
+  "RenderableNode": 0,
+  "Group": 0,
+  "LayoutGroup": 0,
+  "MaskGroup": 0,
+  "TargetGroup": 0,
+  "TargetList": 0,
+  "TargetSet": 0,
+  "ButtonGroup": 0,
+  "Button": 0,
+  "Panel": 0,
+  "PanelSet": 0,
+  "ListPanel": 0,
+  "GridPanel": 0,
+  "OverhangPanelSetScene": 0,
+  "Dialog": 0,
+  "KeyboardDialog": 0,
+  "PinPad": 0,
+  "PinDialog": 0,
+  "ParentalControlPinPad": 0,
+  "StandardDialog": 0,
+  "StandardKeyboardDialog": 0,
+  "StandardMessageDialog": 0,
+  "StandardPinPadDialog": 0,
+  "StandardProgressDialog": 0,
+  "ProgressDialog": 0,
+  "StdDlgActionCardItem": 0,
+  "StdDlgAreaBase": 0,
+  "StdDlgBulletTextItem": 0,
+  "StdDlgButton": 0,
+  "StdDlgButtonArea": 0,
+  "StdDlgContentArea": 0,
+  "StdDlgCustomItem": 0,
+  "StdDlgDeterminateProgressItem": 0,
+  "StdDlgGraphicItem": 0,
+  "StdDlgItemBase": 0,
+  "StdDlgItemGroup": 0,
+  "StdDlgKeyboardItem": 0,
+  "StdDlgMultiStyleTextItem": 0,
+  "StdDlgProgressItem": 0,
+  "StdDlgSideCardArea": 0,
+  "StdDlgTextItem": 0,
+  "StdDlgTitleArea": 0,
+  "Rectangle": 0,
+  "Poster": 0,
+  "Effect": 0,
+  "AnimatedImage": 0,
+  "Label": 0,
+  "SimpleLabel": 0,
+  "MultiStyleLabel": 0,
+  "MonospaceLabel": 0,
+  "ScrollingLabel": 0,
+  "ScrollableText": 0,
+  "InfoPane": 0,
+  "Font": 0,
+  "ArrayGrid": 0,
+  "ArrayGridItem": 0,
+  "PosterGrid": 0,
+  "LabelList": 0,
+  "CheckList": 0,
+  "RowList": 0,
+  "RadioButtonList": 0,
+  "MarkupList": 0,
+  "ZoomRowList": 0,
+  "MarkupGrid": 0,
+  "TimeGrid": 0,
+  "Task": 0,
+  "Timer": 0,
+  "BrsLeftovers": 0,
+  "Scene": 0,
+  "Keyboard": 0,
+  "MiniKeyboard": 0,
+  "DynamicKeyboard": 0,
+  "DynamicKeyboardBase": 0,
+  "DynamicMiniKeyboard": 0,
+  "DynamicCustomKeyboard": 0,
+  "DynamicPinPad": 0,
+  "DynamicKeyGrid": 0,
+  "TextEditBox": 0,
+  "VoiceTextEditBox": 0,
+  "Overhang": 0,
+  "RSGPalette": 0,
+  "Video": 0,
+  "Audio": 0,
+  "SoundEffect": 0,
+  "TrickPlayBar": 0,
+  "ProgressBar": 0,
+  "Animation": 0,
+  "AnimationBase": 0,
+  "SequentialAnimation": 0,
+  "ParallelAnimation": 0,
+  "FloatFieldInterpolator": 0,
+  "FloatArrayFieldInterpolator": 0,
+  "Vector2DFieldInterpolator": 0,
+  "ColorFieldInterpolator": 0,
+  "BusySpinner": 0,
+  "ChannelStore": 0,
+  "ComponentLibrary": 0
+ }
+}

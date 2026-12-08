@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component name="MainScene" extends="Scene">
+    <script type="text/brightscript"><![CDATA[
+    sub init()
+        ' the same methods on several nodes of one class, of different classes, and of a custom component
+        a = m.top.createChild("Group")
+        a.id = "a"
+        b = m.top.createChild("Group")
+        b.id = "b"
+        a.createChild("Label")
+        a.createChild("Poster")
+        b.createChild("Rectangle")
+        print "children"; a.getChildCount(); b.getChildCount(); m.top.getChildCount()
+        print "subtype "; a.subtype(); " "; a.getChild(0).subtype(); " "; a.getChild(1).subtype(); " "; b.getChild(0).subtype(); " "; m.top.subtype()
+        print "parent "; a.getChild(0).getParent().id; " "; b.getChild(0).getParent().id
+        print "same "; a.isSameNode(a); b.isSameNode(a); a.getChild(0).getParent().isSameNode(a)
+
+        ' a method read from one node and called after the same method ran on others
+        countA = a.getChildCount
+        countB = b.getChildCount
+        b.createChild("Label")
+        print "later"; countB(); countA(); countB()
+        print "identity "; (countA = a.getChildCount); (countA = countB)
+
+        ' fields through methods, per node
+        a.addFields({ score: 1, name: "first" })
+        b.addField("score", "integer", false)
+        b.setField("score", 7)
+        print "fields"; a.getField("score"); b.getField("score"); a.hasField("name"); b.hasField("name")
+        print "types "; a.getFieldType("score"); " "; b.getFieldType("score"); " "; a.getFieldType("name")
+        a.update({ score: 5 })
+        b.setFields({ score: 9, opacity: 0.5 })
+        print "after"; a.score; b.score; b.opacity
+        a.removeField("name")
+        print "removed "; a.hasField("name"); a.getFields().doesExist("score"); b.getFields().doesExist("score")
+
+        ' observers registered through the method on two nodes
+        a.observeField("score", "onScore")
+        b.observeFieldScoped("score", "onScore")
+        a.score = 6
+        b.score = 10
+        a.unobserveField("score")
+        a.score = 60
+        b.score = 100
+        b.unobserveFieldScoped("score")
+        b.score = 1000
+
+        ' AA-style methods of a node and of a ContentNode
+        c1 = createObject("roSGNode", "ContentNode")
+        c2 = createObject("roSGNode", "ContentNode")
+        c1.title = "one"
+        c2.update({ title: "two", description: "d" }, true)
+        print "content"; c1.count(); c2.count(); c1.hasField("title"); c2.hasField("description"); c1.hasField("description")
+        print "keys "; c1.keys().join(","); " | "; c2.keys().join(",")
+        print "lookup "; c1.lookup("title"); " "; c2.lookupCI("TITLE"); " "; c2.doesExist("description")
+        print "group count"; a.count() > 5; a.keys().count() = a.count(); a.doesExist("score")
+        c1.appendChild(c2)
+        print "tree"; c1.getChildCount(); c2.getChildCount(); c2.getParent().isSameNode(c1)
+
+        ' custom components
+        t1 = m.top.createChild("Tile")
+        t1.id = "t1"
+        t2 = m.top.createChild("Tile")
+        t2.id = "t2"
+        t1.label = "left"
+        t2.label = "right"
+        t2.label = "right again"
+        print "tiles "; t1.callFunc("describe"); " "; t2.callFunc("describe"); t1.hits; t2.hits
+        print "find "; m.top.findNode("t2").label; " "; t1.findNode("text").text; " "; (t1.findNode("nope") = invalid)
+        print "subtypes "; t1.isSubtype("Group"); t1.isSubtype("Label"); " "; t1.parentSubtype("Tile")
+        clone = t2.clone(true)
+        print "clone "; clone.label; " "; clone.getChildCount(); clone.isSameNode(t2)
+
+        ' focus and bounding rect methods
+        t1.setFocus(true)
+        print "focus "; t1.hasFocus(); t2.hasFocus(); m.top.isInFocusChain(); t2.isInFocusChain()
+        r = t1.findNode("bg").boundingRect()
+        print "rect"; r.width; r.height
+
+        ' interfaces
+        print "interfaces "; getInterface(a, "ifSGNodeField"); getInterface(c1, "ifSGNodeChildren"); getInterface(a, "ifArray")
+        print "member "; findMemberFunction(a, "findNode"); findMemberFunction(c1, "count"); findMemberFunction(t1, "addHeader")
+        print "filtered"; a.ifSGNodeChildren.getChildCount(); b.ifSGNodeChildren.getChildCount(); c2.ifAssociativeArray.count()
+
+        ' the http agent of a node
+        print "agent "; a.addHeader("x-one", "1"); b.addHeader("x-two", "2"); type(a.getHttpAgent())
+        agent = createObject("roHttpAgent")
+        print "agent set "; b.setHttpAgent(agent); b.addHeader("x-three", "3"); b.enableCookies()
+
+        ' children helpers
+        b.removeChildIndex(0)
+        a.removeChildren(a.getChildren(-1, 0))
+        print "removed"; a.getChildCount(); b.getChildCount()
+        b.reparent(a, false)
+        print "reparent "; b.getParent().id; a.getChildCount(); m.top.getChildCount()
+    end sub
+
+    sub onScore(event as object)
+        print "onScore "; event.getNode(); event.getData()
+    end sub
+    ]]></script>
+</component>
