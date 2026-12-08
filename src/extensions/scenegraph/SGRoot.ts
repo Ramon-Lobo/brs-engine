@@ -872,9 +872,13 @@ export class SGRoot {
             // Walk the live Set: a Timer started by a fire observer is appended and still checked in
             // this pass. Releases made during the walk are deferred to the end of it, so a Timer that
             // stops and restarts itself is not visited twice.
+            // One clock read for the pass, refreshed after a fire (its observers can take time and can start a Timer,
+            // which must see a clock no older than its own start). The scene loop polls this many times per frame.
+            let now = sgClock.perfNow();
             for (const timer of this._timers) {
-                if (timer.active && timer.checkFire()) {
+                if (timer.active && timer.checkFire(now)) {
                     fired = true;
+                    now = sgClock.perfNow();
                 }
             }
         } finally {
