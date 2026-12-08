@@ -60,6 +60,8 @@ export function pollCurrentScreen(interpreter: Interpreter) {
 
 /** Returned, never modified, by every pass that has nothing to report. */
 const NO_EVENTS: BrsEvent[] = [];
+/** How long the frame-cap wait sleeps when a poll found nothing to do (see `BrsDevice.idlePause`). */
+const IdlePauseMs = 0.2;
 
 export class RoSGScreen extends BrsComponent implements BrsValue, BrsDraw2D, DisplayScreen {
     readonly kind = ValueKind.Object;
@@ -266,11 +268,16 @@ export class RoSGScreen extends BrsComponent implements BrsValue, BrsDraw2D, Dis
                 // per-hop frame-period latency on a real device.
                 let timeStamp = Date.now();
                 while (timeStamp - this.lastMessage < this.maxMs) {
-                    if (sgRoot.processTimers()) {
+                    const fired = sgRoot.processTimers();
+                    if (fired) {
                         this.isDirty = true;
                     }
                     // Keep feeding Task fan-out slots as the tasks drain them. Runs no BrightScript.
-                    sgRoot.flushFanouts();
+                    const fanoutPending = sgRoot.flushFanouts();
+                    if (!fired && !fanoutPending) {
+                        // Nothing to fire or feed: sleep a moment instead of spinning to the end of the frame
+                        BrsDevice.idlePause(IdlePauseMs);
+                    }
                     timeStamp = Date.now();
                 }
                 this.finishDraw();

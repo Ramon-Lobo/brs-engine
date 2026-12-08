@@ -644,6 +644,11 @@ export class Task extends Node {
         this.sendThreadUpdate(update);
     }
 
+    /** Render thread: true while updates for this task wait for the task to drain the fan-out slot. */
+    hasPendingFanout(): boolean {
+        return this.started && this.fanoutBuffer !== undefined && this.fanoutQueue.length > 0;
+    }
+
     /**
      * Flushes queued fan-out updates into the dedicated buffer (render thread only). Writes are
      * synchronous and non-blocking: whenever the single slot is free, consecutive `set` updates are
