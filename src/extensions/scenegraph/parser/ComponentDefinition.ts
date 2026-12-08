@@ -324,6 +324,11 @@ export function setupInterpreterWithSubEnvs(
     for (const [, component] of componentMap) {
         component.setLazySetup(() => {
             const savedEntryPoint = interpreter.options.entryPoint;
+            // Running the script's statements moves the interpreter's location and last statement to the
+            // last one of the component script; the caller that triggered the setup (CreateObject, callFunc,
+            // Task start) must still see its own, e.g. for the stack frame it pushes next.
+            const savedLocation = interpreter.location;
+            const savedStmt = interpreter["_lastStmt"];
             try {
                 component.environment = rootEnv.createSubEnvironment(/* includeModuleScope */ false);
                 const statements = componentScopeResolver.resolve(component);
@@ -341,6 +346,8 @@ export function setupInterpreterWithSubEnvs(
                 postMessage(`error,[sg] Failed to set up component "${component.name}": ${err.message}`);
             } finally {
                 interpreter.options.entryPoint = savedEntryPoint;
+                interpreter.location = savedLocation;
+                interpreter["_lastStmt"] = savedStmt;
             }
         });
     }
