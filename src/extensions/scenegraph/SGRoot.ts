@@ -57,6 +57,11 @@ const clearKeptObjects: (() => void) | undefined = (() => {
     }
 })();
 
+/** The Task of a thread registry entry: the running one, or a stopped one that is still alive. */
+function taskOf(thread: { task?: Task; idle?: WeakRef<Task> }): Task | undefined {
+    return thread.task ?? thread.idle?.deref();
+}
+
 export class SGRoot {
     private _interpreter: Interpreter | undefined;
     private _mGlobal: Global | undefined;
@@ -75,7 +80,11 @@ export class SGRoot {
     private _threadId: number;
     private _resolution: string;
     private readonly _autoSub: { search: string; replace: string };
-    private readonly _threads: Map<number, { task?: Task; info: ThreadInfo }>;
+    /**
+     * `task` is the Task while it runs. Once it has stopped the registry only remembers it through
+     * `idle`, so a finished Task that nothing else references can be collected (with its `m` and fields).
+     */
+    private readonly _threads: Map<number, { task?: Task; idle?: WeakRef<Task>; info: ThreadInfo }>;
     /** Running Timers in start order. A Set: O(1) membership, and safe to edit while it is walked. */
     private readonly _timers: Set<Timer>;
     private _walkingTimers: boolean = false;
@@ -701,6 +710,19 @@ export class SGRoot {
     }
 
     /**
+     * Stops owning a Task that has stopped (render thread only): it stays resolvable for as long as
+     * something else references it, and `setThread` takes it back when it runs again.
+     * @param task Task whose thread ended
+     */
+    releaseTask(task: Task) {
+        const thread = this._threads.get(task.threadId);
+        if (this._threadId === 0 && thread?.task === task && typeof WeakRef !== "undefined") {
+            thread.idle = new WeakRef(task);
+            thread.task = undefined;
+        }
+    }
+
+    /**
      * Sets the current thread ID and updates related properties.
      * @param threadId The ID of the thread to set as current
      */
@@ -1313,7 +1335,7 @@ export class SGRoot {
      */
     getThreadTask(threadId: number): Task | undefined {
         const thread = this._threads.get(threadId);
-        return thread?.task;
+        return thread ? taskOf(thread) : undefined;
     }
 
     /**
@@ -1335,7 +1357,7 @@ export class SGRoot {
         if (threadId === 0 && this._threadId === 0) {
             thread.info.name = this.scene?.nodeSubtype;
         } else if (threadId > 0) {
-            thread.info.name = thread.task?.name;
+            thread.info.name = taskOf(thread)?.name ?? thread.info.name;
         }
         return thread.info;
     }

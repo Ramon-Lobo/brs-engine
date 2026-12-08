@@ -475,7 +475,8 @@ export class Task extends Node {
         // In main thread add this task to sgRoot. (in a task thread it's added by `loadTaskData()`)
         if (this.threadId < 0) {
             sgRoot.addTask(this);
-        } else if (sgRoot.getThreadTask(this.threadId) !== this) {
+        } else {
+            // Also takes back a Task the registry released when it last stopped.
             sgRoot.setThread(this.threadId, this.address, this);
         }
     }
@@ -517,6 +518,9 @@ export class Task extends Node {
         this.fanoutQueue.length = 0;
         this.launchedPorts = undefined;
         this.active = false;
+        if (!this.inThread && this.threadId >= 0) {
+            sgRoot.releaseTask(this);
+        }
     }
 
     /**
