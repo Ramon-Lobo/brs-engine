@@ -273,7 +273,13 @@ export class RoSGScreen extends BrsComponent implements BrsValue, BrsDraw2D, Dis
                     // call): a thread blocked on the render thread should not wait for the end of the frame.
                     // Without this each of those costs up to a whole frame period (16 ms at 60 fps), so a Task
                     // that writes a field a thousand times, as a coverage-instrumented one does, took 15 s.
-                    const served = sgRoot.processTasks();
+                    let served = sgRoot.processTasks();
+                    if (served) {
+                        // A Task's roRenderThreadQueue post is only queued by processTasks; deliver it now, so it
+                        // reaches its handler before the observers of the field the Task writes next (the order
+                        // the Task issued them in) instead of waiting for the next scene pass.
+                        served = sgRoot.processRenderQueues() || served;
+                    }
                     if (fired || served) {
                         this.isDirty = true;
                     }

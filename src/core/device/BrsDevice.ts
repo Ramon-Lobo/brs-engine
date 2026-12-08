@@ -682,8 +682,9 @@ export class BrsDevice {
     /**
      * Lets the CPU go for a moment from a thread whose poll loop found nothing to do (a `wait()` on an empty
      * port, the scene loop's frame-cap wait). Those loops used to spin at full speed for their whole duration;
-     * a pause this short adds at most that much latency to the next event (a Timer, a field update from another
-     * thread) and costs the loop almost none of its CPU. Falls back to spinning where the thread may not block.
+     * a pause this short adds little latency to the next event (a Timer, a field update from another thread) and
+     * costs the loop almost none of its CPU. The wait is not exact: it sleeps at least `ms`, and the OS timer's
+     * granularity adds to that (measured on macOS, Atomics.wait(0.2) averages about 0.44 ms). Falls back to spinning where the thread may not block.
      * @param ms Pause in milliseconds (fractions allowed); a value of 0 or less returns at once
      */
     static idlePause(ms: number) {

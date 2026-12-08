@@ -1702,6 +1702,23 @@ describe.concurrent("cli scenegraph", () => {
         ]);
     }, 60000);
 
+    it("Delivers a Task's roRenderThreadQueue posts in order with its field writes", async () => {
+        let command = ["node", brsCliPath, "-r task-post-order-app", "source/main.brs", "-c 0"].join(" ");
+
+        let { stdout } = await exec(command, {
+            cwd: path.join(__dirname, "resources"),
+        });
+        // The Task posts a message, then writes a field, five times. Both reach the render thread in that
+        // order, and the frame-cap wait that serves a Task's requests must not let a write's observer run
+        // before the handler of the post that preceded it.
+        expect(stdout.split("\n").map((line) => line.trimEnd())).toEqual([
+            "order: post1 set1 post2 set2 post3 set3 post4 set4 post5 set5",
+            "------ Finished 'main.brs' execution [EXIT_USER_NAV] ------",
+            "",
+            "",
+        ]);
+    }, 60000);
+
     it("Runs a Task's XML onChange only on render, and keeps the Task's port out of render's m", async () => {
         let command = ["node", brsCliPath, "-r task-onchange-thread-app", "source/main.brs", "-c 0"].join(" ");
 
