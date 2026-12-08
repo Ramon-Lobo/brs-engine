@@ -45,7 +45,7 @@ export abstract class AnimationBase extends Node {
      */
     setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind) {
         const mapKey = index.toLowerCase();
-        const field = this.fields.get(mapKey);
+        const field = this.ownedField(mapKey);
 
         if (field && mapKey === "control" && isBrsString(value)) {
             const control = value.getValue().toLowerCase();
@@ -292,7 +292,7 @@ export abstract class AnimationBase extends Node {
      * Synchronizes the public `state` field so BrightScript observers see the current lifecycle state.
      */
     protected updateStateField(state: "running" | "paused" | "stopped") {
-        const field = this.fields.get("state");
+        const field = this.ownedField("state");
         if (field) {
             field.setValue(new BrsString(state));
             this.fields.set("state", field);

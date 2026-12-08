@@ -11,6 +11,7 @@ import {
     Int64,
     isAnyNumber,
     isBoxable,
+    isUnboxable,
     isBoxedNumber,
     isBrsBoolean,
     isBrsString,
@@ -343,6 +344,31 @@ export class Field {
     }
 
     /**
+     * True for a class default: one `Field` that every node of a class points at until that node
+     * writes or observes the field (see `Node.registerDefaultFields`). It only ever holds an
+     * immutable scalar and must never change; `Node.resolveField` swaps in the node's own copy.
+     */
+    private shared = false;
+
+    /** Marks this field as the class default shared by every node that has not touched it. */
+    markShared() {
+        this.shared = true;
+    }
+
+    isShared() {
+        return this.shared;
+    }
+
+    /** A change reached a shared class default: the caller looked the field up without resolving it. */
+    private assertOwned() {
+        if (this.shared) {
+            throw new Error(
+                `Field "${this.name}" is a shared class default: resolve it on the node before changing it`
+            );
+        }
+    }
+
+    /**
      * Returns whether or not the field is "hidden".
      *
      * The reason for this is that some fields (content metadata fields) are
@@ -354,6 +380,9 @@ export class Field {
     }
 
     setHidden(isHidden: boolean) {
+        if (isHidden !== this.hidden) {
+            this.assertOwned();
+        }
         this.hidden = isHidden;
     }
 
@@ -395,10 +424,13 @@ export class Field {
      * @returns An independent Field with this field's name, type, flags and value.
      */
     copy(): Field {
-        const owned =
-            this.value instanceof RoAssociativeArray || this.value instanceof RoArray
-                ? this.value.deepCopy()
-                : this.value;
+        let owned = this.value;
+        if (owned instanceof RoAssociativeArray || owned instanceof RoArray) {
+            owned = owned.deepCopy();
+        } else if (this.shared && isUnboxable(owned)) {
+            // the copy of a class default gets its own boxed value
+            owned = owned.copy();
+        }
         return new Field(this.name, owned, this.type, this.alwaysNotify, this.system, this.hidden, this.valueRef);
     }
 
@@ -419,6 +451,7 @@ export class Field {
      * @param node Node holding this field.
      */
     setContainer(node: Node) {
+        this.assertOwned();
         this.container ??= node;
     }
 
@@ -433,7 +466,7 @@ export class Field {
 
     getValue(unhide: boolean = true): BrsType {
         // Once a field is accessed, it is no longer hidden.
-        if (unhide) {
+        if (unhide && this.hidden) {
             this.hidden = false;
         }
 
@@ -441,6 +474,7 @@ export class Field {
     }
 
     setValue(value: BrsType, notify: boolean = true, byRef: boolean = false) {
+        this.assertOwned();
         // Once a field is set, it is no longer hidden.
         this.hidden = false;
 
@@ -623,6 +657,7 @@ export class Field {
         fieldName: BrsString,
         infoFields?: RoArray
     ) {
+        this.assertOwned();
         // Once a field is accessed, it is no longer hidden.
         this.hidden = false;
         const subscriber = (interpreter.environment.hostNode ?? target) as Node;
@@ -736,6 +771,7 @@ export class Field {
      */
     addRemotePortObserver(threadId: number) {
         this.hidden = false;
+        this.assertOwned();
         this.remotePortObservers ??= new Set();
         this.remotePortObservers.add(threadId);
     }

@@ -52,8 +52,8 @@ describe("SceneGraph focus management", () => {
             focusedDuringALosingFocus = sgRoot.focused;
             originalPush(event);
         };
-        buttonA.fields
-            .get("focusedchild")
+        buttonA
+            .resolveField("focusedchild")
             .addObserver("permanent", fakeInterpreter, port, buttonA, focusedChildFieldArg);
 
         // Move focus to button B. Clearing A's focusedChild fires the observer above.
@@ -93,8 +93,8 @@ describe("SceneGraph focus management", () => {
             }
             originalPush(event);
         };
-        container.fields
-            .get("focusedchild")
+        container
+            .resolveField("focusedchild")
             .addObserver("permanent", fakeInterpreter, port, container, focusedChildFieldArg);
 
         container.setNodeFocus(true);
@@ -128,8 +128,8 @@ describe("SceneGraph focus management", () => {
             }
             originalPush(event);
         };
-        container.fields
-            .get("focusedchild")
+        container
+            .resolveField("focusedchild")
             .addObserver("permanent", fakeInterpreter, port, container, focusedChildFieldArg);
 
         container.setNodeFocus(true);
@@ -163,8 +163,8 @@ describe("SceneGraph focus management", () => {
             }
             originalPush(event);
         };
-        container.fields
-            .get("focusedchild")
+        container
+            .resolveField("focusedchild")
             .addObserver("permanent", fakeInterpreter, port, container, focusedChildFieldArg);
 
         expect(container.setNodeFocus(true)).toBe(true);
@@ -185,8 +185,8 @@ describe("SceneGraph focus management", () => {
             }
             originalPush(event);
         };
-        container.fields
-            .get("focusedchild")
+        container
+            .resolveField("focusedchild")
             .addObserver("permanent", fakeInterpreter, port, container, focusedChildFieldArg);
         return container;
     }
@@ -250,7 +250,7 @@ describe("SceneGraph focus management", () => {
         const notified = [];
         const port = new RoMessagePort();
         port.pushMessage = () => notified.push(info.getValue("focusedchild"));
-        info.fields.get("focusedchild").addObserver("permanent", fakeInterpreter, port, info, focusedChildFieldArg);
+        info.resolveField("focusedchild").addObserver("permanent", fakeInterpreter, port, info, focusedChildFieldArg);
         outside.setNodeFocus(true);
         expect(sgRoot.focused).toBe(outside);
         expect(notified).toEqual([]);
@@ -312,7 +312,9 @@ describe("SceneGraph focus management", () => {
             }
             originalPush(event);
         };
-        outlet.fields.get("focusedchild").addObserver("permanent", fakeInterpreter, port, outlet, focusedChildFieldArg);
+        outlet
+            .resolveField("focusedchild")
+            .addObserver("permanent", fakeInterpreter, port, outlet, focusedChildFieldArg);
 
         // A dialog button focuses itself while the dialog is still completely unattached — never
         // appended anywhere, unlike the "still in the same tree" steal scenario above.
@@ -351,8 +353,8 @@ describe("SceneGraph focus management", () => {
             }
             originalPush(event);
         };
-        container.fields
-            .get("focusedchild")
+        container
+            .resolveField("focusedchild")
             .addObserver("permanent", fakeInterpreter, port, container, focusedChildFieldArg);
 
         childA.setNodeFocus(true);
@@ -389,7 +391,13 @@ describe("SceneGraph focus management", () => {
                 }
                 originalPush(event);
             };
-            leaf.fields.get("focusedchild").addObserver("permanent", fakeInterpreter, port, leaf, focusedChildFieldArg);
+            leaf.resolveField("focusedchild").addObserver(
+                "permanent",
+                fakeInterpreter,
+                port,
+                leaf,
+                focusedChildFieldArg
+            );
 
             leaf.setNodeFocus(true);
 
@@ -426,8 +434,8 @@ describe("SceneGraph focus management", () => {
             }
             originalPush(event);
         };
-        leaving.fields
-            .get("focusedchild")
+        leaving
+            .resolveField("focusedchild")
             .addObserver("permanent", fakeInterpreter, port, leaving, focusedChildFieldArg);
 
         arriving.setNodeFocus(true);

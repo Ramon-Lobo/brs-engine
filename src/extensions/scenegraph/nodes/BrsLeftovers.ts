@@ -84,7 +84,7 @@ export class BrsLeftovers extends Node {
             stopped: stop,
             items,
         });
-        const field = this.fields.get("result");
+        const field = this.ownedField("result");
         field?.setValue(result);
     }
 }

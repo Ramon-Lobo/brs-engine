@@ -32,7 +32,7 @@ export class Timer extends Node {
 
     setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind) {
         const mapKey = index.toLowerCase();
-        const field = this.fields.get(mapKey);
+        const field = this.ownedField(mapKey);
 
         if (field && mapKey === "control" && isBrsString(value)) {
             let control = value.getValue().toLowerCase();
@@ -74,7 +74,7 @@ export class Timer extends Node {
         if ((now - this.lastFireTime) / 1000 >= duration) {
             this.lastFireTime = now;
             this.active = this.getValueJS("repeat") as boolean;
-            this.fields.get("fire")?.setValue(BrsInvalid.Instance);
+            this.ownedField("fire")?.setValue(BrsInvalid.Instance);
             if (this.jsCallback) {
                 this.jsCallback();
             }

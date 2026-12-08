@@ -65,7 +65,7 @@ describe("PanelSet navigation with a panel that forwards its focus", () => {
             }
             originalPush(event);
         };
-        panel.fields.get("focusedchild").addObserver("permanent", fakeInterpreter, port, panel, focusedChildFieldArg);
+        panel.resolveField("focusedchild").addObserver("permanent", fakeInterpreter, port, panel, focusedChildFieldArg);
         return { panel, wrapper, inner };
     }
 
@@ -116,7 +116,7 @@ describe("PanelSet navigation with a panel that forwards its focus", () => {
             menu.setNodeFocus(true);
             sgRoot.setLastFocusTarget(menu);
         };
-        panel.fields.get("focusedchild").addObserver("permanent", fakeInterpreter, port, panel, focusedChildFieldArg);
+        panel.resolveField("focusedchild").addObserver("permanent", fakeInterpreter, port, panel, focusedChildFieldArg);
         return panel;
     }
 
@@ -166,8 +166,8 @@ describe("PanelSet navigation with a panel that forwards its focus", () => {
                 inner.setNodeFocus(true);
             }
         };
-        details.fields
-            .get("focusedchild")
+        details
+            .resolveField("focusedchild")
             .addObserver("permanent", fakeInterpreter, port, details, focusedChildFieldArg);
         panelSet.appendChildToParent(details);
 

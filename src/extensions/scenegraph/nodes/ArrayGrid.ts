@@ -534,7 +534,7 @@ export class ArrayGrid extends Group implements UITransition {
      * copy of the list follows the render thread's.
      */
     contentChildrenChanged(field: Field) {
-        if (field !== this.fields.get("content") || !this.listFocusModel() || sgRoot.inTaskThread()) {
+        if (field !== this.ownedField("content") || !this.listFocusModel() || sgRoot.inTaskThread()) {
             return;
         }
         this.contentDirty = true;

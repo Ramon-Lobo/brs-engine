@@ -921,7 +921,7 @@ function addFields(interpreter: Interpreter, node: Node, typeDef: ComponentDefin
         }
         // Add the onChange callback if it exists.
         if (fieldValue.onChange) {
-            const field = node.getNodeFields().get(fieldName.toLowerCase());
+            const field = node.ownedField(fieldName.toLowerCase());
             const callableFunction = interpreter.getCallableFunction(fieldValue.onChange);
             if (callableFunction instanceof Callable && field) {
                 // observers set via `onChange` can never be removed, despite RBI's documentation claiming
@@ -963,7 +963,7 @@ function addAliases(fieldName: string, fieldAlias: string, node: Node, typeDef: 
                     fieldType = field.getType();
                 } else if (field.getType() === fieldType) {
                     // Set siblings with the shared field
-                    childNode.getNodeFields().set(childField.toLowerCase(), sharedField);
+                    childNode.bindField(childField.toLowerCase(), sharedField);
                 } else {
                     // Invalid field type, stop processing aliases
                     break;

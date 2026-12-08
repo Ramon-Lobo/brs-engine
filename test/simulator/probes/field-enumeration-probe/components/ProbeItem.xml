@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component name="ProbeItem" extends="Group">
+    <interface>
+        <field id="zeta" type="string" value="z" />
+        <field id="alpha" type="integer" value="1" />
+        <field id="middle" type="boolean" value="false" />
+    </interface>
+</component>
