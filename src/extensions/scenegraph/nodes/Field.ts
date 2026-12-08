@@ -21,6 +21,7 @@ import {
     ValueKind,
     Callable,
     Interpreter,
+    Environment,
     Scope,
     BlockEnd,
     isStringComp,
@@ -63,9 +64,73 @@ function isLivePortFor(port: RoMessagePort, scope: Node) {
 function isLivePortObserverOf(callback: BrsCallback, scope: Node) {
     return (
         callback.observer instanceof RoMessagePort &&
-        callback.hostNode === scope &&
+        (callback as ObserverRecord).isHostedBy(scope) &&
         isLivePortFor(callback.observer, scope)
     );
+}
+
+/**
+ * One registered observer. The field that is observed does not own the node that observes it: on a
+ * device an observer goes away with the node that registered it. So the subscriber (and the
+ * environment the callback runs in, which points at the subscriber and its `m`) is held weakly here,
+ * unless the node observes one of its own fields.
+ */
+const subscriberIds = new WeakMap<Node, number>();
+let lastSubscriberId = 0;
+/** A number that stands for a subscriber, so lists can be searched without touching a WeakRef. */
+function subscriberIdOf(node: Node): number {
+    let id = subscriberIds.get(node);
+    if (id === undefined) {
+        id = ++lastSubscriberId;
+        subscriberIds.set(node, id);
+    }
+    return id;
+}
+
+class ObserverRecord implements BrsCallback {
+    running?: boolean;
+    removed?: boolean;
+    /** Identifies the subscriber (see `subscriberIdOf`). */
+    readonly hostId: number;
+    private readonly ownHost?: Node;
+    private readonly ownEnvironment?: Environment;
+    private readonly hostRef?: WeakRef<Node>;
+    /** Keyed by the subscriber, so the environment lives exactly as long as the subscriber does. */
+    private readonly environments?: WeakMap<Node, Environment>;
+
+    constructor(
+        readonly interpreter: Interpreter,
+        environment: Environment,
+        hostNode: Node,
+        readonly observer: Callable | RoMessagePort,
+        readonly eventParams: BrsCallback["eventParams"]
+    ) {
+        this.hostId = subscriberIdOf(hostNode);
+        if (hostNode === eventParams.node || typeof WeakRef === "undefined") {
+            this.ownHost = hostNode;
+            this.ownEnvironment = environment;
+        } else {
+            this.hostRef = new WeakRef(hostNode);
+            this.environments = new WeakMap([[hostNode, environment]]);
+        }
+    }
+
+    get hostNode(): Node | undefined {
+        return this.ownHost ?? this.hostRef?.deref();
+    }
+
+    /** Whether `node` registered this observer. Does not dereference the subscriber. */
+    isHostedBy(node: Node): boolean {
+        return subscriberIds.get(node) === this.hostId;
+    }
+
+    get environment(): Environment | undefined {
+        if (this.ownEnvironment) {
+            return this.ownEnvironment;
+        }
+        const host = this.hostRef?.deref();
+        return host ? this.environments?.get(host) : undefined;
+    }
 }
 
 export class Field {
@@ -75,7 +140,8 @@ export class Field {
     // fields have no observers, so these stay undefined until the first observeField.
     private permanentObservers?: BrsCallback[];
     private unscopedObservers?: BrsCallback[];
-    private scopedObservers?: Map<Node, BrsCallback[]>;
+    /** Scoped observers of every subscriber, each subscriber's kept together in registration order. */
+    private scopedObservers?: BrsCallback[];
     /** True while this field's observers are dispatching, to break re-entrant cascades. */
     private notifying = false;
 
@@ -454,15 +520,36 @@ export class Field {
             lists.push(this.unscopedObservers);
         }
         if (this.scopedObservers) {
-            lists.push(...this.scopedObservers.values());
+            lists.push(this.scopedObservers);
         }
+        let dead = false;
         for (const list of lists) {
             for (const observer of list) {
-                if (!observer.removed) {
-                    this.executeCallbacks(observer);
+                if (observer.removed) {
+                    continue;
                 }
+                if (observer.hostNode === undefined) {
+                    // The node that registered it is gone: drop the observer.
+                    observer.removed = true;
+                    dead = true;
+                    continue;
+                }
+                this.executeCallbacks(observer);
             }
         }
+        if (dead) {
+            this.dropRemovedObservers();
+        }
+    }
+
+    /** Forgets observers marked `removed` (lists are replaced, never edited: see `dispatchObservers`). */
+    private dropRemovedObservers() {
+        const keep = (list?: BrsCallback[]) => {
+            const kept = list?.filter((observer) => !observer.removed);
+            return kept?.length ? kept : undefined;
+        };
+        this.unscopedObservers = keep(this.unscopedObservers);
+        this.scopedObservers = keep(this.scopedObservers);
     }
 
     canAcceptValue(value: BrsType) {
@@ -539,21 +626,29 @@ export class Field {
         // Once a field is accessed, it is no longer hidden.
         this.hidden = false;
         const subscriber = (interpreter.environment.hostNode ?? target) as Node;
-        let brsCallback: BrsCallback = {
+        const brsCallback: BrsCallback = new ObserverRecord(
             interpreter,
-            environment: interpreter.environment,
-            hostNode: subscriber,
+            interpreter.environment,
+            subscriber,
             observer,
-            eventParams: {
+            {
                 node: target,
                 fieldName,
                 infoFields,
-            },
-        };
+            }
+        );
         if (mode === "scoped") {
-            this.scopedObservers ??= new Map();
-            const maybeCallbacks = this.scopedObservers.get(subscriber) || [];
-            this.scopedObservers.set(subscriber, [...maybeCallbacks, brsCallback]);
+            // Kept next to the subscriber's earlier observers, as when they were grouped per subscriber.
+            const list = [...(this.scopedObservers ?? [])];
+            let at = list.length;
+            for (let i = list.length - 1; i >= 0; i--) {
+                if ((list[i] as ObserverRecord).isHostedBy(subscriber)) {
+                    at = i + 1;
+                    break;
+                }
+            }
+            list.splice(at, 0, brsCallback);
+            this.scopedObservers = list;
         } else if (mode === "unscoped") {
             this.unscopedObservers = [...(this.unscopedObservers ?? []), brsCallback];
         } else {
@@ -567,7 +662,7 @@ export class Field {
      */
     getObserversWithPort(scope: Node): BrsCallback[] {
         const observers = this.unscopedObservers?.filter((callback) => isLivePortObserverOf(callback, scope)) ?? [];
-        for (const callback of this.scopedObservers?.get(scope) ?? []) {
+        for (const callback of this.scopedObservers ?? []) {
             if (isLivePortObserverOf(callback, scope)) {
                 observers.push(callback);
             }
@@ -581,16 +676,18 @@ export class Field {
     }
 
     removeScopedObservers(scope: Node) {
-        markRemoved(this.scopedObservers?.get(scope));
-        this.scopedObservers?.delete(scope);
+        const mine = this.scopedObservers?.filter((callback) => (callback as ObserverRecord).isHostedBy(scope));
+        if (mine?.length) {
+            markRemoved(mine);
+            const rest = this.scopedObservers!.filter((callback) => !(callback as ObserverRecord).isHostedBy(scope));
+            this.scopedObservers = rest.length ? rest : undefined;
+        }
     }
 
     clearObservers() {
         markRemoved(this.permanentObservers);
         markRemoved(this.unscopedObservers);
-        for (const callbacks of this.scopedObservers?.values() ?? []) {
-            markRemoved(callbacks);
-        }
+        markRemoved(this.scopedObservers);
         this.permanentObservers = undefined;
         this.unscopedObservers = undefined;
         this.scopedObservers = undefined;
@@ -600,7 +697,7 @@ export class Field {
         return (
             (this.permanentObservers?.length ?? 0) > 0 ||
             (this.unscopedObservers?.length ?? 0) > 0 ||
-            (this.scopedObservers?.size ?? 0) > 0
+            (this.scopedObservers?.length ?? 0) > 0
         );
     }
 
@@ -617,7 +714,7 @@ export class Field {
     isPortObserved(scope: Node) {
         return (
             (this.unscopedObservers?.some((callback) => isLivePortObserverOf(callback, scope)) ?? false) ||
-            (this.scopedObservers?.get(scope)?.some((callback) => isLivePortObserverOf(callback, scope)) ?? false)
+            (this.scopedObservers?.some((callback) => isLivePortObserverOf(callback, scope)) ?? false)
         );
     }
 
@@ -975,7 +1072,7 @@ export class Field {
 
     private invokeCallable(callback: BrsCallback, event: RoSGNodeEvent) {
         const { interpreter, observer, hostNode, environment } = callback;
-        if (!(observer instanceof Callable)) {
+        if (!(observer instanceof Callable) || !hostNode || !environment) {
             return;
         }
         interpreter.inSubEnv((subInterpreter) => {

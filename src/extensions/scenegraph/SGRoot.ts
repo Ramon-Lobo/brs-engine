@@ -34,6 +34,29 @@ import type { UITransition } from "./SGTransition";
  * and a map of node definitions. Optional Audio and Video instances are also included.
  * */
 
+/**
+ * The interpreter runs a whole app as ONE synchronous job, and V8 keeps every `WeakRef` target that was
+ * created or dereferenced during a job strongly alive until the job ends (the KeepDuringJob list). So
+ * inside a blocking worker a WeakRef never lets go: each node in `_crossThreadNodes` (every node that
+ * crossed a thread boundary) and `_focusClaims` stayed reachable for the life of the app.
+ * A microtask checkpoint ends that grace period. In Node, running an empty script in a context that has
+ * its own microtask queue performs one without running the app's own microtasks.
+ * Undefined where `node:vm` is not available (browsers): WeakRefs then behave as before.
+ */
+const clearKeptObjects: (() => void) | undefined = (() => {
+    try {
+        const vm = (globalThis as any).process?.getBuiltinModule?.("node:vm");
+        if (!vm) {
+            return undefined;
+        }
+        const context = vm.createContext({}, { microtaskMode: "afterEvaluate" });
+        const script = new vm.Script("0");
+        return () => script.runInContext(context);
+    } catch {
+        return undefined;
+    }
+})();
+
 export class SGRoot {
     private _interpreter: Interpreter | undefined;
     private _mGlobal: Global | undefined;
@@ -946,6 +969,7 @@ export class SGRoot {
      * @returns True if anything changed and the scene must be redrawn
      */
     processScenePass(): boolean {
+        clearKeptObjects?.();
         const libsUpdated = this.processComponentLibraries();
         const timersFired = this.processTimers();
         const clockUpdated = this.processClock();
