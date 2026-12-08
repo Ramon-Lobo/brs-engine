@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component name="WriteScene" extends="Scene">
+    <script type="text/brightscript">
+        <![CDATA[
+        sub init()
+            m.writer = CreateObject("roSGNode", "WriteTask")
+            m.writer.observeField("elapsed", "onElapsed")
+            m.writer.control = "RUN"
+        end sub
+
+        sub onElapsed()
+            print "writes=" ; m.writer.writes
+            ' a write is a round trip to this thread; a frame period (16 ms at 60 fps) each would be 6400 ms
+            print "prompt=" ; (m.writer.elapsed < 3000)
+            m.global.finished = true
+        end sub
+        ]]>
+    </script>
+</component>
