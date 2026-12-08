@@ -275,19 +275,14 @@ export abstract class AnimationBase extends Node {
      * Registers the instance with sgRoot so it receives `tick()` callbacks.
      */
     private enqueue() {
-        if (!sgRoot.animations.includes(this)) {
-            sgRoot.animations.push(this);
-        }
+        sgRoot.trackAnimation(this);
     }
 
     /**
      * Removes the instance from sgRoot's animation list.
      */
     private dequeue() {
-        const index = sgRoot.animations.indexOf(this);
-        if (index > -1) {
-            sgRoot.animations.splice(index, 1);
-        }
+        sgRoot.releaseAnimation(this);
     }
 
     /**
