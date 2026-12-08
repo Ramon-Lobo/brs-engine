@@ -6,7 +6,7 @@ import { LabelList } from "./LabelList";
 import { ContentNode } from "./ContentNode";
 
 export class CheckList extends LabelList {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "checkedState", type: "boolarray" },
         { name: "checkOnSelect", type: "boolean", value: "true" },
         { name: "checkedIconUri", type: "uri", value: "" },
@@ -19,7 +19,7 @@ export class CheckList extends LabelList {
         super([], name);
         this.setExtendsType(SGNodeType.CheckList, SGNodeType.LabelList);
 
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(CheckList.defaultFields);
         this.registerInitializedFields(initializedFields);
         const checkOnUri = `common:/images/${this.resolution}/icon_checkboxON.png`;
         const checkOffUri = `common:/images/${this.resolution}/icon_checkboxOFF.png`;

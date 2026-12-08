@@ -36,7 +36,7 @@ interface NodeSize {
 }
 
 export class LayoutGroup extends Group {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "layoutDirection", type: "string", value: "vert" },
         { name: "horizAlignment", type: "string", value: "left" },
         { name: "vertAlignment", type: "string", value: "top" },
@@ -70,7 +70,7 @@ export class LayoutGroup extends Group {
         super([], name);
         this.setExtendsType(SGNodeType.LayoutGroup, SGNodeType.Group);
 
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(LayoutGroup.defaultFields);
         this.registerInitializedFields(initializedFields);
         this.setValueSilent("focusable", BrsBoolean.True);
     }

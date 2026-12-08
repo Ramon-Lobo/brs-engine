@@ -5,7 +5,7 @@ import { AAMember, Float, IfDraw2D, Interpreter, Rect, RoBitmap } from "brs-engi
 import { Font } from "./Font";
 
 export class VoiceTextEditBox extends TextEditBox {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "voiceEnabled", type: "boolean", value: "false" },
         { name: "voiceToolTipWidth", type: "float" },
         { name: "voiceEntryType", type: "string", value: "generic" },
@@ -25,7 +25,7 @@ export class VoiceTextEditBox extends TextEditBox {
         super([], name);
         this.setExtendsType(SGNodeType.VoiceTextEditBox, SGNodeType.TextEditBox);
 
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(VoiceTextEditBox.defaultFields);
         this.registerInitializedFields(initializedFields);
 
         if (this.resolution === "FHD") {

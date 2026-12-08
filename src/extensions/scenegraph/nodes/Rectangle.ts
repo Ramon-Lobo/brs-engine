@@ -5,7 +5,7 @@ import { Group } from "./Group";
 import { applyNodeEffect } from "./Effect";
 
 export class Rectangle extends Group {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "width", type: "float", value: "0.0" },
         { name: "height", type: "float", value: "0.0" },
         { name: "color", type: "color", value: "0xFFFFFFFF" },
@@ -17,7 +17,7 @@ export class Rectangle extends Group {
         super([], name);
         this.setExtendsType(SGNodeType.Rectangle, SGNodeType.Group);
 
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(Rectangle.defaultFields);
         this.registerInitializedFields(initializedFields);
     }
 

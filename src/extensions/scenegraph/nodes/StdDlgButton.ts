@@ -11,13 +11,13 @@ import { Label } from "./Label";
  * `buttons` array.
  */
 export class StdDlgButton extends Button {
-    readonly defaultFields: FieldModel[] = [{ name: "disabled", type: "boolean", value: "false" }];
+    static readonly defaultFields: FieldModel[] = [{ name: "disabled", type: "boolean", value: "false" }];
 
     constructor(initializedFields: AAMember[] = [], readonly name: string = SGNodeType.StdDlgButton) {
         super([], name);
         this.setExtendsType(SGNodeType.StdDlgButton, SGNodeType.Button);
 
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(StdDlgButton.defaultFields);
         this.registerInitializedFields(initializedFields);
 
         // Standard dialog buttons have no icon and left-align their text (the button area also

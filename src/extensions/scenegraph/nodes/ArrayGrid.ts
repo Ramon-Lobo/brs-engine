@@ -121,7 +121,7 @@ export type FocusMotion = {
 };
 
 export class ArrayGrid extends Group implements UITransition {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "content", type: "node" },
         { name: "itemSize", type: "vector2d", value: "[0,0]" },
         { name: "itemSpacing", type: "vector2d", value: "[0,0]" },
@@ -285,7 +285,7 @@ export class ArrayGrid extends Group implements UITransition {
         super([], name);
         this.setExtendsType(SGNodeType.ArrayGrid, SGNodeType.Group);
 
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(ArrayGrid.defaultFields);
         this.registerInitializedFields(initializedFields);
 
         // Roku leaves the `content` node field invalid until the app assigns it; apps rely on
@@ -2835,7 +2835,7 @@ export class ArrayGrid extends Group implements UITransition {
 }
 
 export class ArrayGridItem extends Group {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "width", type: "float", value: "0.0" },
         { name: "height", type: "float", value: "0.0" },
         { name: "index", type: "int", value: "-1" },
@@ -2853,7 +2853,7 @@ export class ArrayGridItem extends Group {
     constructor() {
         super([], SGNodeType.ArrayGridItem);
         this.setExtendsType(SGNodeType.ArrayGridItem, SGNodeType.Group);
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(ArrayGridItem.defaultFields);
 
         this.MissingImageUri = `common:/images/${this.resolution}/missingImage.9.png`;
         this.poster = this.addPoster("", [0, 0]);

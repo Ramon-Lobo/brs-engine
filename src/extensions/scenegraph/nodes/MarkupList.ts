@@ -9,7 +9,7 @@ const ValidFocusStyles = new Set(
 );
 
 export class MarkupList extends ArrayGrid {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "itemComponentName", type: "string", value: "" },
         { name: "numRows", type: "integer", value: "12" },
         { name: "numColumns", type: "integer", value: "1" },
@@ -23,7 +23,7 @@ export class MarkupList extends ArrayGrid {
         super([], name);
         this.setExtendsType(SGNodeType.MarkupList, SGNodeType.ArrayGrid);
 
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(MarkupList.defaultFields);
         this.registerInitializedFields(initializedFields);
 
         this.gap = 0;

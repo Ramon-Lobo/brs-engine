@@ -25,7 +25,7 @@ import { sgRoot } from "../SGRoot";
  * with the pin-pad dot (filled) and the empty checkbox (unfilled).
  */
 export class StdDlgActionCardItem extends Group implements StdDlgItem {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "iconStatus", type: "boolean", value: "false" },
         { name: "iconType", type: "string", value: "none" },
         // Notified when the focused action card is activated (OK pressed). Not in the spec's Fields
@@ -42,7 +42,7 @@ export class StdDlgActionCardItem extends Group implements StdDlgItem {
         super([], name);
         this.setExtendsType(SGNodeType.StdDlgActionCardItem, SGNodeType.Group);
 
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(StdDlgActionCardItem.defaultFields);
         this.registerInitializedFields(initializedFields);
 
         // The action card is designed to be focusable so it can receive key events.

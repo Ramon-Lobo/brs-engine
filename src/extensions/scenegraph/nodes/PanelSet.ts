@@ -28,7 +28,7 @@ const SlideSettleEpsilon = 0.1;
 type PanelTween = { from: number; to: number; start: number };
 
 export class PanelSet extends Group implements UITransition {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "width", type: "float", value: "1280" },
         { name: "height", type: "float", value: "605" },
         // DEVICE-MEASURED: seconds (a Double reading 0.5) — the reference's "integer, milliseconds"
@@ -73,7 +73,7 @@ export class PanelSet extends Group implements UITransition {
         super([], name);
         this.setExtendsType(SGNodeType.PanelSet, SGNodeType.Group);
 
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(PanelSet.defaultFields);
         this.registerInitializedFields(initializedFields);
 
         this.leftArrowUri = `common:/images/${this.resolution}/panelSet_leftArrow.png`;

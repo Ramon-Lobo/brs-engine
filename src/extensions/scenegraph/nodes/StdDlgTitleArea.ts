@@ -13,7 +13,7 @@ import { getDialogColors, colorFromPalette } from "./StdDlgItemBase";
  * drawn.)
  */
 export class StdDlgTitleArea extends Group {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "primaryTitle", type: "string", value: "" },
         { name: "primaryIcon", type: "uri" },
         { name: "primaryIconVertOffset", type: "float", value: "0.0" },
@@ -30,7 +30,7 @@ export class StdDlgTitleArea extends Group {
         super([], name);
         this.setExtendsType(SGNodeType.StdDlgTitleArea, SGNodeType.Group);
 
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(StdDlgTitleArea.defaultFields);
         this.registerInitializedFields(initializedFields);
 
         this.dividerGap = this.resolution === "FHD" ? 18 : 12;

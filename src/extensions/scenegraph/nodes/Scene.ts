@@ -26,7 +26,7 @@ import { SGNodeType } from ".";
 export class Scene extends Group {
     private _initState: "none" | "initializing" | "initialized" = "none";
     private readonly _preInitSet: Map<string, BrsType> = new Map();
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "backgroundURI", type: "uri" },
         { name: "backgroundColor", type: FieldKind.Color, value: "0x2F3140FF" },
         { name: "backExitsScene", type: FieldKind.Boolean, value: "true" },
@@ -43,7 +43,7 @@ export class Scene extends Group {
         this.syncType = "scene";
         this.setExtendsType(SGNodeType.Scene, SGNodeType.Group);
 
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(Scene.defaultFields);
         this.registerInitializedFields(initializedFields);
 
         this.owner = 0; // Scene node is always owned by render thread

@@ -4,7 +4,7 @@ import { ArrayGrid, Label, SGNodeType } from ".";
 import { Panel } from "./Panel";
 
 export class GridPanel extends Panel {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "arrayGrid", type: "node" },
         { name: "grid", type: "node" },
         { name: "list", type: "node" },
@@ -31,7 +31,7 @@ export class GridPanel extends Panel {
         super([], name);
         this.setExtendsType(SGNodeType.GridPanel, SGNodeType.Panel);
 
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(GridPanel.defaultFields);
         this.registerInitializedFields(initializedFields);
 
         if (this.resolution === "FHD") {

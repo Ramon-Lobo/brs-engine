@@ -16,7 +16,7 @@ import { brsValueOf } from "../factory/Serializer";
 import { invertSceneMap } from "../SGUtil";
 
 export class MaskGroup extends Group {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "maskUri", type: "uri", value: "" },
         { name: "maskSize", type: "vector2d", value: "[0, 0]" },
         { name: "maskOffset", type: "vector2d", value: "[0, 0]" },
@@ -27,7 +27,7 @@ export class MaskGroup extends Group {
         super([], name);
         this.setExtendsType(SGNodeType.MaskGroup, SGNodeType.Group);
 
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(MaskGroup.defaultFields);
         this.registerInitializedFields(initializedFields);
     }
 

@@ -9,7 +9,7 @@ import { FieldModel } from "../SGTypes";
  * concrete interpolators only need to focus on value-specific math.
  */
 export abstract class Interpolator extends Node {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "fieldToInterp", type: "string" },
         { name: "key", type: "floatarray", value: "[]" },
         { name: "fraction", type: "float", value: "0.0" },
@@ -22,7 +22,7 @@ export abstract class Interpolator extends Node {
     constructor(members: AAMember[] = [], name: string = SGNodeType.Node) {
         super([], name);
         this.setExtendsType(name, SGNodeType.Node);
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(Interpolator.defaultFields);
         this.registerInitializedFields(members);
     }
 

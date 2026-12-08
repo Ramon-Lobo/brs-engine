@@ -18,7 +18,7 @@ import { FieldKind, FieldModel } from "../SGTypes";
 import { SGNodeType } from ".";
 
 export class Audio extends Node {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "content", type: "node" },
         { name: "contentIsPlaylist", type: "boolean", value: "false" },
         { name: "nextContentIndex", type: "integer", value: "-1" },
@@ -43,7 +43,7 @@ export class Audio extends Node {
     constructor(members: AAMember[] = [], readonly name: string = SGNodeType.Audio) {
         super([], name);
         this.setExtendsType(SGNodeType.Audio, SGNodeType.Node);
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(Audio.defaultFields);
         this.registerInitializedFields(members);
 
         // Prevent initializing Audio in a Task thread, or when rebuilt as a cross-thread serialization

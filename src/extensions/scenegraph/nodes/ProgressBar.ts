@@ -4,7 +4,7 @@ import { SGNodeType } from ".";
 import { Group } from "./Group";
 
 export class ProgressBar extends Group {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "width", type: "float", value: "0.0" },
         { name: "height", type: "float", value: "0.0" },
         { name: "emptyBarBlendColor", type: "color", value: "0xffffffff" },
@@ -20,7 +20,7 @@ export class ProgressBar extends Group {
         super([], name);
         this.setExtendsType(SGNodeType.ProgressBar, SGNodeType.Group);
 
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(ProgressBar.defaultFields);
         this.registerInitializedFields(initializedFields);
     }
 }

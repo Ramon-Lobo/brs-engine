@@ -15,7 +15,7 @@ import { sgRoot } from "../SGRoot";
  * item (snap).
  */
 export class TargetList extends TargetGroup {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "focusedTargetSet", type: "nodearray", value: "[]" },
         { name: "unfocusedTargetSet", type: "node" },
         { name: "advanceKey", type: "string", value: "down" },
@@ -29,7 +29,7 @@ export class TargetList extends TargetGroup {
         super([], name);
         this.setExtendsType(SGNodeType.TargetList, SGNodeType.TargetGroup);
 
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(TargetList.defaultFields);
         this.registerInitializedFields(initializedFields);
     }
 

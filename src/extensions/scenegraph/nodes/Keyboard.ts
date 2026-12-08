@@ -13,7 +13,7 @@ enum KeyboardModes {
 }
 
 export class Keyboard extends Group {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "text", type: "string", value: "" },
         { name: "keyColor", type: "color", value: "0xFFFFFFFF" },
         { name: "focusedKeyColor", type: "color", value: "0x000000FF" },
@@ -72,7 +72,7 @@ export class Keyboard extends Group {
         super([], name);
         this.setExtendsType(SGNodeType.Keyboard, SGNodeType.Group);
 
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(Keyboard.defaultFields);
         this.registerInitializedFields(initializedFields);
 
         this.font = new Font();

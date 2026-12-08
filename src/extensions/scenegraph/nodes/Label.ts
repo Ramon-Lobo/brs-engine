@@ -4,7 +4,7 @@ import { FieldKind, FieldModel } from "../SGTypes";
 import { SGNodeType } from ".";
 
 export class Label extends Group {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "text", type: "string", value: "" },
         { name: "color", type: "color", value: "0xddddddff" },
         { name: "font", type: "font" },
@@ -30,7 +30,7 @@ export class Label extends Group {
         super([], name);
         this.setExtendsType(SGNodeType.Label, SGNodeType.Group);
 
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(Label.defaultFields);
         this.registerInitializedFields(initializedFields);
         if (this.resolution === "FHD") {
             this.setValueSilent("lineSpacing", new Float(12));

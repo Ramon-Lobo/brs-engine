@@ -7,7 +7,7 @@ import { Group } from "./Group";
 import { Poster } from "./Poster";
 
 export class BusySpinner extends Group {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "poster", type: "node" },
         { name: "uri", type: "uri" },
         { name: "control", type: "string", value: "none" },
@@ -25,7 +25,7 @@ export class BusySpinner extends Group {
         super([], name);
         this.setExtendsType(SGNodeType.BusySpinner, SGNodeType.Group);
 
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(BusySpinner.defaultFields);
         this.registerInitializedFields(initializedFields);
 
         const size = this.resolution === "FHD" ? 120 : 80;

@@ -179,7 +179,7 @@ export class Node extends RoSGNode implements BrsValue {
     rectToScene: Rect = { x: 0, y: 0, width: 0, height: 0 };
 
     /** Built-in fields automatically registered for every node. */
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "id", type: FieldKind.String },
         { name: "focusable", type: FieldKind.Boolean },
         { name: "focusedChild", type: FieldKind.Node, alwaysNotify: true },
@@ -210,7 +210,7 @@ export class Node extends RoSGNode implements BrsValue {
         }
 
         // All nodes start have some built-in fields when created.
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(Node.defaultFields);
 
         // After registering default fields, then register fields instantiated with initial values.
         this.registerInitializedFields(initializedFields);

@@ -7,7 +7,7 @@ import { Label } from "./Label";
 import { sgRoot } from "../SGRoot";
 
 export class PinDialog extends Dialog {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "pin", type: "string", value: "" },
         { name: "pinPad", type: "node" },
         { name: "privacyHintColor", type: "color", value: "0xddddddff" },
@@ -24,7 +24,7 @@ export class PinDialog extends Dialog {
         super([], name);
         this.setExtendsType(SGNodeType.PinDialog, SGNodeType.Dialog);
 
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(PinDialog.defaultFields);
         this.registerInitializedFields(initializedFields);
 
         this.pinPadNode = new PinPad();

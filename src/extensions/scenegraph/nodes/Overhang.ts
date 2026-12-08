@@ -19,7 +19,7 @@ import { Group } from "./Group";
 import { sgRoot } from "../SGRoot";
 
 export class Overhang extends Group {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "color", type: "color", value: "0x00000000" },
         { name: "backgroundUri", type: "uri" },
         { name: "logoUri", type: "uri" },
@@ -64,7 +64,7 @@ export class Overhang extends Group {
         super([], name);
         this.setExtendsType(SGNodeType.Overhang, SGNodeType.Group);
 
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(Overhang.defaultFields);
         this.registerInitializedFields(initializedFields);
         const displayMode = BrsDevice.getDisplayMode();
         const defaultLogo: string = `common:/images/${displayMode}/logo_roku.png`;

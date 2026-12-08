@@ -6,7 +6,7 @@ import { FieldKind, FieldModel } from "../SGTypes";
 import { SGNodeType } from ".";
 
 export class Timer extends Node {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "control", type: "string", value: "none", alwaysNotify: true },
         { name: "repeat", type: "boolean", value: "false" },
         { name: "duration", type: "time", value: "1.0" },
@@ -26,7 +26,7 @@ export class Timer extends Node {
         this.lastFireTime = 0;
         this.active = false;
 
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(Timer.defaultFields);
         this.registerInitializedFields(members);
     }
 

@@ -6,7 +6,7 @@ import { Keyboard } from "./Keyboard";
 import { sgRoot } from "../SGRoot";
 
 export class KeyboardDialog extends Dialog {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "text", type: "string", value: "" },
         { name: "keyboard", type: "node" },
     ];
@@ -20,7 +20,7 @@ export class KeyboardDialog extends Dialog {
         super([], name);
         this.setExtendsType(SGNodeType.KeyboardDialog, SGNodeType.Dialog);
 
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(KeyboardDialog.defaultFields);
         this.registerInitializedFields(initializedFields);
 
         this.keyboard = new Keyboard();

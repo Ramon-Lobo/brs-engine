@@ -28,7 +28,7 @@ import { jsValueOf } from "../factory/Serializer";
 const PIN_KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "clear", "0", "delete"];
 
 export class PinPad extends Group {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "pin", type: "string", value: "" },
         { name: "pinLength", type: "integer", value: "4" },
         { name: "secureMode", type: "boolean", value: "true" },
@@ -74,7 +74,7 @@ export class PinPad extends Group {
     constructor(initializedFields: AAMember[] = [], readonly name: string = SGNodeType.PinPad) {
         super([], name);
         this.setExtendsType(SGNodeType.PinPad, SGNodeType.Group);
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(PinPad.defaultFields);
         this.registerInitializedFields(initializedFields);
 
         this.font = new Font();

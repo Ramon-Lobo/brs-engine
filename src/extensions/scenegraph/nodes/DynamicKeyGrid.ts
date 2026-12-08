@@ -47,7 +47,7 @@ type NavKeys = "up" | "down" | "left" | "right";
  * Used internally by the DynamicKeyboardBase subclasses or as a standalone node.
  */
 export class DynamicKeyGrid extends Group {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "keyDefinitionUri", type: "uri", value: "" },
         // Device: rewriting the same mode still fires observers (e.g. shift under caps lock).
         { name: "mode", type: "string", value: "", alwaysNotify: true },
@@ -150,7 +150,7 @@ export class DynamicKeyGrid extends Group {
     constructor(initializedFields: AAMember[] = [], readonly name: string = SGNodeType.DynamicKeyGrid) {
         super([], name);
         this.setExtendsType(SGNodeType.DynamicKeyGrid, SGNodeType.Group);
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(DynamicKeyGrid.defaultFields);
         this.registerInitializedFields(initializedFields);
 
         this.font = new Font();

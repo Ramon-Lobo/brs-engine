@@ -11,7 +11,7 @@ import { SGNodeType } from ".";
  * `updateAnimation`.
  */
 export abstract class AnimationBase extends Node {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "control", type: "string", value: "none" },
         { name: "state", type: "string", value: "stopped", system: true },
         { name: "repeat", type: "boolean", value: "false" },
@@ -33,7 +33,7 @@ export abstract class AnimationBase extends Node {
     constructor(members: AAMember[] = [], name: string = SGNodeType.AnimationBase) {
         super([], name);
         this.setExtendsType(name, SGNodeType.Node);
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(AnimationBase.defaultFields);
         this.registerInitializedFields(members);
         this.delayRemaining = this.getDelaySeconds();
         // Animations are scheduled when control transitions to "start"/"resume".

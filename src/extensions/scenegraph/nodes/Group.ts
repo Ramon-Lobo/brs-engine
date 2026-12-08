@@ -67,7 +67,7 @@ function drawTranslationOf(translation: number[], origin: number[], angle: numbe
 }
 
 export class Group extends Node {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "visible", type: "boolean", value: "true" },
         { name: "opacity", type: "float", value: "1.0" },
         { name: "translation", type: "vector2d", value: "[0.0,0.0]" },
@@ -155,7 +155,7 @@ export class Group extends Node {
         super([], name);
         this.setExtendsType(SGNodeType.Group, SGNodeType.Node);
 
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(Group.defaultFields);
         this.registerInitializedFields(initializedFields);
 
         const sceneUI = sgRoot.scene?.ui;

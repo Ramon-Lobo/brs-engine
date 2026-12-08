@@ -25,7 +25,7 @@ interface GridRowsLayout {
 }
 
 export class MarkupGrid extends ArrayGrid {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "itemComponentName", type: "string", value: "" },
         { name: "vertFocusAnimationStyle", type: "string", value: FocusStyle.FixedFocusWrap },
         { name: "numRows", type: "integer", value: "12" },
@@ -44,7 +44,7 @@ export class MarkupGrid extends ArrayGrid {
         super([], name);
         this.setExtendsType(SGNodeType.MarkupGrid, SGNodeType.ArrayGrid);
 
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(MarkupGrid.defaultFields);
         this.registerInitializedFields(initializedFields);
 
         if (this.resolution === "FHD") {

@@ -6,7 +6,7 @@ import { LabelList } from "./LabelList";
 import { ContentNode } from "./ContentNode";
 
 export class RadioButtonList extends LabelList {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "checkedItem", type: "integer", value: "-1" },
         { name: "checkOnSelect", type: "boolean", value: "true" },
         { name: "checkedIconUri", type: "uri", value: "" },
@@ -17,7 +17,7 @@ export class RadioButtonList extends LabelList {
         super([], name);
         this.setExtendsType(SGNodeType.RadioButtonList, SGNodeType.LabelList);
 
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(RadioButtonList.defaultFields);
         this.registerInitializedFields(initializedFields);
 
         const checkmarkUri = `common:/images/${this.resolution}/icon_checkmark.png`;

@@ -14,7 +14,7 @@ import { StdDlgItem, getDialogColors, colorFromPalette } from "./StdDlgItemBase"
  * scrollbar) when it overflows. Extends Group (Roku's StdDlgItemBase is an abstract Group subclass).
  */
 export class StdDlgTextItem extends Group implements StdDlgItem {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "text", type: "string", value: "" },
         { name: "namedTextStyle", type: "string", value: "normal" },
         { name: "audioGuideText", type: "string", value: "" },
@@ -33,7 +33,7 @@ export class StdDlgTextItem extends Group implements StdDlgItem {
         super([], name);
         this.setExtendsType(SGNodeType.StdDlgTextItem, SGNodeType.Group);
 
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(StdDlgTextItem.defaultFields);
         this.registerInitializedFields(initializedFields);
 
         this.scrollbarWidth = this.resolution === "FHD" ? 54 : 36;

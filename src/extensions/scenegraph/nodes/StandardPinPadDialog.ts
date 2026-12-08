@@ -16,7 +16,7 @@ import { sgRoot } from "../SGRoot";
  * and close; this class adds the pad ⇄ buttons focus model.
  */
 export class StandardPinPadDialog extends StandardDialog {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "title", type: "string", value: "" },
         { name: "message", type: "stringarray", value: "[]" },
         { name: "buttons", type: "stringarray", value: "[]" },
@@ -30,7 +30,7 @@ export class StandardPinPadDialog extends StandardDialog {
         super([], name);
         this.setExtendsType(SGNodeType.StandardPinPadDialog, SGNodeType.StandardDialog);
 
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(StandardPinPadDialog.defaultFields);
         this.registerInitializedFields(initializedFields);
 
         const titleArea = new StdDlgTitleArea();

@@ -24,8 +24,10 @@ export class RoAssociativeArray extends BrsComponent implements BrsValue, BrsIte
     enumIndex: number;
     /** Maps lowercased element name to original name used in this.elements.
      * Main benefit of it is fast, case-insensitive access.
+     * A name maps to the one key spelled that way, or to a Set once keys that differ only by case
+     * coexist (case-sensitive mode): a Set per key cost more than the key and its value.
      */
-    keyMap = new Map<string, Set<string>>();
+    keyMap = new Map<string, string | Set<string>>();
     private modeCaseSensitive: boolean;
 
     constructor(elements: AAMember[], cs: boolean = false, store: MemberStore = "build") {
@@ -208,15 +210,19 @@ export class RoAssociativeArray extends BrsComponent implements BrsValue, BrsIte
             }
             // Different casing: re-case the stored key to the latest write (matching Roku).
             this.elements.delete(oldKey);
-            this.keyMap.set(oldKey.toLowerCase(), new Set()); // clear key set cuz in insensitive mode we should have 1 key in set
+            this.keyMap.delete(oldKey.toLowerCase()); // in insensitive mode a name has one key
         }
         this.elements.set(indexValue, value);
 
-        let lkey = index.value.toLowerCase();
-        if (!this.keyMap.has(lkey)) {
-            this.keyMap.set(lkey, new Set());
+        const lkey = index.value.toLowerCase();
+        const known = this.keyMap.get(lkey);
+        if (known === undefined) {
+            this.keyMap.set(lkey, indexValue);
+        } else if (typeof known !== "string") {
+            known.add(indexValue);
+        } else if (known !== indexValue) {
+            this.keyMap.set(lkey, new Set([known, indexValue]));
         }
-        this.keyMap.get(lkey)?.add(indexValue);
 
         return BrsInvalid.Instance;
     }
@@ -280,7 +286,8 @@ export class RoAssociativeArray extends BrsComponent implements BrsValue, BrsIte
         if (this.modeCaseSensitive && isCaseSensitiveFind) {
             return elementKey;
         } else {
-            return this.keyMap.get(elementKey.toLowerCase())?.values().next().value;
+            const known = this.keyMap.get(elementKey.toLowerCase());
+            return typeof known === "string" ? known : known?.values().next().value;
         }
     }
 
@@ -319,12 +326,18 @@ export class RoAssociativeArray extends BrsComponent implements BrsValue, BrsIte
 
                 let lKey = str.value.toLowerCase();
                 if (this.modeCaseSensitive) {
-                    let keySet = this.keyMap.get(lKey);
-                    if (keySet && key) {
-                        keySet?.delete(key);
-                    }
-                    if (keySet?.size === 0) {
-                        this.keyMap.delete(lKey);
+                    const known = this.keyMap.get(lKey);
+                    if (typeof known === "string") {
+                        if (known === key) {
+                            this.keyMap.delete(lKey);
+                        }
+                    } else if (known) {
+                        if (key) {
+                            known.delete(key);
+                        }
+                        if (known.size === 0) {
+                            this.keyMap.delete(lKey);
+                        }
                     }
                 } else {
                     this.keyMap.delete(lKey);

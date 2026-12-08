@@ -16,7 +16,7 @@ import { sgRoot } from "../SGRoot";
  * button wiring, and close; this class adds the keyboard ⇄ buttons focus model.
  */
 export class StandardKeyboardDialog extends StandardDialog {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "title", type: "string", value: "" },
         { name: "message", type: "stringarray", value: "[]" },
         { name: "buttons", type: "stringarray", value: "[]" },
@@ -31,7 +31,7 @@ export class StandardKeyboardDialog extends StandardDialog {
         super([], name);
         this.setExtendsType(SGNodeType.StandardKeyboardDialog, SGNodeType.StandardDialog);
 
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(StandardKeyboardDialog.defaultFields);
         this.registerInitializedFields(initializedFields);
 
         const titleArea = new StdDlgTitleArea();

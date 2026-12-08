@@ -20,7 +20,7 @@ import { normalizeBlendColor } from "../SGUtil";
 import { applyNodeEffect } from "./Effect";
 
 export class Poster extends Group {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "uri", type: "uri" },
         { name: "width", type: "float", value: "0.0" },
         { name: "height", type: "float", value: "0.0" },
@@ -58,7 +58,7 @@ export class Poster extends Group {
         super([], name);
         this.setExtendsType(SGNodeType.Poster, SGNodeType.Group);
 
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(Poster.defaultFields);
         this.registerInitializedFields(initializedFields);
     }
 

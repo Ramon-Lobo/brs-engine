@@ -26,7 +26,7 @@ import { FieldKind, FieldModel } from "../SGTypes";
 import { SGNodeType } from ".";
 
 export class ButtonGroup extends LayoutGroup {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "textColor", type: "color", value: "0xddddddff" },
         { name: "focusedTextColor", type: "color", value: "0x262626ff" },
         { name: "textFont", type: "font" },
@@ -61,7 +61,7 @@ export class ButtonGroup extends LayoutGroup {
         super([], name);
         this.setExtendsType(SGNodeType.ButtonGroup, SGNodeType.LayoutGroup);
 
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(ButtonGroup.defaultFields);
         this.registerInitializedFields(initializedFields);
 
         this.width = 0;

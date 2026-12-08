@@ -21,7 +21,7 @@ import { loadComponentLibrary } from "../parser/ComponentLibrary";
  * This node mirrors the resulting state through its `loadStatus` field.
  */
 export class ComponentLibrary extends Node {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "loadStatus", type: "string", value: "none" },
         { name: "id", type: "string" },
         { name: "uri", type: "string" },
@@ -33,7 +33,7 @@ export class ComponentLibrary extends Node {
         super([], name);
         this.setExtendsType(SGNodeType.ComponentLibrary, SGNodeType.Node);
 
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(ComponentLibrary.defaultFields);
         this.registerInitializedFields(initializedFields);
         this.maybeLoadLibrary();
     }
