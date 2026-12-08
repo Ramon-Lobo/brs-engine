@@ -284,3 +284,12 @@ export type FreshFieldState = {
     remaining: number;
     timestamp: number;
 };
+
+/**
+ * What a Timer, Animation or Task records when it starts, so the `BrsLeftovers` node can name what a
+ * test left running: a counter (`SGRoot.leftoverMark`) and the label of the test that was running.
+ */
+export interface StartStamped {
+    startSeq: number;
+    startLabel: string;
+}

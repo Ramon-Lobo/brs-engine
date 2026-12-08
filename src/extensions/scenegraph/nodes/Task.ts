@@ -253,6 +253,9 @@ export class Task extends Node {
     active: boolean;
     /** Whether the task has started execution at least once. */
     started: boolean;
+    /** Set when the task is activated on the render thread (see `StartStamped`). */
+    startSeq = 0;
+    startLabel = "";
     /** True when this instance runs on a dedicated worker thread. */
     inThread: boolean;
     /** Incrementing identifier for rendezvous acknowledgements. */
@@ -462,6 +465,7 @@ export class Task extends Node {
     private activateTask() {
         this.active = true;
         if (this.inThread) return;
+        sgRoot.stampStart(this);
         // Create the direct render→task buffers up front — before any field can be synced — so every
         // render-side fan-out takes the direct path. Done lazily in checkTaskRun they would miss the
         // window between activation and the first processTasks pass, where a field set (e.g. a Task's

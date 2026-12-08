@@ -19,6 +19,9 @@ export abstract class AnimationBase extends Node {
     ];
 
     protected _state: "stopped" | "running" | "paused" = "stopped";
+    /** Set by `sgRoot.trackAnimation` when the animation starts (see `StartStamped`). */
+    startSeq = 0;
+    startLabel = "";
     private lastUpdateTime: number = 0;
     protected elapsedTime: number = 0;
     private delayRemaining: number = 0;
