@@ -45,3 +45,62 @@ describe("roMessagePort wait polling", () => {
         expect(elapsed).toBeLessThan(500);
     });
 });
+
+/**
+ * A `wait()` that finds nothing sleeps a moment between polls instead of spinning, so an idle Task thread no
+ * longer burns a core; an event that arrives is still seen within that moment.
+ */
+describe("roMessagePort wait idles between polls", () => {
+    test("an empty wait polls far fewer times than a spin would", () => {
+        const interpreter = new Interpreter();
+        let polls = 0;
+        interpreter.extensions.set("probe", { onMessageLoop: () => polls++ });
+        const port = new RoMessagePort();
+        port.getMethod("waitMessage").call(interpreter, new Int32(50));
+        // 50 ms at one poll per ~0.2 ms is at most a few hundred; a spin does tens of thousands
+        expect(polls).toBeLessThan(1000);
+    });
+
+    test("an event produced by a registered callback is returned within a few ms of appearing", () => {
+        const interpreter = new Interpreter();
+        const port = new RoMessagePort();
+        const event = new brs.types.BrsString("x");
+        Object.setPrototypeOf(event, brs.types.BrsEvent.prototype);
+        const due = performance.now() + 15;
+        let appearedAt = 0;
+        port.registerCallback("probe", () => {
+            if (performance.now() >= due && !appearedAt) {
+                appearedAt = performance.now();
+                return [event];
+            }
+            return [];
+        });
+        const got = port.getMethod("waitMessage").call(interpreter, new Int32(500));
+        expect(got).toBe(event);
+        expect(performance.now() - appearedAt).toBeLessThan(5);
+        expect(appearedAt - due).toBeLessThan(10);
+    });
+
+    test("a wait does not overshoot its timeout by more than a poll", () => {
+        const interpreter = new Interpreter();
+        const port = new RoMessagePort();
+        for (const ms of [1, 3, 7]) {
+            const start = performance.now();
+            port.getMethod("waitMessage").call(interpreter, new Int32(ms));
+            const elapsed = performance.now() - start;
+            expect(elapsed).toBeGreaterThanOrEqual(ms - 0.5);
+            expect(elapsed).toBeLessThan(ms + 10);
+        }
+    });
+
+    test("BrsDevice.idlePause sleeps for about the requested time and ignores zero", () => {
+        const { BrsDevice } = brs;
+        let start = performance.now();
+        BrsDevice.idlePause(0);
+        BrsDevice.idlePause(-1);
+        expect(performance.now() - start).toBeLessThan(2);
+        start = performance.now();
+        BrsDevice.idlePause(8);
+        expect(performance.now() - start).toBeGreaterThanOrEqual(7);
+    });
+});

@@ -8,6 +8,9 @@ import { DebugCommand } from "../../common";
 import { BrsDevice } from "../../device/BrsDevice";
 import { sweepIdleTints } from "./TintCache";
 
+/** How long a `wait()` poll that found nothing sleeps before it polls again (see `BrsDevice.idlePause`). */
+const IdlePauseMs = 0.2;
+
 /** Sentinel passed as the callback `wait` argument for a non-blocking poll (`GetMessage`/`PeekMessage`).
  *  Distinct from `0`, which by convention (see `wait()` below) means "block indefinitely". */
 export const PORT_NO_WAIT = -1;
@@ -119,6 +122,10 @@ export class RoMessagePort extends BrsComponent implements BrsValue {
                     interpreter.debugMode = DebugMode.DEBUG;
                 }
                 return BrsInvalid.Instance;
+            }
+            if (this.messageQueue.length === 0 && this.callbackQueue.length === 0) {
+                // Nothing arrived this poll: sleep a moment instead of spinning until the timeout
+                BrsDevice.idlePause(loop ? IdlePauseMs : Math.min(IdlePauseMs, timeout - now));
             }
         }
         return BrsInvalid.Instance;

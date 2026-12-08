@@ -767,8 +767,10 @@ export class SGRoot {
      * Hands queued render→task fan-out to every task whose slot is free (see `Task.flushFanout`),
      * without serving any other task traffic. Safe to call between frames: runs no BrightScript, and
      * skips tasks that haven't launched yet (see `Task.flushFanout`).
+     * @returns True while any task still has fan-out waiting for its slot to free up
      */
-    flushFanouts() {
+    flushFanouts(): boolean {
+        let pending = false;
         for (const thread of this._threads.values()) {
             const task = thread.task;
             if (!task) {
@@ -776,10 +778,12 @@ export class SGRoot {
             }
             try {
                 task.flushFanout();
+                pending ||= task.hasPendingFanout();
             } catch (err: any) {
                 this.reportTaskError(task, "flushing fan-out for", err);
             }
         }
+        return pending;
     }
 
     /**

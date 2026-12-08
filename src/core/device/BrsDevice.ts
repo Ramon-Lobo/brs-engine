@@ -59,6 +59,8 @@ export class BrsDevice {
     private static readonly displayStack: DisplayScreen[] = [];
     /** `performance.now()` time the app ends at because its last screen closed; 0 is due now. */
     private static appEndAt: number | undefined;
+    /** A word nobody writes: the wait target of {@link idlePause}, a sleep that nothing needs to wake. */
+    private static idleCell: Int32Array | null | undefined;
     static readonly terms: Map<string, string> = new Map<string, string>();
     static readonly sfx: string[] = DefaultSounds.slice();
     static readonly bscs = new Map<string, number>();
@@ -674,6 +676,26 @@ export class BrsDevice {
     static releaseDisplay() {
         if (this.appEndAt === undefined && this.displayOwner() === undefined) {
             this.appEndAt = performance.now() + AppEndDelayMs;
+        }
+    }
+
+    /**
+     * Lets the CPU go for a moment from a thread whose poll loop found nothing to do (a `wait()` on an empty
+     * port, the scene loop's frame-cap wait). Those loops used to spin at full speed for their whole duration;
+     * a pause this short adds at most that much latency to the next event (a Timer, a field update from another
+     * thread) and costs the loop almost none of its CPU. Falls back to spinning where the thread may not block.
+     * @param ms Pause in milliseconds (fractions allowed); a value of 0 or less returns at once
+     */
+    static idlePause(ms: number) {
+        if (ms <= 0 || this.idleCell === null) {
+            return;
+        }
+        try {
+            this.idleCell ??= new Int32Array(new SharedArrayBuffer(4));
+            Atomics.wait(this.idleCell, 0, 0, ms);
+        } catch {
+            // Atomics.wait is not allowed on this thread: keep polling, as before
+            this.idleCell = null;
         }
     }
 
