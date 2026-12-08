@@ -186,7 +186,8 @@ export class Scene extends Group {
             }
             return false;
         }
-        const nodeEnv = typeDef.environment;
+        // A per-call copy: the definition's own environment is shared by every instance and must not keep the last host.
+        const nodeEnv = typeDef.environment?.createSubEnvironment();
         const originalLocation = interpreter.location;
         const handled = interpreter.inSubEnv((subInterpreter) => {
             subInterpreter.environment.hostNode = hostNode;

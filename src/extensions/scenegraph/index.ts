@@ -215,7 +215,7 @@ export class BrightScriptExtension implements BrsExtension {
             taskNode.setCallBackBuffer(taskData.callBack);
         }
         const typeDef = sgRoot.nodeDefMap.get(taskNode.nodeSubtype.toLowerCase());
-        const taskEnv = typeDef?.environment;
+        const taskEnv = typeDef?.environment?.createSubEnvironment();
         if (taskEnv) {
             try {
                 const mPointer = taskNode.m;

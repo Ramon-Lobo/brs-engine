@@ -2523,7 +2523,7 @@ export class Node extends RoSGNode implements BrsValue {
                     }
                     throw reason;
                 }
-            }, this.componentDef.environment);
+            }, this.componentDef.environment?.createSubEnvironment());
         }
 
         BrsDevice.stderr.write(

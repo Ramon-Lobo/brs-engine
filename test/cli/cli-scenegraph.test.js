@@ -1443,6 +1443,60 @@ describe.concurrent("cli scenegraph", () => {
         ]);
     }, 30000);
 
+    it("Nested components keep callFunc, observer and child-field semantics (shared environments hold no host)", async () => {
+        let command = ["node", brsCliPath, "-r nested-component-tree-app", "source/main.brs", "-c 0"].join(" ");
+
+        let { stdout } = await exec(command, {
+            cwd: path.join(__dirname, "resources"),
+        });
+        // Two instances of one component type call each other through callFunc, observers are registered both
+        // in init() and from inside a callFunc, and a parent reads and observes the fields of its children.
+        // Each callback must run with the m of the instance that registered it. The expected output is the
+        // same as before component definitions stopped keeping the last instance as their host node.
+        expect(stdout.split("\n").map((line) => line.trimEnd())).toEqual([
+            "=== Nested Component Tree ===",
+            "Leaf.onValue one.a value= 1 seen= 1",
+            "Branch.onLeaf one total= 1",
+            "Leaf.onValue one.b value= 2 seen= 1",
+            "Branch.onLeaf one total= 3",
+            "sumAll one= 4",
+            "Leaf.onValue two.a value= 1 seen= 1",
+            "Branch.onLeaf two total= 1",
+            "Leaf.onValue two.b value= 2 seen= 1",
+            "Branch.onLeaf two total= 3",
+            "sumAll two= 4",
+            "relay one=one saw two then one",
+            "relay two=two saw one then two",
+            "alias one= 1 two= 1",
+            "Branch.onLabelChange one b b1",
+            "Branch.onLabelChange two b b2",
+            "Leaf.onLabel two.a -> a2 seen= 1",
+            "Leaf.onLabel one.a -> a1 seen= 1",
+            "Leaf.onValue one.a value= 10 seen= 2",
+            "Branch.onLeaf one total= 12",
+            "Leaf.onValue two.b value= 20 seen= 2",
+            "Branch.onLeaf two total= 21",
+            "who one.a/a1 two.b/b2",
+            "Leaf.onValue tmp1.a value= 1 seen= 1",
+            "Branch.onLeaf tmp1 total= 1",
+            "Leaf.onValue tmp1.b value= 2 seen= 1",
+            "Branch.onLeaf tmp1 total= 3",
+            "Leaf.onValue tmp2.a value= 1 seen= 1",
+            "Branch.onLeaf tmp2 total= 1",
+            "Leaf.onValue tmp2.b value= 2 seen= 1",
+            "Branch.onLeaf tmp2 total= 3",
+            "Leaf.onValue tmp3.a value= 1 seen= 1",
+            "Branch.onLeaf tmp3 total= 1",
+            "Leaf.onValue tmp3.b value= 2 seen= 1",
+            "Branch.onLeaf tmp3 total= 3",
+            "tmp total= 3",
+            "=== Nested Component Tree Complete ===",
+            "------ Finished 'main.brs' execution [EXIT_USER_NAV] ------",
+            "",
+            "",
+        ]);
+    }, 30000);
+
     it("Dispatches only the observers registered when the field changed", async () => {
         let command = ["node", brsCliPath, "-r observer-dispatch-mutation-app", "source/main.brs", "-c 0"].join(" ");
 

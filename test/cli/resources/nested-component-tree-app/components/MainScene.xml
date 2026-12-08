@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="MainScene" extends="Scene">
+    <children>
+        <Branch id="one" />
+        <Branch id="two" />
+    </children>
+    <script type="text/brightscript"><![CDATA[
+    sub init()
+        one = m.top.findNode("one")
+        two = m.top.findNode("two")
+        one.peer = two
+        two.peer = one
+        print "sumAll one="; one.callFunc("sumAll")
+        print "sumAll two="; two.callFunc("sumAll")
+        print "relay one="; one.callFunc("relay")
+        print "relay two="; two.callFunc("relay")
+        print "alias one="; one.firstValue; " two="; two.firstValue
+        one.callFunc("watch")
+        two.callFunc("watch")
+        one.findNode("b").label = "b1"
+        two.findNode("b").label = "b2"
+        one.findNode("a").callFunc("watchSelf")
+        two.findNode("a").callFunc("watchSelf")
+        two.findNode("a").label = "a2"
+        one.findNode("a").label = "a1"
+        one.findNode("a").value = 10
+        two.findNode("b").value = 20
+        print "who "; one.findNode("a").callFunc("whoAmI"); " "; two.findNode("b").callFunc("whoAmI")
+        ' a tree created and dropped at runtime, with callFunc on the new instances
+        for i = 1 to 3
+            t = createObject("roSGNode", "Branch")
+            t.id = "tmp" + i.toStr()
+            t.callFunc("sumAll")
+            t.callFunc("watch")
+        end for
+        print "tmp total="; t.total
+    end sub
+
+    function onKeyEvent(key as string, press as boolean) as boolean
+        print "key "; key; " "; press
+        return true
+    end function
+    ]]></script>
+</component>

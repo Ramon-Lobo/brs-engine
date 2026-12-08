@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="Leaf" extends="Group">
+    <interface>
+        <field id="value" type="integer" value="0" onChange="onValue" />
+        <field id="label" type="string" value="" />
+        <function name="bump" />
+        <function name="whoAmI" />
+        <function name="watchSelf" />
+    </interface>
+    <script type="text/brightscript"><![CDATA[
+    sub init()
+        m.inits = 1
+        m.seen = 0
+    end sub
+
+    function leafPath() as string
+        return m.top.getParent().id + "." + m.top.id
+    end function
+
+    sub onValue()
+        m.seen = m.seen + 1
+        print "Leaf.onValue "; leafPath(); " value="; m.top.value; " seen="; m.seen
+    end sub
+
+    function bump(n as integer) as integer
+        m.top.value = m.top.value + n
+        return m.top.value
+    end function
+
+    function whoAmI() as string
+        return leafPath() + "/" + m.top.label
+    end function
+
+    sub watchSelf()
+        ' observer registered from inside a callFunc: it must run with this leaf's own m
+        m.top.observeFieldScoped("label", "onLabel")
+    end sub
+
+    sub onLabel(event as object)
+        print "Leaf.onLabel "; leafPath(); " -> "; event.getData(); " seen="; m.seen
+    end sub
+    ]]></script>
+</component>
