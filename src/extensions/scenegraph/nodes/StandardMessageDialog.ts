@@ -15,7 +15,7 @@ import { StdDlgBulletTextItem } from "./StdDlgBulletTextItem";
  * layout, focus, button wiring, and back/close.
  */
 export class StandardMessageDialog extends StandardDialog {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "title", type: "string", value: "" },
         { name: "message", type: "stringarray", value: "[]" },
         { name: "bulletText", type: "stringarray", value: "[]" },
@@ -29,7 +29,7 @@ export class StandardMessageDialog extends StandardDialog {
         super([], name);
         this.setExtendsType(SGNodeType.StandardMessageDialog, SGNodeType.StandardDialog);
 
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(StandardMessageDialog.defaultFields);
         this.registerInitializedFields(initializedFields);
 
         const titleArea = new StdDlgTitleArea();

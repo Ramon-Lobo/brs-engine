@@ -289,3 +289,74 @@ describe("memory per instance", () => {
         ).toBeLessThan(700);
     });
 });
+
+describe("roAssociativeArray key index", () => {
+    const interpreter = new Interpreter();
+    const str = (value) => new BrsString(value);
+    const keysOf = (value) =>
+        value
+            .getMethod("keys")
+            .call(interpreter)
+            .getElements()
+            .map((key) => key.toString());
+
+    it("keeps one plain entry per key while keys do not differ by case only", () => {
+        const value = aa("Alpha", "beta");
+        expect([...value.keyMap.entries()]).toEqual([
+            ["alpha", "Alpha"],
+            ["beta", "beta"],
+        ]);
+        // a write with another casing re-cases the key (as before)
+        value.set(str("ALPHA"), new Int32(2));
+        expect(value.keyMap.get("alpha")).toBe("alpha");
+        expect(value.get(str("Alpha")).getValue()).toBe(2);
+        expect(keysOf(value)).toEqual(["alpha", "beta"]);
+    });
+
+    it("holds keys that differ only by case side by side in case-sensitive mode", () => {
+        const value = new RoAssociativeArray([]);
+        value.getMethod("setModeCaseSensitive").call(interpreter);
+        const add = value.getMethod("addReplace");
+        add.call(interpreter, str("Key"), new Int32(1));
+        add.call(interpreter, str("KEY"), new Int32(2));
+        add.call(interpreter, str("other"), new Int32(3));
+        expect(keysOf(value)).toEqual(["KEY", "Key", "other"]);
+        expect(value.getMethod("lookup").call(interpreter, str("KEY")).getValue()).toBe(2);
+        expect(value.getMethod("lookup").call(interpreter, str("Key")).getValue()).toBe(1);
+        // the case-insensitive lookup answers with the first key stored under that name
+        expect(value.getMethod("lookupCI").call(interpreter, str("key")).getValue()).toBe(1);
+        expect(value.getMethod("doesExist").call(interpreter, str("kEY"))).toBe(BrsBoolean.False);
+
+        const remove = value.getMethod("delete");
+        expect(remove.call(interpreter, str("Key"))).toBe(BrsBoolean.True);
+        expect(value.getMethod("lookupCI").call(interpreter, str("key")).getValue()).toBe(2);
+        expect(remove.call(interpreter, str("KEY"))).toBe(BrsBoolean.True);
+        expect(value.keyMap.has("key")).toBe(false);
+        expect(remove.call(interpreter, str("OTHER"))).toBe(BrsBoolean.False);
+        expect(remove.call(interpreter, str("other"))).toBe(BrsBoolean.True);
+        expect(value.keyMap.size).toBe(0);
+        expect(keysOf(value)).toEqual([]);
+    });
+
+    it("costs less than 250 bytes per key", () => {
+        const names = Array.from({ length: 16 }, (_, i) => `key${i}`);
+        const one = new Int32(1);
+        const make = () => new RoAssociativeArray(names.map((name) => ({ name: new BrsString(name), value: one })));
+        for (let i = 0; i < 100; i++) {
+            make();
+        }
+        const count = 1000;
+        const keep = new Array(count);
+        gc();
+        gc();
+        const before = process.memoryUsage().heapUsed;
+        for (let i = 0; i < count; i++) {
+            keep[i] = make();
+        }
+        gc();
+        gc();
+        expect(keep).toHaveLength(count);
+        // before: a Set (and its table) per key, about 400 bytes per key
+        expect((process.memoryUsage().heapUsed - before) / count / names.length).toBeLessThan(250);
+    });
+});

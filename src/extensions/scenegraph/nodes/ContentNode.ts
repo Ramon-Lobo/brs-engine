@@ -18,7 +18,7 @@ import { sgRoot } from "../SGRoot";
 import { toAssociativeArray } from "../factory/Serializer";
 
 export class ContentNode extends Node {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "actors", type: "stringarray", hidden: true },
         { name: "actor", type: "string", hidden: true },
         { name: "adaptiveMaxStartBitrate", type: "integer", hidden: true },
@@ -158,7 +158,7 @@ export class ContentNode extends Node {
         super([], name);
         this.setExtendsType(SGNodeType.ContentNode, SGNodeType.Node);
 
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(ContentNode.defaultFields);
     }
 
     /** @override — registers the base node methods, then overrides the AA-style introspection ones. */

@@ -39,7 +39,7 @@ function formatTime(seconds: number): string {
  * 9 remaining label, 10 live icon, 11 "LIVE" label. Hash marks beyond the initial three are appended last.
  */
 export class TrickPlayBar extends Group {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "currentTimeMarkerBlendColor", type: "color", value: "0xffffffff" },
         { name: "textColor", type: "color", value: "0xfefefeff" },
         { name: "thumbBlendColor", type: "color", value: "0xffffffff" },
@@ -73,7 +73,7 @@ export class TrickPlayBar extends Group {
         super([], name);
         this.setExtendsType(SGNodeType.TrickPlayBar, SGNodeType.Group);
 
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(TrickPlayBar.defaultFields);
         this.registerInitializedFields(initializedFields);
 
         this.barH = this.px(18);

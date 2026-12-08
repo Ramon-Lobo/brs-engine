@@ -22,7 +22,7 @@ import { Group } from "./Group";
  * field to do anything; there is no template-level hook that applies it automatically.
  */
 export class Effect extends Node {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "supported", type: "boolean", value: "true" },
         { name: "borderRadius", type: "floatarray", value: "[]" },
         { name: "borderWidth", type: "float", value: "0.0" },
@@ -42,7 +42,7 @@ export class Effect extends Node {
         super([], name);
         this.setExtendsType(SGNodeType.Effect, SGNodeType.Node);
 
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(Effect.defaultFields);
         this.registerInitializedFields(initializedFields);
     }
 }

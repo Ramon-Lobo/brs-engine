@@ -165,3 +165,44 @@ describe("memory per node", () => {
         ).toBeLessThan(10000);
     });
 });
+
+describe("state shared per node class", () => {
+    it("keeps the default field models on the class, not on every node", () => {
+        const first = create("ContentNode");
+        expect(Object.hasOwn(first, "defaultFields")).toBe(false);
+        expect(first.constructor.defaultFields.length).toBeGreaterThan(100);
+        expect(Object.hasOwn(create("Label"), "defaultFields")).toBe(false);
+    });
+
+    it("gives nodes of one class the same default fields as before, independently", () => {
+        const one = create("Label");
+        const two = create("Label");
+        expect([...one.getNodeFields().keys()]).toEqual([...two.getNodeFields().keys()]);
+        expect(one.getNodeFields().has("text")).toBe(true);
+        one.setValueSilent("text", new BrsString("changed"));
+        expect(two.getValueJS("text")).toBe("");
+        expect(one.getValueJS("text")).toBe("changed");
+    });
+
+    it("a ContentNode stays under 7 KB and a plain Node under 6 KB", () => {
+        const bytesEach = (make, count = 1500) => {
+            for (let i = 0; i < 50; i++) {
+                make();
+            }
+            const keep = new Array(count);
+            gc();
+            gc();
+            const before = process.memoryUsage().heapUsed;
+            for (let i = 0; i < count; i++) {
+                keep[i] = make();
+            }
+            gc();
+            gc();
+            expect(keep).toHaveLength(count);
+            return (process.memoryUsage().heapUsed - before) / count;
+        };
+        // before: about 10.5 KB (112 default field models per ContentNode) and 4.3 KB
+        expect(bytesEach(() => create("ContentNode"))).toBeLessThan(7000);
+        expect(bytesEach(() => create("Node"))).toBeLessThan(6000);
+    });
+});

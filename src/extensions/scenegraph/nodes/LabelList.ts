@@ -11,7 +11,7 @@ const ValidFocusStyles = new Set(
 );
 
 export class LabelList extends ArrayGrid {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "textHorizAlign", type: "string", value: "left" },
         { name: "color", type: "color", value: "0xddddddff" },
         { name: "focusedColor", type: "color", value: "0x262626ff" },
@@ -28,7 +28,7 @@ export class LabelList extends ArrayGrid {
         super([], name);
         this.setExtendsType(SGNodeType.LabelList, SGNodeType.ArrayGrid);
 
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(LabelList.defaultFields);
         this.registerInitializedFields(initializedFields);
 
         if (this.resolution === "FHD") {

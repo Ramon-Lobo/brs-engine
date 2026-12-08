@@ -9,7 +9,7 @@ import { StdDlgContentArea } from "./StdDlgContentArea";
 import { StdDlgItem } from "./StdDlgItemBase";
 
 export class StdDlgProgressItem extends Group implements StdDlgItem {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "text", type: "string", value: "" },
         { name: "scrollable", type: "boolean", value: "false" },
         { name: "width", type: "float", value: "0.0" },
@@ -23,7 +23,7 @@ export class StdDlgProgressItem extends Group implements StdDlgItem {
         super([], name);
         this.setExtendsType(SGNodeType.StdDlgProgressItem, SGNodeType.Group);
 
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(StdDlgProgressItem.defaultFields);
         this.registerInitializedFields(initializedFields);
         this.spinner = new BusySpinner();
         this.gap = this.resolution === "FHD" ? 30 : 20;

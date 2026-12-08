@@ -12,7 +12,7 @@ import { rotateTranslation } from "../SGUtil";
  * first-character exception). Available since Roku OS 14.0.
  */
 export class MonospaceLabel extends Label {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "characterWidth", type: "float", value: "0" },
         { name: "firstCharTrueLeftAlign", type: "boolean", value: "false" },
     ];
@@ -21,7 +21,7 @@ export class MonospaceLabel extends Label {
         super([], name);
         this.setExtendsType(SGNodeType.MonospaceLabel, SGNodeType.Label);
 
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(MonospaceLabel.defaultFields);
         this.registerInitializedFields(initializedFields);
     }
 

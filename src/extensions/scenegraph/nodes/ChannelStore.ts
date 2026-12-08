@@ -18,7 +18,7 @@ import { FieldKind, FieldModel } from "../SGTypes";
 import { SGNodeType } from ".";
 
 export class ChannelStore extends Node {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "command", type: "string" },
         { name: "requestedUserData", type: "string", value: "all" },
         { name: "requestedUserDataInfo", type: "node" },
@@ -60,7 +60,7 @@ export class ChannelStore extends Node {
     constructor(members: AAMember[] = [], readonly name: string = SGNodeType.ChannelStore) {
         super([], name);
         this.setExtendsType(SGNodeType.ChannelStore, SGNodeType.Node);
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(ChannelStore.defaultFields);
         this.registerInitializedFields(members);
 
         this.channelStore = new RoChannelStore();

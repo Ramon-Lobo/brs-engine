@@ -12,7 +12,7 @@ import { StdDlgProgressItem } from "./StdDlgProgressItem";
  * StdDlgContentArea containing a StdDlgProgressItem. Layout/centering is handled by StandardDialog.
  */
 export class StandardProgressDialog extends StandardDialog {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "title", type: "string", value: "" },
         { name: "message", type: "string", value: "" },
     ];
@@ -22,7 +22,7 @@ export class StandardProgressDialog extends StandardDialog {
         super([], name);
         this.setExtendsType(SGNodeType.StandardProgressDialog, SGNodeType.StandardDialog);
 
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(StandardProgressDialog.defaultFields);
         this.registerInitializedFields(initializedFields);
 
         const titleArea = new StdDlgTitleArea();

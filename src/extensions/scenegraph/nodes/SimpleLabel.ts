@@ -12,7 +12,7 @@ import { SGNodeFactory } from "../factory/NodeFactory";
  * translation using the `horizOrigin`/`vertOrigin` anchor fields.
  */
 export class SimpleLabel extends Group {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "text", type: "string", value: "" },
         { name: "color", type: "color", value: "0xddddddff" },
         { name: "fontUri", type: "string", value: "" },
@@ -28,7 +28,7 @@ export class SimpleLabel extends Group {
         super([], name);
         this.setExtendsType(SGNodeType.SimpleLabel, SGNodeType.Group);
 
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(SimpleLabel.defaultFields);
         this.registerInitializedFields(initializedFields);
         this.refreshFont();
     }

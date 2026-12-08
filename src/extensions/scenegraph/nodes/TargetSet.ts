@@ -9,7 +9,7 @@ import { Node } from "./Node";
  * TargetGroup via its `targetSet`/`currTargetSet` fields.
  */
 export class TargetSet extends Node {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "targetRects", type: "rect2darray", value: "[]" },
         { name: "focusIndex", type: "integer", value: "-1" },
         { name: "color", type: "color", value: "0xFFFFFF80" },
@@ -19,7 +19,7 @@ export class TargetSet extends Node {
         super([], name);
         this.setExtendsType(SGNodeType.TargetSet, SGNodeType.Node);
 
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(TargetSet.defaultFields);
         this.registerInitializedFields(initializedFields);
     }
 

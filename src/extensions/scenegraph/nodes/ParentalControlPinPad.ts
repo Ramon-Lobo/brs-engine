@@ -20,7 +20,7 @@ export class ParentalControlPinPad extends PinPad {
     /** Registry key holding the expected parental-control PIN. */
     static readonly expectedPinKey = "brs.parentalControlPin";
 
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "pinSuccess", type: "string", value: "incomplete", alwaysNotify: true },
     ];
 
@@ -28,7 +28,7 @@ export class ParentalControlPinPad extends PinPad {
         super([], name);
         this.setExtendsType(SGNodeType.ParentalControlPinPad, SGNodeType.PinPad);
 
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(ParentalControlPinPad.defaultFields);
         this.registerInitializedFields(initializedFields);
         // secureMode is always enabled for parental control entry.
         this.setValueSilent("secureMode", BrsBoolean.True);

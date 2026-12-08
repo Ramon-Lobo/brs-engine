@@ -19,7 +19,7 @@ import { Label } from "./Label";
 import { Font } from "./Font";
 
 export class TextEditBox extends Group {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "text", type: "string", value: "" },
         { name: "hintText", type: "string", value: "" },
         { name: "maxTextLength", type: "integer", value: "15" },
@@ -82,7 +82,7 @@ export class TextEditBox extends Group {
         super([], name);
         this.setExtendsType(SGNodeType.TextEditBox, SGNodeType.Group);
 
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(TextEditBox.defaultFields);
         this.registerInitializedFields(initializedFields);
 
         // Create Labels for text and hint

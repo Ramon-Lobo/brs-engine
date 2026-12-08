@@ -17,7 +17,7 @@ import { StdDlgItem } from "./StdDlgItemBase";
  * Group, matching the other StdDlg* items). Group's default renderNode draws the children.
  */
 export class StdDlgCustomItem extends Group implements StdDlgItem {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         // width/height are inherited from Group on a real device; register them here so apps can
         // observe `width` (the content area sets it) and read it to size custom columns.
         { name: "width", type: "float", value: "0.0" },
@@ -30,7 +30,7 @@ export class StdDlgCustomItem extends Group implements StdDlgItem {
         super([], name);
         this.setExtendsType(SGNodeType.StdDlgCustomItem, SGNodeType.Group);
 
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(StdDlgCustomItem.defaultFields);
         this.registerInitializedFields(initializedFields);
     }
 

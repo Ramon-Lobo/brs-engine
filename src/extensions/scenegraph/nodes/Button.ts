@@ -8,7 +8,7 @@ import { Font } from "./Font";
 import { sgRoot } from "../SGRoot";
 
 export class Button extends Group {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "text", type: "string", value: "" },
         { name: "textColor", type: "color", value: "0xddddddff" },
         { name: "focusedTextColor", type: "color", value: "0x262626ff" },
@@ -46,7 +46,7 @@ export class Button extends Group {
         super([], name);
         this.setExtendsType(SGNodeType.Button, SGNodeType.Group);
 
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(Button.defaultFields);
         this.registerInitializedFields(initializedFields);
 
         if (this.resolution === "FHD") {

@@ -5,7 +5,7 @@ import { Scene } from "./Scene";
 import { SGNodeFactory } from "../factory/NodeFactory";
 
 export class OverhangPanelSetScene extends Scene {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "overhang", type: "node" },
         { name: "panelSet", type: "node" },
     ];
@@ -14,7 +14,7 @@ export class OverhangPanelSetScene extends Scene {
         super([], name);
         this.setExtendsType(SGNodeType.OverhangPanelSetScene, SGNodeType.Scene);
 
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(OverhangPanelSetScene.defaultFields);
         this.registerInitializedFields(initializedFields);
         const overhang = SGNodeFactory.createNode(SGNodeType.Overhang) as Overhang;
         const panelSet = SGNodeFactory.createNode(SGNodeType.PanelSet) as PanelSet;

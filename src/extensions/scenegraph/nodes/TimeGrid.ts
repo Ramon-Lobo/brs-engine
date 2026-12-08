@@ -49,7 +49,7 @@ interface ChannelParse {
  * are applied instantly).
  */
 export class TimeGrid extends ArrayGrid {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         // Node sizing (EPG fills from its translation to scene bottom-right when 0)
         { name: "width", type: "float", value: "0.0" },
         { name: "height", type: "float", value: "0.0" },
@@ -174,7 +174,7 @@ export class TimeGrid extends ArrayGrid {
         super([], name);
         this.setExtendsType(SGNodeType.TimeGrid, SGNodeType.ArrayGrid);
 
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(TimeGrid.defaultFields);
         this.registerInitializedFields(initializedFields);
 
         if (this.resolution === "FHD") {

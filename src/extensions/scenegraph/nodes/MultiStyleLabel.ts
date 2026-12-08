@@ -73,7 +73,7 @@ function ciGet(obj: Record<string, unknown>, key: string): unknown {
  * LabelBase fields.
  */
 export class MultiStyleLabel extends Group {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "text", type: "string", value: "" },
         { name: "color", type: "color", value: "0xddddddff" },
         { name: "horizAlign", type: "string", value: "left" },
@@ -101,7 +101,7 @@ export class MultiStyleLabel extends Group {
         super([], name);
         this.setExtendsType(SGNodeType.MultiStyleLabel, SGNodeType.Group);
 
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(MultiStyleLabel.defaultFields);
         this.registerInitializedFields(initializedFields);
     }
 

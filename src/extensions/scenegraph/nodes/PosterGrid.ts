@@ -78,7 +78,7 @@ const VertAlignments = new Set(["above", "top", "center", "bottom", "below"]);
 const ValidFocusStyles = new Set(Object.values(FocusStyle).map((style) => style.toLowerCase()));
 
 export class PosterGrid extends ArrayGrid {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "basePosterSize", type: "vector2d", value: "[0,0]" },
         { name: "numRows", type: "integer", value: "12" },
         { name: "vertFocusAnimationStyle", type: "string", value: FocusStyle.FixedFocusWrap },
@@ -117,7 +117,7 @@ export class PosterGrid extends ArrayGrid {
         super([], name);
         this.setExtendsType(SGNodeType.PosterGrid, SGNodeType.ArrayGrid);
 
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(PosterGrid.defaultFields);
         this.registerInitializedFields(initializedFields);
 
         this.setValueSilent("focusBitmapUri", new BrsString(this.focusUri));

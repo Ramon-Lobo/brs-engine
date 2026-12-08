@@ -14,7 +14,7 @@ import { StdDlgItem, getDialogColors, colorFromPalette } from "./StdDlgItemBase"
  * text color. Extends Group (Roku's StdDlgItemBase is an abstract Group subclass).
  */
 export class StdDlgMultiStyleTextItem extends Group implements StdDlgItem {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "text", type: "string", value: "" },
         { name: "drawingStyles", type: "assocarray" },
         { name: "audioGuideText", type: "string", value: "" },
@@ -25,7 +25,7 @@ export class StdDlgMultiStyleTextItem extends Group implements StdDlgItem {
         super([], name);
         this.setExtendsType(SGNodeType.StdDlgMultiStyleTextItem, SGNodeType.Group);
 
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(StdDlgMultiStyleTextItem.defaultFields);
         this.registerInitializedFields(initializedFields);
         this.label = this.buildLabel();
     }

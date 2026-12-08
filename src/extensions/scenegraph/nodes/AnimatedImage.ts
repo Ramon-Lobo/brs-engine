@@ -47,7 +47,7 @@ import { Group } from "./Group";
  * of observer callbacks a device would deliver.
  */
 export class AnimatedImage extends Group {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "uri", type: "uri" },
         { name: "mimeType", type: "string" },
         { name: "control", type: "string" },
@@ -83,7 +83,7 @@ export class AnimatedImage extends Group {
     constructor(initializedFields: AAMember[] = [], readonly name: string = SGNodeType.AnimatedImage) {
         super([], name);
         this.setExtendsType(SGNodeType.AnimatedImage, SGNodeType.Group);
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(AnimatedImage.defaultFields);
         this.registerInitializedFields(initializedFields);
     }
 

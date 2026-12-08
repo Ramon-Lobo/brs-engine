@@ -5,7 +5,7 @@ import { Dialog } from "./Dialog";
 import { BusySpinner } from "./BusySpinner";
 
 export class ProgressDialog extends Dialog {
-    readonly defaultFields: FieldModel[] = [{ name: "busySpinner", type: "node" }];
+    static readonly defaultFields: FieldModel[] = [{ name: "busySpinner", type: "node" }];
 
     protected readonly minHeight: number;
     private readonly spinner: BusySpinner;
@@ -14,7 +14,7 @@ export class ProgressDialog extends Dialog {
         super([], name);
         this.setExtendsType(SGNodeType.ProgressDialog, SGNodeType.Dialog);
 
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(ProgressDialog.defaultFields);
         this.registerInitializedFields(initializedFields);
 
         this.spinner = new BusySpinner();

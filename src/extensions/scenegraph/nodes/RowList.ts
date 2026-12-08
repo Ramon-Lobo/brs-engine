@@ -50,7 +50,7 @@ interface RowListRenderContext {
 }
 
 export class RowList extends ArrayGrid {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "itemComponentName", type: "string", value: "" },
         { name: "rowTitleComponentName", type: "string", value: "" },
         { name: "numRows", type: "integer", value: "1" },
@@ -119,7 +119,7 @@ export class RowList extends ArrayGrid {
         super([], name);
         this.setExtendsType(SGNodeType.RowList, SGNodeType.ArrayGrid);
 
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(RowList.defaultFields);
         this.registerInitializedFields(initializedFields);
 
         // Paint margins: the row clip's focus allowance and the focus frame's fallback when the 9-patch

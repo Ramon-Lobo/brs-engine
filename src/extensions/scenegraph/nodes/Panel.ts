@@ -18,7 +18,7 @@ export const PanelSizeValues: Map<string, PanelSizeValue> = new Map([
 ]);
 
 export class Panel extends Group {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "width", type: "float", value: "388" },
         // Per the Roku spec, height defaults to -1 and is set by the PanelSet at attach
         // time — the notifying write is what fires app observers registered in init().
@@ -48,7 +48,7 @@ export class Panel extends Group {
         super([], name);
         this.setExtendsType(SGNodeType.Panel, SGNodeType.Group);
 
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(Panel.defaultFields);
         this.registerInitializedFields(initializedFields);
         this.setValueSilent("focusable", BrsBoolean.True);
         this.setSizeAndPosition(PanelSizeValues.get("narrow")!);

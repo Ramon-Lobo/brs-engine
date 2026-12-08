@@ -15,7 +15,7 @@ import { Node } from "./Node";
  * collapse the abstract base onto Group.
  */
 export class StdDlgSideCardArea extends Group {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "extendToDialogEdge", type: "boolean", value: "true" },
         { name: "horizAlign", type: "string", value: "right" },
         { name: "showDivider", type: "boolean", value: "false" },
@@ -26,7 +26,7 @@ export class StdDlgSideCardArea extends Group {
         super([], name);
         this.setExtendsType(SGNodeType.StdDlgSideCardArea, SGNodeType.Group);
 
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(StdDlgSideCardArea.defaultFields);
         this.registerInitializedFields(initializedFields);
     }
 

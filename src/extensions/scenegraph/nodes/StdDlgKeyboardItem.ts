@@ -17,7 +17,7 @@ import { convertHexColor } from "../SGUtil";
  * VoiceTextEditBox.
  */
 export class StdDlgKeyboardItem extends Group implements StdDlgItem {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "keyLayout", type: "string", value: "unspecified" },
         { name: "text", type: "string", value: "" },
         { name: "textEditBox", type: "node" },
@@ -29,7 +29,7 @@ export class StdDlgKeyboardItem extends Group implements StdDlgItem {
         super([], name);
         this.setExtendsType(SGNodeType.StdDlgKeyboardItem, SGNodeType.Group);
 
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(StdDlgKeyboardItem.defaultFields);
         this.registerInitializedFields(initializedFields);
         // Honor a keyLayout supplied via initialized/XML fields.
         this.applyLayout(this.getValueJS("keyLayout") as string);

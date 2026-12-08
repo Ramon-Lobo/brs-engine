@@ -41,7 +41,7 @@ import { colorFromPalette } from "./StdDlgItemBase";
  * `handleKey` for their focus model.
  */
 export class StandardDialog extends Group {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "width", type: "float", value: "0.0" },
         { name: "height", type: "float", value: "0.0" },
         { name: "buttonSelected", type: "integer", value: "0", alwaysNotify: true },
@@ -87,7 +87,7 @@ export class StandardDialog extends Group {
         super([], name);
         this.setExtendsType(SGNodeType.StandardDialog, SGNodeType.Group);
 
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(StandardDialog.defaultFields);
         this.registerInitializedFields(initializedFields);
 
         if (this.resolution === "FHD") {

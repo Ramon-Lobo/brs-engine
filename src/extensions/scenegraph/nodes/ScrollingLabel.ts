@@ -20,7 +20,7 @@ const INITIAL_PAUSE_MS = 2500; // Pause before scrolling starts
 const END_PAUSE_MS = 2500; // Pause after scrolling finishes before reset/repeat
 
 export class ScrollingLabel extends Label {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "scrollSpeed", type: "float", value: "100" }, // pixels per second
         { name: "repeatCount", type: "float", value: "-1" }, // -1 for infinite
         { name: "maxWidth", type: "integer", value: "500" },
@@ -41,7 +41,7 @@ export class ScrollingLabel extends Label {
         super([], name);
         this.setExtendsType(SGNodeType.ScrollingLabel, SGNodeType.Label);
 
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(ScrollingLabel.defaultFields);
         this.registerInitializedFields(initializedFields);
 
         this.lastUpdateTime = sgClock.now();

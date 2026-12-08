@@ -7,7 +7,7 @@ import { Font } from "./Font";
 import { sgRoot } from "../SGRoot";
 
 export class MiniKeyboard extends Group {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "text", type: "string", value: "" },
         { name: "keyColor", type: "color", value: "0xFFFFFFFF" },
         { name: "focusedKeyColor", type: "color", value: "0x000000FF" },
@@ -45,7 +45,7 @@ export class MiniKeyboard extends Group {
     constructor(initializedFields: AAMember[] = [], readonly name: string = SGNodeType.MiniKeyboard) {
         super([], name);
         this.setExtendsType(SGNodeType.MiniKeyboard, SGNodeType.Group);
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(MiniKeyboard.defaultFields);
         this.registerInitializedFields(initializedFields);
 
         this.font = new Font();

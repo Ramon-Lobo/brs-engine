@@ -10,7 +10,7 @@ import { Poster } from "./Poster";
 import { RoSGNode } from "../components/RoSGNode";
 
 export class Dialog extends Group {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "title", type: "string" },
         { name: "titleColor", type: "color", value: "0xddddddff" },
         { name: "titleFont", type: "font" },
@@ -65,7 +65,7 @@ export class Dialog extends Group {
         super([], name);
         this.setExtendsType(SGNodeType.Dialog, SGNodeType.Group);
 
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(Dialog.defaultFields);
         this.registerInitializedFields(initializedFields);
 
         let titleWidth: number;

@@ -29,7 +29,7 @@ const CHAR_SET_KEYS = new Map([
  * configure the VoiceTextEditBox.
  */
 export class DynamicKeyboardBase extends Group {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "text", type: "string", value: "" },
         { name: "textEditBox", type: "node" },
         { name: "hideTextBox", type: "boolean", value: "false" },
@@ -49,7 +49,7 @@ export class DynamicKeyboardBase extends Group {
     constructor(initializedFields: AAMember[] = [], readonly name: string = SGNodeType.DynamicKeyboardBase) {
         super([], name);
         this.setExtendsType(SGNodeType.DynamicKeyboardBase, SGNodeType.Group);
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(DynamicKeyboardBase.defaultFields);
         this.registerInitializedFields(initializedFields);
 
         this.textBoxHeight = this.resolution === "FHD" ? 72 : 48;

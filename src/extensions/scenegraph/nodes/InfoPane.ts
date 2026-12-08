@@ -19,7 +19,7 @@ import { SGNodeType } from ".";
 import { jsValueOf } from "../factory/Serializer";
 
 export class InfoPane extends Group {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "infoText", type: "string", value: "" },
         { name: "infoText2", type: "string", value: "" },
         { name: "infoText2Color", type: "color", value: "0xFFFFFFFF" },
@@ -58,7 +58,7 @@ export class InfoPane extends Group {
         super([], name);
         this.setExtendsType(SGNodeType.InfoPane, SGNodeType.Group);
 
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(InfoPane.defaultFields);
         this.registerInitializedFields(initializedFields);
         this.setValueSilent("focusable", BrsBoolean.False);
 

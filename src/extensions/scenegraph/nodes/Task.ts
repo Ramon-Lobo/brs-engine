@@ -192,7 +192,7 @@ const FANOUT_BATCH_MAX_BYTES = 1024 * 1024;
  */
 export class Task extends Node {
     /** Built-in Task fields defined by Roku (control/state/functionName). */
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "control", type: "string" },
         { name: "state", type: "string", value: "init" },
         { name: "functionName", type: "string" },
@@ -289,7 +289,7 @@ export class Task extends Node {
         this.started = false;
         this.inThread = false;
 
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(Task.defaultFields);
         this.registerInitializedFields(members);
     }
 

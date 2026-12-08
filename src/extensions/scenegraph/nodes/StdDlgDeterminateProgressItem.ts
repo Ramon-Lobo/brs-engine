@@ -14,7 +14,7 @@ import { StdDlgItem, getDialogColors, colorFromPalette } from "./StdDlgItemBase"
  * StdDlgContentArea.
  */
 export class StdDlgDeterminateProgressItem extends Group implements StdDlgItem {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "percent", type: "float", value: "0.0" },
         { name: "text", type: "string", value: "" },
     ];
@@ -32,7 +32,7 @@ export class StdDlgDeterminateProgressItem extends Group implements StdDlgItem {
         super([], name);
         this.setExtendsType(SGNodeType.StdDlgDeterminateProgressItem, SGNodeType.Group);
 
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(StdDlgDeterminateProgressItem.defaultFields);
         this.registerInitializedFields(initializedFields);
 
         this.gap = this.resolution === "FHD" ? 18 : 12;

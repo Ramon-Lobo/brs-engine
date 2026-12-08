@@ -40,7 +40,7 @@ import { TrickPlayBar } from "./TrickPlayBar";
 import { ProgressBar } from "./ProgressBar";
 
 export class Video extends Group {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "width", type: "float", value: "0.0" },
         { name: "height", type: "float", value: "0.0" },
         { name: "content", type: "node" },
@@ -156,7 +156,7 @@ export class Video extends Group {
     constructor(members: AAMember[] = [], readonly name: string = SGNodeType.Video) {
         super([], name);
         this.setExtendsType(SGNodeType.Video, SGNodeType.Group);
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(Video.defaultFields);
         this.registerInitializedFields(members);
 
         this.enableUI = true;

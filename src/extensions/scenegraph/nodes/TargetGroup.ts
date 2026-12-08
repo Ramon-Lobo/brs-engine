@@ -19,7 +19,7 @@ import { brsValueOf } from "../factory/Serializer";
  * yet drive a time-based tween.
  */
 export class TargetGroup extends Group {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "itemComponentName", type: "string", value: "" },
         { name: "content", type: "node" },
         { name: "targetSet", type: "node" },
@@ -55,7 +55,7 @@ export class TargetGroup extends Group {
         super([], name);
         this.setExtendsType(SGNodeType.TargetGroup, SGNodeType.Group);
 
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(TargetGroup.defaultFields);
         this.registerInitializedFields(initializedFields);
 
         this.setValueSilent("content", new ContentNode());

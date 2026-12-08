@@ -23,7 +23,7 @@ import { SGNodeType } from ".";
  *   what was stopped.
  */
 export class BrsLeftovers extends Node {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "action", type: "string", alwaysNotify: true },
         { name: "label", type: "string" },
         { name: "mark", type: "integer", value: "0" },
@@ -34,7 +34,7 @@ export class BrsLeftovers extends Node {
     constructor(members: AAMember[] = [], readonly name: string = SGNodeType.BrsLeftovers) {
         super([], name);
         this.setExtendsType(SGNodeType.BrsLeftovers, SGNodeType.Node);
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(BrsLeftovers.defaultFields);
         this.registerInitializedFields(members);
     }
 

@@ -17,7 +17,7 @@ import { FieldKind, FieldModel, isFont } from "../SGTypes";
 import { SGNodeType } from ".";
 
 export class Font extends Node {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "uri", type: "uri" },
         { name: "size", type: "integer", value: "24" },
         { name: "fallbackGlyph", type: "string" },
@@ -36,7 +36,7 @@ export class Font extends Node {
         this.resolution = sgRoot.scene?.ui?.resolution ?? "HD";
         this.defaultSize = this.resolution === "HD" ? 24 : 36;
 
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(Font.defaultFields);
         this.registerInitializedFields(members);
 
         this.setValueSilent("size", new Int32(this.defaultSize));

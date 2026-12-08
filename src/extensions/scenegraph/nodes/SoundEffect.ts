@@ -6,7 +6,7 @@ import { Node } from "./Node";
 import { sgRoot } from "../SGRoot";
 
 export class SoundEffect extends Node {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "uri", type: "uri" },
         { name: "control", type: "string", value: "none", alwaysNotify: true },
         { name: "state", type: "string", value: "none", alwaysNotify: true },
@@ -21,7 +21,7 @@ export class SoundEffect extends Node {
     constructor(members: AAMember[] = [], readonly name: string = SGNodeType.SoundEffect) {
         super([], name);
         this.setExtendsType(SGNodeType.SoundEffect, SGNodeType.Node);
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(SoundEffect.defaultFields);
         this.registerInitializedFields(members);
         this.uri = "";
         this.state = "none";

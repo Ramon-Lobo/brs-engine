@@ -10,7 +10,7 @@ import { StdDlgItem, getDialogColors, colorFromPalette } from "./StdDlgItemBase"
  * `bulletText` array is rendered on its own line with a delimiter chosen by `bulletType`.
  */
 export class StdDlgBulletTextItem extends Group implements StdDlgItem {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "bulletText", type: "stringarray", value: "[]" },
         { name: "bulletType", type: "string", value: "bullet" },
     ];
@@ -21,7 +21,7 @@ export class StdDlgBulletTextItem extends Group implements StdDlgItem {
         super([], name);
         this.setExtendsType(SGNodeType.StdDlgBulletTextItem, SGNodeType.Group);
 
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(StdDlgBulletTextItem.defaultFields);
         this.registerInitializedFields(initializedFields);
         this.lineGap = this.resolution === "FHD" ? 12 : 8;
     }

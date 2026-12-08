@@ -21,7 +21,7 @@ const SCROLLBAR_WIDTH_HD = 36;
 const SCROLLBAR_WIDTH_FHD = 54;
 
 export class ScrollableText extends Group {
-    readonly defaultFields: FieldModel[] = [
+    static readonly defaultFields: FieldModel[] = [
         { name: "text", type: "string", value: "" },
         { name: "color", type: "color", value: "0xddddddff" },
         { name: "font", type: "font" },
@@ -65,7 +65,7 @@ export class ScrollableText extends Group {
         super([], name);
         this.setExtendsType(SGNodeType.ScrollableText, SGNodeType.Group);
 
-        this.registerDefaultFields(this.defaultFields);
+        this.registerDefaultFields(ScrollableText.defaultFields);
         this.registerInitializedFields(initializedFields);
 
         this.scrollbarWidth = this.resolution === "FHD" ? SCROLLBAR_WIDTH_FHD : SCROLLBAR_WIDTH_HD;
