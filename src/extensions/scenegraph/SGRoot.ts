@@ -18,7 +18,7 @@ import {
 } from "brs-engine";
 import { ComponentDefinition } from "./parser/ComponentDefinition";
 import { Global } from "./nodes/Global";
-import { ThreadInfo } from "./SGTypes";
+import { StartStamped, ThreadInfo } from "./SGTypes";
 import { sgClock } from "./SGClock";
 import { IDENTITY_SCENE_MAP, SceneMap } from "./SGUtil";
 import type { SoundEffect } from "./nodes/SoundEffect";
@@ -58,6 +58,11 @@ export class SGRoot {
     private _walkingTimers: boolean = false;
     /** Timers released while a `processTimers` walk was running; dropped at its end unless restarted. */
     private readonly _releasedTimers: Timer[] = [];
+    /** Counts every start of a Timer, Animation or Task, so a scope (a test suite) can ask for the ones
+     *  started after a mark. See `leftoverMark`. */
+    private _startSeq: number = 0;
+    /** Label stamped on everything started now (the running test), set by the BrsLeftovers node. */
+    private _startLabel: string = "";
     private _clockMinute: number = Math.floor(sgClock.now() / 60000);
     private readonly _animations: Set<AnimationBase>;
     private readonly _transitions: Set<UITransition> = new Set();
@@ -845,6 +850,7 @@ export class SGRoot {
      * @param timer Timer whose control was set to "start"
      */
     trackTimer(timer: Timer) {
+        this.stampStart(timer);
         this._timers.add(timer);
     }
 
@@ -866,6 +872,7 @@ export class SGRoot {
      * @param animation Animation that entered the running state
      */
     trackAnimation(animation: AnimationBase) {
+        this.stampStart(animation);
         this._animations.add(animation);
     }
 
@@ -875,6 +882,59 @@ export class SGRoot {
      */
     releaseAnimation(animation: AnimationBase) {
         this._animations.delete(animation);
+    }
+
+    /**
+     * Stamps a Timer, Animation or Task that just started with the start counter and the current
+     * label, for the leftover report (see `BrsLeftovers`).
+     * @param item The node that started
+     */
+    stampStart(item: StartStamped) {
+        item.startSeq = ++this._startSeq;
+        item.startLabel = this._startLabel;
+    }
+
+    /** The start counter now: everything started later has a higher `startSeq`. */
+    get leftoverMark(): number {
+        return this._startSeq;
+    }
+
+    /** Sets the label stamped on whatever starts from now on (the running test's name). */
+    setStartLabel(label: string) {
+        this._startLabel = label;
+    }
+
+    /**
+     * Collects the Timers, Animations and Tasks still running that started after a mark.
+     * @param mark A value of `leftoverMark` taken earlier
+     * @param ignoreIdPrefix Skip Timers and Animations whose id starts with this (the caller's own machinery)
+     * @returns The running items, in start order within each kind
+     */
+    collectLeftovers(
+        mark: number,
+        ignoreIdPrefix: string = ""
+    ): { kind: "timer" | "animation" | "task"; item: Timer | AnimationBase | Task }[] {
+        const found: { kind: "timer" | "animation" | "task"; item: Timer | AnimationBase | Task }[] = [];
+        const ignored = (node: Node) =>
+            ignoreIdPrefix !== "" && String(node.getValueJS("id")).startsWith(ignoreIdPrefix);
+        for (const timer of this._timers) {
+            if (timer.active && timer.startSeq > mark && !ignored(timer)) {
+                found.push({ kind: "timer", item: timer });
+            }
+        }
+        for (const animation of this._animations) {
+            if (animation.startSeq > mark && !ignored(animation)) {
+                found.push({ kind: "animation", item: animation });
+            }
+        }
+        for (const thread of this._threads.values()) {
+            const task = thread.task;
+            // A Task that finished by itself keeps its entry (and `active`), but its state is no longer "run".
+            if (task?.active && task.started && task.startSeq > mark && task.getValueJS("state") === "run") {
+                found.push({ kind: "task", item: task });
+            }
+        }
+        return found;
     }
 
     /**

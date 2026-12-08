@@ -80,6 +80,7 @@ export * from "./TextEditBox";
 export * from "./TimeGrid";
 export * from "./VoiceTextEditBox";
 export * from "./Timer";
+export * from "./BrsLeftovers";
 export * from "./TrickPlayBar";
 export * from "./ProgressBar";
 export * from "./Video";
@@ -165,6 +166,7 @@ export enum SGNodeType {
     TimeGrid = "TimeGrid",
     Task = "Task",
     Timer = "Timer",
+    BrsLeftovers = "BrsLeftovers",
     Scene = "Scene",
     Keyboard = "Keyboard",
     MiniKeyboard = "MiniKeyboard",

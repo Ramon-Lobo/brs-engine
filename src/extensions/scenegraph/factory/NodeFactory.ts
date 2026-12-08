@@ -101,6 +101,7 @@ import {
     TimeGrid,
     VoiceTextEditBox,
     Timer,
+    BrsLeftovers,
     TrickPlayBar,
     ProgressBar,
     Video,
@@ -252,6 +253,8 @@ export class SGNodeFactory {
                 return new Task([], name);
             case SGNodeType.Timer.toLowerCase():
                 return new Timer([], name);
+            case SGNodeType.BrsLeftovers.toLowerCase():
+                return new BrsLeftovers([], name);
             case SGNodeType.Scene.toLowerCase():
                 return new Scene([], name);
             case SGNodeType.Audio.toLowerCase():
