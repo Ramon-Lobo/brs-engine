@@ -58,6 +58,22 @@ export interface ExecuteAppOptions {
      * `BRS_YOUNG_GEN_MB` environment variable, then from {@link defaultYoungGenerationMb}.
      */
     youngGenerationMb?: number;
+    /**
+     * Old-generation heap cap, in MB, of the app thread (`resourceLimits.maxOldGenerationSizeMb`). When unset it
+     * comes from the `BRS_APP_HEAP_MB` environment variable; when that is not set either, V8's default applies.
+     * Note that a process-wide `--max-old-space-size` flag overrides every per-thread limit.
+     */
+    appHeapMb?: number;
+    /**
+     * Old-generation heap cap, in MB, of every SceneGraph Task thread except the code coverage task. Falls back to
+     * `BRS_TASK_HEAP_MB`, then to V8's default.
+     */
+    taskHeapMb?: number;
+    /**
+     * Old-generation heap cap, in MB, of the `CodeCoverage` Task thread (its live set is flat, so it can run with a
+     * much smaller cap than the app thread). Falls back to `BRS_COVERAGE_TASK_HEAP_MB`, then to `taskHeapMb`.
+     */
+    coverageTaskHeapMb?: number;
 }
 
 export interface AppResult {
@@ -144,6 +160,30 @@ export function resolveYoungGenerationMb(
     return Number.isFinite(value) && value > 0 ? Math.floor(value) : undefined;
 }
 
+/** Environment variables that cap the old generation of the app thread, Task threads and the coverage task (MB). */
+export const APP_HEAP_ENV = "BRS_APP_HEAP_MB";
+export const TASK_HEAP_ENV = "BRS_TASK_HEAP_MB";
+export const COVERAGE_TASK_HEAP_ENV = "BRS_COVERAGE_TASK_HEAP_MB";
+
+/**
+ * Resolves one per-thread old-generation cap: explicit option, then the environment variable.
+ * @param explicit Value of the matching {@link ExecuteAppOptions} field
+ * @param envName Name of the environment variable that provides the fallback
+ * @param env Environment to read the fallback from
+ * @returns Cap in MB (at least 64), or `undefined` to keep V8's default
+ */
+export function resolveHeapMb(
+    explicit: number | undefined,
+    envName: string,
+    env: NodeJS.ProcessEnv = process.env
+): number | undefined {
+    let value = explicit;
+    if (value === undefined && env[envName] !== undefined && env[envName] !== "") {
+        value = Number(env[envName]);
+    }
+    return value !== undefined && Number.isFinite(value) && value >= 64 ? Math.floor(value) : undefined;
+}
+
 // App worker state
 let appWorker: Worker | undefined;
 let currentPayload: AppPayload | undefined;
@@ -185,7 +225,11 @@ export async function executeApp(payload: AppPayload, options?: ExecuteAppOption
     device.registryBuffer ??= sharedMapBuffer(device.registry, RegistryInitialSize, RegistryMaxSize);
     device.channelCredBuffer ??= sharedMapBuffer(device.channelCredentials, ChannelCredInitialSize, ChannelCredMaxSize);
     device.cacheFSBuffer = getCacheVolume(device);
-    initTaskModule(sharedBuffer, workerEntry, taskNotify);
+    const taskHeapMb = resolveHeapMb(options?.taskHeapMb, TASK_HEAP_ENV);
+    initTaskModule(sharedBuffer, workerEntry, taskNotify, {
+        taskHeapMb,
+        coverageTaskHeapMb: resolveHeapMb(options?.coverageTaskHeapMb, COVERAGE_TASK_HEAP_ENV) ?? taskHeapMb,
+    });
     currentPayload = payload;
     return new Promise<AppResult>((resolve) => {
         finishApp = (result: AppResult) => {
@@ -198,10 +242,15 @@ export async function executeApp(payload: AppPayload, options?: ExecuteAppOption
         // modes a stray write lands inside the frame region and flickers the screen.
         // Only this thread's young generation is sized (see ExecuteAppOptions.youngGenerationMb).
         const youngMb = resolveYoungGenerationMb(options?.youngGenerationMb);
+        const appHeapMb = resolveHeapMb(options?.appHeapMb, APP_HEAP_ENV);
+        const appLimits = {
+            ...(youngMb ? { maxYoungGenerationSizeMb: youngMb } : {}),
+            ...(appHeapMb ? { maxOldGenerationSizeMb: appHeapMb } : {}),
+        };
         appWorker = new Worker(workerEntry, {
             stdout: true,
             stderr: true,
-            ...(youngMb ? { resourceLimits: { maxYoungGenerationSizeMb: youngMb } } : {}),
+            ...(Object.keys(appLimits).length ? { resourceLimits: appLimits } : {}),
         });
         trackWorkerLoad(appWorker);
         appWorker.stdout.on("data", (chunk: Buffer) => notifyAll("stdout", chunk.toString()));

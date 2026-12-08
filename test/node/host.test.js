@@ -81,6 +81,25 @@ describe("worker host (executeApp)", { timeout: 30000 }, () => {
     });
 });
 
+describe("per-thread old-generation caps", () => {
+    it("prefers the explicit option, then the environment, and ignores unusable values", () => {
+        const env = { BRS_APP_HEAP_MB: "2048", BRS_TASK_HEAP_MB: "abc" };
+        expect(brs.resolveHeapMb(1024, "BRS_APP_HEAP_MB", env)).toBe(1024);
+        expect(brs.resolveHeapMb(undefined, "BRS_APP_HEAP_MB", env)).toBe(2048);
+        expect(brs.resolveHeapMb(undefined, "BRS_TASK_HEAP_MB", env)).toBeUndefined();
+        expect(brs.resolveHeapMb(undefined, "BRS_COVERAGE_TASK_HEAP_MB", env)).toBeUndefined();
+        expect(brs.resolveHeapMb(0, "BRS_APP_HEAP_MB", {})).toBeUndefined();
+        expect(brs.resolveHeapMb(32, "BRS_APP_HEAP_MB", {})).toBeUndefined();
+    });
+
+    it("runs an app with the app and task caps set", async () => {
+        const file = path.join(__dirname, "resources", "cachefs-relaunch.brs");
+        const payload = await brs.createPayloadFromFiles([file], deviceData);
+        const result = await brs.executeApp(payload, { appHeapMb: 512, taskHeapMb: 256, coverageTaskHeapMb: 128 });
+        expect(result.exitReason).toEqual("EXIT_USER_NAV");
+    });
+});
+
 describe("app thread young generation size", () => {
     const GB = 1024 ** 3;
 
