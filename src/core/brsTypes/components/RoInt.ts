@@ -13,7 +13,11 @@ export class RoInt extends BrsComponent implements BrsValue, Unboxable {
         super("roInt");
 
         this.intrinsic = new Int32(isBrsNumber(initialValue) ? initialValue.getValue() : 0);
-        const toStr = new IfToStr(this).toStr;
+    }
+
+    /** Built on the first method/interface lookup, once per class: the methods are shared by every instance. */
+    protected buildMethods() {
+        const toStr = IfToStr.toStr();
         this.registerMethods({
             ifInt: [this.getInt, this.setInt],
             // Per https://developer.roku.com/docs/references/brightscript/interfaces/ifintops.md,
@@ -53,24 +57,28 @@ export class RoInt extends BrsComponent implements BrsValue, Unboxable {
 
     // ---------- ifInt ----------
 
-    private readonly getInt = new Callable("getInt", {
-        signature: {
-            args: [],
-            returns: ValueKind.Double,
-        },
-        impl: (_interpreter) => {
-            return this.intrinsic;
-        },
-    });
+    private get getInt(): Callable {
+        return new Callable("getInt", {
+            signature: {
+                args: [],
+                returns: ValueKind.Double,
+            },
+            impl: function (this: RoInt, _interpreter) {
+                return this.intrinsic;
+            },
+        });
+    }
 
-    private readonly setInt = new Callable("setInt", {
-        signature: {
-            args: [new StdlibArgument("value", ValueKind.Int32)],
-            returns: ValueKind.Void,
-        },
-        impl: (_interpreter, value: Int32) => {
-            this.intrinsic = value;
-            return BrsInvalid.Instance;
-        },
-    });
+    private get setInt(): Callable {
+        return new Callable("setInt", {
+            signature: {
+                args: [new StdlibArgument("value", ValueKind.Int32)],
+                returns: ValueKind.Void,
+            },
+            impl: function (this: RoInt, _interpreter, value: Int32) {
+                this.intrinsic = value;
+                return BrsInvalid.Instance;
+            },
+        });
+    }
 }

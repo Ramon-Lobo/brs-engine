@@ -14,9 +14,13 @@ export class RoDouble extends BrsComponent implements BrsValue, Unboxable {
         super("roDouble");
 
         this.intrinsic = new Double(isBrsNumber(initialValue) ? initialValue.getValue() : 0);
+    }
+
+    /** Built on the first method/interface lookup, once per class: the methods are shared by every instance. */
+    protected buildMethods() {
         this.registerMethods({
             ifDouble: [this.getDouble, this.setDouble],
-            ifToStr: [new IfToStr(this, "%g").toStr],
+            ifToStr: [IfToStr.toStr("%g")],
         });
     }
 
@@ -50,24 +54,28 @@ export class RoDouble extends BrsComponent implements BrsValue, Unboxable {
 
     // -------------- ifDouble --------------
 
-    private readonly getDouble = new Callable("getDouble", {
-        signature: {
-            args: [],
-            returns: ValueKind.Double,
-        },
-        impl: (_interpreter) => {
-            return this.intrinsic;
-        },
-    });
+    private get getDouble(): Callable {
+        return new Callable("getDouble", {
+            signature: {
+                args: [],
+                returns: ValueKind.Double,
+            },
+            impl: function (this: RoDouble, _interpreter) {
+                return this.intrinsic;
+            },
+        });
+    }
 
-    private readonly setDouble = new Callable("setDouble", {
-        signature: {
-            args: [new StdlibArgument("value", ValueKind.Double)],
-            returns: ValueKind.Void,
-        },
-        impl: (_interpreter, value: Double) => {
-            this.intrinsic = value;
-            return BrsInvalid.Instance;
-        },
-    });
+    private get setDouble(): Callable {
+        return new Callable("setDouble", {
+            signature: {
+                args: [new StdlibArgument("value", ValueKind.Double)],
+                returns: ValueKind.Void,
+            },
+            impl: function (this: RoDouble, _interpreter, value: Double) {
+                this.intrinsic = value;
+                return BrsInvalid.Instance;
+            },
+        });
+    }
 }

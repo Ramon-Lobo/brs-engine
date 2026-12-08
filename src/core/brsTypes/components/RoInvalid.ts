@@ -16,8 +16,12 @@ export class RoInvalid extends BrsComponent implements BrsValue, Unboxable {
         super("roInvalid");
 
         this.intrinsic = BrsInvalid.Instance;
+    }
+
+    /** Built on the first method/interface lookup, once per class: the method is shared by every instance. */
+    protected buildMethods() {
         this.registerMethods({
-            ifToStr: [new IfToStr(this).toStr],
+            ifToStr: [IfToStr.toStr()],
         });
     }
 

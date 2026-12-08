@@ -24,7 +24,6 @@ export class RoByteArray extends BrsComponent implements BrsValue, BrsIterable {
         super("roByteArray");
         this.elements = elementsParam ?? new Uint8Array();
         this.enumIndex = this.elements.length ? 0 : -1;
-        const ifEnum = new IfEnum(this);
         this.registerMethods({
             ifByteArray: [
                 this.readFile,
@@ -53,11 +52,11 @@ export class RoByteArray extends BrsComponent implements BrsValue, BrsIterable {
                 this.clear,
                 this.append,
             ],
-            ifArrayGet: [new IfArrayGet(this).getEntry],
+            ifArrayGet: [IfArrayGet.getEntry],
             ifArraySet: [this.setEntry],
             ifArraySlice: [this.slice],
             ifArraySizeInfo: [this.capacity, this.isResizable],
-            ifEnum: [ifEnum.isEmpty, ifEnum.isNext, ifEnum.next, ifEnum.reset],
+            ifEnum: [IfEnum.isEmpty, IfEnum.isNext, IfEnum.next, IfEnum.reset],
         });
     }
 

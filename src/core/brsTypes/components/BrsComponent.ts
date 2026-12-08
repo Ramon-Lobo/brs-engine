@@ -5,13 +5,34 @@ import { Callable } from "../Callable";
 import { BrsInterface } from "../interfaces/BrsInterface";
 import { BrsDevice } from "../../device/BrsDevice";
 
+/** The method surface shared by every instance of one component class (see {@link BrsComponent.ensureMethods}). */
+interface MethodTable {
+    readonly methods: Map<string, Callable>;
+    readonly interfaces: Map<string, BrsInterface>;
+}
+
+/**
+ * One table per component constructor, filled by the first instance that needs its methods.
+ * `null` records that the class cannot share (it registers methods that close over the instance).
+ */
+const classMethodTables = new Map<Function, MethodTable | null>();
+
+/** No method was looked up yet: `buildMethods` has not run. */
+const MethodsPending = 0;
+/** `methodMap` / `interfaceMap` belong to this instance. */
+const MethodsOwn = 1;
+/** `methodMap` / `interfaceMap` are the class table: copied before any change (see `ownMethodMaps`). */
+const MethodsShared = 2;
+
 export class BrsComponent {
     protected readonly componentName: string;
     // Created on first registration, so components that never get methods (e.g. boxed values) stay light.
     private methodMap?: Map<string, Callable>;
     private interfaceMap?: Map<string, BrsInterface>;
+    // Method-style Callables bound to this instance, created on first lookup of each method.
+    private boundMethods?: Map<string, Callable>;
     private filter: string = "";
-    private methodsBuilt = false;
+    private methodState = MethodsPending;
     protected references: number;
     protected returnFlag: boolean;
 
@@ -23,22 +44,58 @@ export class BrsComponent {
 
     /**
      * Hook for components that build their method surface lazily. Overridden to call
-     * `registerMethods`/`appendMethods`; runs at most once, on the first method or interface
-     * lookup (see {@link ensureMethods}). The default is a no-op — components that register their
-     * methods eagerly in their constructor are unaffected.
+     * `registerMethods`/`appendMethods`; runs at most once per instance, on the first method or
+     * interface lookup (see {@link ensureMethods}). The default is a no-op — components that register
+     * their methods eagerly in their constructor are unaffected.
+     *
+     * When everything it registers is method-style (see `Callable.isMethodStyle`) it runs only once
+     * per class: the result becomes the table every instance of that class shares, so it must not
+     * depend on the state of the instance it runs on.
      */
     protected buildMethods(): void {
         // Overridden by subclasses that defer method construction.
     }
 
     /**
-     * Ensures {@link buildMethods} has run before the method/interface maps are consulted. Cheap
-     * (a boolean check) after the first call.
+     * Ensures the method surface is available before the method/interface maps are consulted. Cheap
+     * (an integer check) after the first call.
+     *
+     * The first instance of a class runs {@link buildMethods}. If that registered only method-style
+     * Callables, and the instance had registered nothing in its constructor, the maps become the
+     * class table and later instances point at them instead of building their own. Any other class
+     * keeps one set of maps per instance.
      */
     protected ensureMethods() {
-        if (!this.methodsBuilt) {
-            this.methodsBuilt = true;
-            this.buildMethods();
+        if (this.methodState !== MethodsPending) {
+            return;
+        }
+        const table = classMethodTables.get(this.constructor);
+        if (table && this.methodMap === undefined && this.interfaceMap === undefined) {
+            this.methodMap = table.methods;
+            this.interfaceMap = table.interfaces;
+            this.methodState = MethodsShared;
+            return;
+        }
+        const registeredEagerly = this.methodMap !== undefined || this.interfaceMap !== undefined;
+        this.methodState = MethodsOwn;
+        this.buildMethods();
+        if (table !== undefined || registeredEagerly) {
+            return;
+        }
+        if (this.methodMap && this.interfaceMap && allMethodStyle(this.methodMap)) {
+            classMethodTables.set(this.constructor, { methods: this.methodMap, interfaces: this.interfaceMap });
+            this.methodState = MethodsShared;
+        } else {
+            classMethodTables.set(this.constructor, null);
+        }
+    }
+
+    /** Gives this instance its own copies of the class table before a change to its method surface. */
+    private ownMethodMaps() {
+        if (this.methodState === MethodsShared) {
+            this.methodMap = new Map(this.methodMap);
+            this.interfaceMap = new Map(this.interfaceMap);
+            this.methodState = MethodsOwn;
         }
     }
 
@@ -80,6 +137,7 @@ export class BrsComponent {
      * @param interfaces a record mapping interface names to arrays of Callables.
      */
     protected registerMethods(interfaces: Record<string, Callable[]>) {
+        this.ownMethodMaps();
         this.interfaceMap ??= new Map();
         for (const [interfaceName, methods] of Object.entries(interfaces)) {
             const methodNames = new Set<string>();
@@ -99,9 +157,12 @@ export class BrsComponent {
      * @param methods List of Callables to add
      */
     appendMethods(methods: Callable[]) {
+        this.ownMethodMaps();
         this.methodMap ??= new Map();
         for (const m of methods) {
-            this.methodMap.set((m.name || "").toLowerCase(), m);
+            const name = (m.name || "").toLowerCase();
+            this.methodMap.set(name, m);
+            this.boundMethods?.delete(name);
         }
     }
 
@@ -110,11 +171,13 @@ export class BrsComponent {
      * @param methods List of Callables to override
      */
     overrideMethods(methods: Callable[]) {
+        this.ownMethodMaps();
         for (const m of methods) {
             if (!m.name || !this.methodMap?.has(m.name.toLowerCase())) {
                 continue;
             }
             this.methodMap.set(m.name.toLowerCase(), m);
+            this.boundMethods?.delete(m.name.toLowerCase());
         }
     }
 
@@ -129,9 +192,24 @@ export class BrsComponent {
         if (this.filter !== "") {
             const iface = this.interfaceMap?.get(this.filter);
             this.filter = "";
-            return iface?.hasMethod(method) ? this.methodMap?.get(method) : undefined;
+            if (!iface?.hasMethod(method)) {
+                return undefined;
+            }
         }
-        return this.methodMap?.get(method);
+        const bound = this.boundMethods?.get(method);
+        if (bound) {
+            return bound;
+        }
+        const callable = this.methodMap?.get(method);
+        if (!callable?.isMethodStyle()) {
+            return callable;
+        }
+        // A method shared by the class: bind it to this instance on first use and keep the result,
+        // so repeated lookups return the same Callable (as when every instance owned its methods).
+        const mine = callable.bindTo(this);
+        this.boundMethods ??= new Map();
+        this.boundMethods.set(method, mine);
+        return mine;
     }
 
     /**
@@ -238,4 +316,18 @@ export interface BrsIterable extends BrsCollection {
      * Update the iteration index to the next element in the iteration sequence.
      */
     updateNext(): void;
+}
+
+/**
+ * Whether every Callable in a method map can be shared by all instances of a class.
+ * @param methods the method map a `buildMethods` run produced.
+ * @returns true when none of them closes over the instance that built it.
+ */
+function allMethodStyle(methods: Map<string, Callable>) {
+    for (const method of methods.values()) {
+        if (!method.isMethodStyle()) {
+            return false;
+        }
+    }
+    return true;
 }

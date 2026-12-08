@@ -36,10 +36,6 @@ export class RoList extends BrsComponent implements BrsValue, BrsList {
     protected buildMethods() {
         const ifList = new IfList(this);
         const ifListToArray = new IfListToArray(this);
-        const ifArray = new IfArray(this);
-        const ifArrayGet = new IfArrayGet(this);
-        const ifArraySet = new IfArraySet(this);
-        const ifEnum = new IfEnum(this);
         this.registerMethods({
             ifList: [
                 ifList.addHead,
@@ -54,19 +50,19 @@ export class RoList extends BrsComponent implements BrsValue, BrsList {
             ],
             ifListToArray: [ifListToArray.toArray],
             ifArray: [
-                ifArray.peek,
-                ifArray.pop,
-                ifArray.push,
-                ifArray.shift,
-                ifArray.unshift,
-                ifArray.delete,
-                ifArray.count,
-                ifArray.clear,
-                ifArray.append,
+                IfArray.peek,
+                IfArray.pop,
+                IfArray.push,
+                IfArray.shift,
+                IfArray.unshift,
+                IfArray.delete,
+                IfArray.count,
+                IfArray.clear,
+                IfArray.append,
             ],
-            ifArrayGet: [ifArrayGet.getEntry],
-            ifArraySet: [ifArraySet.setEntry],
-            ifEnum: [ifEnum.isEmpty, ifEnum.isNext, ifEnum.next, ifEnum.reset],
+            ifArrayGet: [IfArrayGet.getEntry],
+            ifArraySet: [IfArraySet.setEntry],
+            ifEnum: [IfEnum.isEmpty, IfEnum.isNext, IfEnum.next, IfEnum.reset],
         });
     }
 
