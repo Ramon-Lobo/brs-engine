@@ -16,6 +16,13 @@ export class RoInvalid extends BrsComponent implements BrsValue, Unboxable {
         super("roInvalid");
 
         this.intrinsic = BrsInvalid.Instance;
+    }
+
+    /**
+     * Built on first method access rather than in the constructor: a boxed value is allocated every time a
+     * field or `.toStr()` receiver is boxed, and almost none ever has a method called on it.
+     */
+    protected buildMethods() {
         this.registerMethods({
             ifToStr: [new IfToStr(this).toStr],
         });

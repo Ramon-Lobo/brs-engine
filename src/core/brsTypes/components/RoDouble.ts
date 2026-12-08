@@ -14,8 +14,15 @@ export class RoDouble extends BrsComponent implements BrsValue, Unboxable {
         super("roDouble");
 
         this.intrinsic = new Double(isBrsNumber(initialValue) ? initialValue.getValue() : 0);
+    }
+
+    /**
+     * Built on first method access rather than in the constructor: a boxed value is allocated every time a
+     * field or `.toStr()` receiver is boxed, and almost none ever has a method called on it.
+     */
+    protected buildMethods() {
         this.registerMethods({
-            ifDouble: [this.getDouble, this.setDouble],
+            ifDouble: [this.getDouble(), this.setDouble()],
             ifToStr: [new IfToStr(this, "%g").toStr],
         });
     }
@@ -50,24 +57,28 @@ export class RoDouble extends BrsComponent implements BrsValue, Unboxable {
 
     // -------------- ifDouble --------------
 
-    private readonly getDouble = new Callable("getDouble", {
-        signature: {
-            args: [],
-            returns: ValueKind.Double,
-        },
-        impl: (_interpreter) => {
-            return this.intrinsic;
-        },
-    });
+    private getDouble() {
+        return new Callable("getDouble", {
+            signature: {
+                args: [],
+                returns: ValueKind.Double,
+            },
+            impl: (_interpreter) => {
+                return this.intrinsic;
+            },
+        });
+    }
 
-    private readonly setDouble = new Callable("setDouble", {
-        signature: {
-            args: [new StdlibArgument("value", ValueKind.Double)],
-            returns: ValueKind.Void,
-        },
-        impl: (_interpreter, value: Double) => {
-            this.intrinsic = value;
-            return BrsInvalid.Instance;
-        },
-    });
+    private setDouble() {
+        return new Callable("setDouble", {
+            signature: {
+                args: [new StdlibArgument("value", ValueKind.Double)],
+                returns: ValueKind.Void,
+            },
+            impl: (_interpreter, value: Double) => {
+                this.intrinsic = value;
+                return BrsInvalid.Instance;
+            },
+        });
+    }
 }

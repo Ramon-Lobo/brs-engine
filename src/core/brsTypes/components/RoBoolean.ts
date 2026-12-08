@@ -20,8 +20,15 @@ export class RoBoolean extends BrsComponent implements BrsValue, Unboxable {
         if (initialValue instanceof BrsBoolean) {
             this.intrinsic = initialValue;
         }
+    }
+
+    /**
+     * Built on first method access rather than in the constructor: a boxed value is allocated every time a
+     * field or `.toStr()` receiver is boxed, and almost none ever has a method called on it.
+     */
+    protected buildMethods() {
         this.registerMethods({
-            ifBoolean: [this.getBoolean, this.setBoolean],
+            ifBoolean: [this.getBoolean(), this.setBoolean()],
             ifToStr: [new IfToStr(this).toStr],
         });
     }
@@ -58,24 +65,28 @@ export class RoBoolean extends BrsComponent implements BrsValue, Unboxable {
 
     // -------------- ifBoolean -------------- //
 
-    private readonly getBoolean = new Callable("getBoolean", {
-        signature: {
-            args: [],
-            returns: ValueKind.Boolean,
-        },
-        impl: (_: Interpreter) => {
-            return this.intrinsic;
-        },
-    });
+    private getBoolean() {
+        return new Callable("getBoolean", {
+            signature: {
+                args: [],
+                returns: ValueKind.Boolean,
+            },
+            impl: (_: Interpreter) => {
+                return this.intrinsic;
+            },
+        });
+    }
 
-    private readonly setBoolean = new Callable("setBoolean", {
-        signature: {
-            args: [new StdlibArgument("value", ValueKind.Boolean)],
-            returns: ValueKind.Void,
-        },
-        impl: (_, value: BrsBoolean) => {
-            this.intrinsic = value;
-            return BrsInvalid.Instance;
-        },
-    });
+    private setBoolean() {
+        return new Callable("setBoolean", {
+            signature: {
+                args: [new StdlibArgument("value", ValueKind.Boolean)],
+                returns: ValueKind.Void,
+            },
+            impl: (_, value: BrsBoolean) => {
+                this.intrinsic = value;
+                return BrsInvalid.Instance;
+            },
+        });
+    }
 }

@@ -13,9 +13,16 @@ export class RoInt extends BrsComponent implements BrsValue, Unboxable {
         super("roInt");
 
         this.intrinsic = new Int32(isBrsNumber(initialValue) ? initialValue.getValue() : 0);
+    }
+
+    /**
+     * Built on first method access rather than in the constructor: a boxed value is allocated every time a
+     * field or `.toStr()` receiver is boxed, and almost none ever has a method called on it.
+     */
+    protected buildMethods() {
         const toStr = new IfToStr(this).toStr;
         this.registerMethods({
-            ifInt: [this.getInt, this.setInt],
+            ifInt: [this.getInt(), this.setInt()],
             // Per https://developer.roku.com/docs/references/brightscript/interfaces/ifintops.md,
             // ifIntOps _also_ implements toStr()
             ifIntOps: [toStr],
@@ -53,24 +60,28 @@ export class RoInt extends BrsComponent implements BrsValue, Unboxable {
 
     // ---------- ifInt ----------
 
-    private readonly getInt = new Callable("getInt", {
-        signature: {
-            args: [],
-            returns: ValueKind.Double,
-        },
-        impl: (_interpreter) => {
-            return this.intrinsic;
-        },
-    });
+    private getInt() {
+        return new Callable("getInt", {
+            signature: {
+                args: [],
+                returns: ValueKind.Double,
+            },
+            impl: (_interpreter) => {
+                return this.intrinsic;
+            },
+        });
+    }
 
-    private readonly setInt = new Callable("setInt", {
-        signature: {
-            args: [new StdlibArgument("value", ValueKind.Int32)],
-            returns: ValueKind.Void,
-        },
-        impl: (_interpreter, value: Int32) => {
-            this.intrinsic = value;
-            return BrsInvalid.Instance;
-        },
-    });
+    private setInt() {
+        return new Callable("setInt", {
+            signature: {
+                args: [new StdlibArgument("value", ValueKind.Int32)],
+                returns: ValueKind.Void,
+            },
+            impl: (_interpreter, value: Int32) => {
+                this.intrinsic = value;
+                return BrsInvalid.Instance;
+            },
+        });
+    }
 }
