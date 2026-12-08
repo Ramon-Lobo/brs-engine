@@ -93,13 +93,15 @@ export class RoMessagePort extends BrsComponent implements BrsValue {
 
     wait(interpreter: Interpreter, ms: number) {
         const loop = ms === 0;
-        const timeout = ms + performance.now();
+        let now = performance.now();
+        const timeout = ms + now;
 
-        while (loop || performance.now() < timeout) {
+        // One clock read per poll: the loop test and the hooks share it (this loop spins while it waits).
+        for (; loop || now < timeout; now = performance.now()) {
             if (interpreter.debugMode === DebugMode.EXIT) {
                 return BrsInvalid.Instance;
             }
-            this.runMessageLoopHooks(interpreter);
+            this.runMessageLoopHooks(interpreter, now);
             if (BrsDevice.appEndDue()) {
                 return BrsInvalid.Instance;
             }
@@ -123,9 +125,9 @@ export class RoMessagePort extends BrsComponent implements BrsValue {
     }
 
     /** Lets extensions run work deferred to the message loop, so its events are seen this pass. */
-    private runMessageLoopHooks(interpreter: Interpreter) {
+    private runMessageLoopHooks(interpreter: Interpreter, now: number = performance.now()) {
         BrsDevice.onMessageLoop();
-        sweepIdleTints();
+        sweepIdleTints(now);
         for (const ext of interpreter.extensions.values()) {
             ext.onMessageLoop?.(interpreter);
         }
