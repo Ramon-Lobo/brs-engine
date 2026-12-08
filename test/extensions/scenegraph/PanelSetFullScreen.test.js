@@ -176,8 +176,8 @@ describe("PanelSet full-screen panel as a nextPanel preview", () => {
                 panelSet.appendChildToParent(examplesPanel);
             }
         };
-        infoPanel.fields
-            .get("focusedchild")
+        infoPanel
+            .resolveField("focusedchild")
             .addObserver("permanent", fakeInterpreter, port, infoPanel, focusedChildFieldArg);
 
         panelSet.handleKey("right", true);

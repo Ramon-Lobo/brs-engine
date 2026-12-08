@@ -201,7 +201,7 @@ export class Animation extends AnimationBase {
      * react just like they would on-device.
      */
     private setWillBeSkippedFlag(value: boolean) {
-        const field = this.fields.get("willbeskipped");
+        const field = this.ownedField("willbeskipped");
         if (field) {
             field.setValue(BrsBoolean.from(value));
             this.fields.set("willbeskipped", field);

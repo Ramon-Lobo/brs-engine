@@ -299,7 +299,7 @@ export class MultiStyleLabel extends Group {
     }
 
     protected setEllipsized(ellipsized: boolean) {
-        this.fields.get("istextellipsized")?.setValue(BrsBoolean.from(ellipsized));
+        this.ownedField("istextellipsized")?.setValue(BrsBoolean.from(ellipsized));
     }
 
     /** (Re)builds the resolved styles map when `drawingStyles`/`color` change. */

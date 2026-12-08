@@ -304,7 +304,7 @@ export class Task extends Node {
     setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind, sync: boolean = true) {
         const validStates = new Set(["init", "run", "stop", "done"]);
         const mapKey = index.toLowerCase();
-        const field = this.fields.get(mapKey);
+        const field = this.ownedField(mapKey);
 
         if (field && mapKey === "control" && isBrsString(value)) {
             let control = value.getValue().toLowerCase();
@@ -357,7 +357,7 @@ export class Task extends Node {
         }
         field.setValue(new BrsString(control));
         if (control !== "" && control !== "init") {
-            const state = this.fields.get("state")!;
+            const state = this.ownedField("state")!;
             state.setValue(new BrsString(control));
             this.fields.set("state", state);
             // Notify other threads of field changes

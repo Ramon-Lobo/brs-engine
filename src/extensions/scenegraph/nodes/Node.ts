@@ -10,6 +10,8 @@ import {
     getTextureManager,
     isBoxable,
     isBrsString,
+    isAnyNumber,
+    isBrsBoolean,
     isInvalid,
     isUnboxable,
     RoArray,
@@ -280,7 +282,21 @@ export class Node extends RoSGNode implements BrsValue {
         return Array.from(this.fields.values())
             .map((field: Field) => ({ field, name: field.getName().toLowerCase() }))
             .toSorted((a, b) => a.name.localeCompare(b.name))
-            .map(({ field }) => field.getValue());
+            .map(({ field }) => Node.exposedValue(field));
+    }
+
+    /**
+     * Value of a field as handed out to a caller that may keep it: a class default still shared
+     * between nodes gives a copy of its boxed value, so nothing outside can change the default.
+     */
+    private static exposedValue(field: Field): BrsType {
+        const value = field.getValue();
+        if (!field.isShared()) {
+            return value;
+        } else if (value instanceof RoArray || value instanceof RoAssociativeArray) {
+            return value.deepCopy();
+        }
+        return isUnboxable(value) ? value.copy() : value;
     }
 
     /**
@@ -288,7 +304,35 @@ export class Node extends RoSGNode implements BrsValue {
      * @returns Map keyed by lowercase field names.
      */
     getNodeFields() {
+        // The caller gets the live map and may change any field in it, so every class default this
+        // node still shares becomes its own field first (same keys, same order).
+        for (const [key, field] of this.fields) {
+            if (field.isShared()) {
+                this.fields.set(key, field.copy());
+            }
+        }
         return this.fields;
+    }
+
+    /**
+     * Looks up a field this node already holds, as the node's own `Field` that is safe to write,
+     * observe or link. Unlike `resolveField` it does not create a hidden default that was never touched.
+     * @param mapKey Lowercase field name.
+     * @returns The node's own field, or undefined when the node holds no such field.
+     */
+    ownedField(mapKey: string): Field | undefined {
+        const field = this.fields.get(mapKey);
+        return field?.isShared() ? this.resolveField(mapKey) : field;
+    }
+
+    /**
+     * Puts a `Field` under a key of this node, replacing what was there. Used to bind one field to
+     * several nodes (interface aliases).
+     * @param mapKey Lowercase field name.
+     * @param field Field to store.
+     */
+    bindField(mapKey: string, field: Field) {
+        this.fields.set(mapKey, field);
     }
 
     /**
@@ -304,7 +348,7 @@ export class Node extends RoSGNode implements BrsValue {
             const alias = this.aliases.get(key);
             const fieldName = alias ? alias.aliasName : field.getName();
             if (fieldName) {
-                packagedFields.push({ name: new BrsString(fieldName), value: field.getValue() });
+                packagedFields.push({ name: new BrsString(fieldName), value: Node.exposedValue(field) });
             }
         }
         return new RoAssociativeArray(packagedFields);
@@ -424,7 +468,8 @@ export class Node extends RoSGNode implements BrsValue {
                 task.requestFieldValue(this.syncType, this.address, key);
             }
         }
-        const field = this.resolveField(key);
+        // A read leaves a class default shared: every value handed out below is a copy or immutable.
+        const field = this.fields.get(key) ?? this.resolveField(key);
         if (field) {
             const value = field.getValue();
             if (value instanceof RoAssociativeArray || value instanceof RoArray) {
@@ -459,7 +504,9 @@ export class Node extends RoSGNode implements BrsValue {
      * @returns Native JS value or undefined.
      */
     getValueJS(fieldName: string) {
-        const field = this.resolveField(fieldName.toLowerCase());
+        const mapKey = fieldName.toLowerCase();
+        // read-only: a class default stays shared
+        const field = this.fields.get(mapKey) ?? this.resolveField(mapKey);
         const value = field?.getValue();
         return field && value ? jsValueOf(value) : undefined;
     }
@@ -638,7 +685,7 @@ export class Node extends RoSGNode implements BrsValue {
             // node-valued field keeps pointing at the SAME node — device-confirmed (probe S10):
             // `clone.nodeField` is `isSameNode` with the original's, its script scope is intact, and
             // a write through it lands on the shared node. Only CHILDREN are duplicated, below.
-            clonedNode.fields.set(key, field.copy());
+            clonedNode.fields.set(key, field.isShared() ? field : field.copy());
         }
         // Clone children if deep copy param is set
         if (isDeepCopy) {
@@ -2575,6 +2622,24 @@ export class Node extends RoSGNode implements BrsValue {
      * Registers built-in fields declared by the component definition.
      * @param fields Field definitions including defaults.
      */
+    /** Class default `Field` per field model: the shared field, or null when the default cannot be shared. */
+    private static readonly sharedDefaults = new WeakMap<FieldModel, Field | null>();
+
+    /**
+     * Only a value no reader can change in place may sit in a field shared between nodes: scalars,
+     * and arrays or associative arrays of them (every read of those hands out a copy).
+     */
+    private static isShareableDefault(value: BrsType, depth = 0): boolean {
+        if (value instanceof RoArray) {
+            return depth < 2 && value.getElements().every((item) => Node.isShareableDefault(item, depth + 1));
+        } else if (value instanceof RoAssociativeArray) {
+            return depth < 2 && value.getValues().every((item) => Node.isShareableDefault(item, depth + 1));
+        }
+        return (
+            isInvalid(value) || isBrsBoolean(value) || isBrsString(value) || isAnyNumber(value) || isUnboxable(value)
+        );
+    }
+
     protected registerDefaultFields(fields: FieldModel[]) {
         // The class spec is keyed by the concrete class and shared across instances. This runs
         // more than once per node (base fields during the Node ctor, then the subclass fields),
@@ -2599,8 +2664,27 @@ export class Node extends RoSGNode implements BrsValue {
                     spec.set(mapKey, field);
                 }
             } else {
-                const value = getBrsValueFromFieldType(field.type, field.value);
-                this.fields.set(mapKey, new Field(field.name, value, fieldType, !!field.alwaysNotify, true, false));
+                // A default holding an immutable scalar is one `Field` per class, shared by every
+                // node until that node writes, observes or links it (resolveField then swaps in the
+                // node's own copy under the same key, so enumeration never changes).
+                let shared = Node.sharedDefaults.get(field);
+                if (shared === undefined) {
+                    const value = getBrsValueFromFieldType(field.type, field.value);
+                    const created = new Field(field.name, value, fieldType, !!field.alwaysNotify, true, false);
+                    if (Node.isShareableDefault(created.getValue(false))) {
+                        created.markShared();
+                        shared = created;
+                    } else {
+                        shared = null;
+                    }
+                    Node.sharedDefaults.set(field, shared);
+                    this.fields.set(mapKey, created);
+                } else if (shared === null) {
+                    const value = getBrsValueFromFieldType(field.type, field.value);
+                    this.fields.set(mapKey, new Field(field.name, value, fieldType, !!field.alwaysNotify, true, false));
+                } else {
+                    this.fields.set(mapKey, shared);
+                }
             }
         }
         this.hiddenFieldSpec = spec;
@@ -2616,6 +2700,12 @@ export class Node extends RoSGNode implements BrsValue {
     resolveField(mapKey: string): Field | undefined {
         const existing = this.fields.get(mapKey);
         if (existing) {
+            if (existing.isShared()) {
+                // First use that may change the field: the node gets its own copy, in place.
+                const own = existing.copy();
+                this.fields.set(mapKey, own);
+                return own;
+            }
             return existing;
         }
         const model = this.hiddenFieldSpec?.get(mapKey);

@@ -172,7 +172,7 @@ export class Group extends Node {
     setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind, sync?: boolean) {
         const mapKey = index.toLowerCase();
         if (!sgRoot.inTaskThread()) {
-            const field = this.fields.get(mapKey);
+            const field = this.ownedField(mapKey);
             if (field?.getType() === FieldKind.Color && isBrsString(value)) {
                 let strColor = value.getValue();
                 if (strColor.length) {
@@ -274,8 +274,7 @@ export class Group extends Node {
             this.copyField(label, "color", colorField);
         }
         if (fontSize) {
-            const labelFields = label.getNodeFields();
-            const labelFont = labelFields.get("font")?.getValue();
+            const labelFont = label.ownedField("font")?.getValue();
             if (labelFont !== undefined && isFont(labelFont)) {
                 labelFont.setSize(fontSize);
             }
