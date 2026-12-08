@@ -257,3 +257,61 @@ describe("Callable", () => {
         });
     });
 });
+
+describe("Callable signature matching", () => {
+    const { Callable, StdlibArgument, ValueKind, Int32, Float, BrsString, MismatchReason } = BrsTypes;
+    let seen;
+    const fn = new Callable("probe", {
+        signature: {
+            args: [new StdlibArgument("a", ValueKind.Float), new StdlibArgument("b", ValueKind.Int32, new Int32(7))],
+            returns: ValueKind.Dynamic,
+        },
+        impl: (_interpreter, ...args) => {
+            seen = args;
+            return args[0];
+        },
+    });
+
+    it("coerces arguments and fills defaults without touching the caller's array", () => {
+        const args = [new Int32(3)];
+        const result = fn.call(new Interpreter(), ...args);
+        expect(seen[0].kind).toBe(ValueKind.Float);
+        expect(seen[0].getValue()).toBe(3);
+        expect(seen[1].getValue()).toBe(7);
+        expect(result).toBe(seen[0]);
+        expect(args).toHaveLength(1);
+        expect(args[0]).toBeInstanceOf(Int32);
+    });
+
+    it("gives every match its own coerced argument array", () => {
+        const args = [new Int32(1), new Int32(2)];
+        const first = fn.getFirstSatisfiedSignature(args);
+        const second = fn.getFirstSatisfiedSignature(args);
+        expect(first.coercedArgs).not.toBe(second.coercedArgs);
+        expect(first.coercedArgs).not.toBe(args);
+        first.coercedArgs[0] = new Int32(99);
+        expect(second.coercedArgs[0].getValue()).toBe(1);
+        expect(args[0].getValue()).toBe(1);
+    });
+
+    it("repeated calls with defaults do not leak one call's arguments into the next", () => {
+        fn.call(new Interpreter(), new Int32(1));
+        const firstSeen = seen;
+        fn.call(new Interpreter(), new Int32(2), new Int32(5));
+        expect(firstSeen[0].getValue()).toBe(1);
+        expect(firstSeen[1].getValue()).toBe(7);
+        expect(seen[0].getValue()).toBe(2);
+        expect(seen[1].getValue()).toBe(5);
+    });
+
+    it("reports too few, too many and mistyped arguments", () => {
+        const [few] = fn.getAllSignatureMismatches([]);
+        expect(few.mismatches.map((m) => m.reason)).toEqual([MismatchReason.TooFewArguments]);
+        const [many] = fn.getAllSignatureMismatches([new Float(1), new Int32(1), new Int32(2)]);
+        expect(many.mismatches.map((m) => m.reason)).toEqual([MismatchReason.TooManyArguments]);
+        const [bad] = fn.getAllSignatureMismatches([new BrsString("x")]);
+        expect(bad.mismatches.map((m) => m.reason)).toEqual([MismatchReason.ArgumentTypeMismatch]);
+        expect(bad.mismatches[0].argName).toBe("a");
+        expect(fn.getFirstSatisfiedSignature([new BrsString("x")])).toBeUndefined();
+    });
+});
