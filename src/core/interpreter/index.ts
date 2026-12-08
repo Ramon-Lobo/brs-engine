@@ -123,6 +123,12 @@ export class Interpreter implements Expr.Visitor<BrsType>, Stmt.Visitor<BrsType>
     private _dotLevel = 0;
     /** The callee expression of the `Expr.Call` currently being evaluated (call position). */
     private _activeCallee?: Expr.Expression;
+    /**
+     * The AA a callee was just read from (`aa.fn` / `aa["fn"]` as the callee of a call), handed from
+     * the get to `visitCall`. It is consumed right after the callee is evaluated, so no function
+     * value keeps a reference to the last object it was read from.
+     */
+    private _calleeContext?: RoAssociativeArray;
     private _printed = false; // Prevent the warning when no entry point exists
     private _lastStmt: Stmt.Statement | null = null;
 
@@ -1279,11 +1285,15 @@ export class Interpreter implements Expr.Visitor<BrsType>, Stmt.Visitor<BrsType>
         const prevCallee = this._activeCallee;
         this._activeCallee = expression.callee;
         let evaluated: BrsType;
+        this._calleeContext = undefined;
         try {
             evaluated = this.evaluate(expression.callee);
         } finally {
             this._activeCallee = prevCallee;
         }
+        // Taken before the arguments are evaluated: an argument can be a call of its own.
+        const calleeContext = this._calleeContext;
+        this._calleeContext = undefined;
         const callee = evaluated instanceof RoFunction ? evaluated.unbox() : evaluated;
         // evaluate all of the arguments as well (they could also be function calls)
         let args = expression.args.map(this.evaluate, this);
@@ -1296,8 +1306,8 @@ export class Interpreter implements Expr.Visitor<BrsType>, Stmt.Visitor<BrsType>
         }
         // determine the correct "m" pointer for this call
         let mPointer = this._environment.getRootM();
-        if (expression.callee instanceof Expr.DottedGet || expression.callee instanceof Expr.IndexedGet) {
-            mPointer = callee.getContext() ?? mPointer;
+        if (calleeContext !== undefined) {
+            mPointer = calleeContext;
         }
         return this.call(callee, args, mPointer, expression.callee.location);
     }
@@ -1365,8 +1375,12 @@ export class Interpreter implements Expr.Visitor<BrsType>, Stmt.Visitor<BrsType>
         if (isCollection(source)) {
             try {
                 const target = source.get(new BrsString(expression.name.text));
-                if (isBrsCallable(target) && source instanceof RoAssociativeArray) {
-                    target.setContext(source);
+                if (
+                    isBrsCallable(target) &&
+                    source instanceof RoAssociativeArray &&
+                    this._activeCallee === expression
+                ) {
+                    this._calleeContext = source;
                 }
                 // A SceneGraph node may declare an XML <interface> field named after one of its
                 // component methods (e.g. a boolean field `isInFocusChain`). On Roku the field only
@@ -1439,8 +1453,12 @@ export class Interpreter implements Expr.Visitor<BrsType>, Stmt.Visitor<BrsType>
             }
             try {
                 const target = source.get(index, true);
-                if (isBrsCallable(target) && source instanceof RoAssociativeArray) {
-                    target.setContext(source);
+                if (
+                    isBrsCallable(target) &&
+                    source instanceof RoAssociativeArray &&
+                    this._activeCallee === expression
+                ) {
+                    this._calleeContext = source;
                 }
                 return target;
             } catch (err: any) {
