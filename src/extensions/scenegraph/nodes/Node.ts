@@ -300,6 +300,16 @@ export class Node extends RoSGNode implements BrsValue {
     }
 
     /**
+     * Read-only view of the internal field map: class defaults this node still shares stay shared
+     * (no per-node copy), and a shared `Field` throws if a caller tries to change it. For callers that
+     * only read names, types, flags or values (serialization, counting); use `getNodeFields` to write.
+     * @returns Map keyed by lowercase field names; do not change it or its fields.
+     */
+    getNodeFieldsReadOnly(): ReadonlyMap<string, Field> {
+        return this.fields;
+    }
+
+    /**
      * Provides direct access to the internal field map. Used by serialization helpers.
      * @returns Map keyed by lowercase field names.
      */
@@ -803,7 +813,7 @@ export class Node extends RoSGNode implements BrsValue {
                 this.setValueSilent(key, value);
             }
         } else if (fieldsToAppend instanceof Node) {
-            for (const [key, value] of fieldsToAppend.getNodeFields()) {
+            for (const [key, value] of fieldsToAppend.getNodeFieldsReadOnly()) {
                 this.fields.set(key, value);
                 this.makeDirty();
             }

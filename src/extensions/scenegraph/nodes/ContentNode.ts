@@ -168,7 +168,7 @@ export class ContentNode extends Node {
     }
 
     private getVisibleFields() {
-        let fields = this.getNodeFields();
+        const fields = this.getNodeFieldsReadOnly();
         return Array.from(fields).filter(([key, value]) => !value.isHidden());
     }
 

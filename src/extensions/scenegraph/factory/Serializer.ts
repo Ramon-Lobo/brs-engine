@@ -965,7 +965,7 @@ export function fromSGNode(
     sgRoot.registerCrossThreadNode(node);
 
     const result: FlexObject = {};
-    const fields = node.getNodeFields();
+    const fields = node.getNodeFieldsReadOnly();
     const observed: ObservedField[] = [];
     const fieldTypes: FlexObject = {};
 
@@ -1168,7 +1168,7 @@ export function fromContentNode(contentNode: ContentNode): RoAssociativeArray {
     // taking the map key would strip the casing an app declared (`priceDisplay` -> `pricedisplay`) and
     // force every consumer to read back through a case-insensitive lookup. This matches how the base
     // `Node.getElements`/`getNodeFieldsAsAA` already expose field names.
-    for (const field of contentNode.getNodeFields().values()) {
+    for (const field of contentNode.getNodeFieldsReadOnly().values()) {
         result.set(new BrsString(field.getName()), field.getValue(false));
     }
 
