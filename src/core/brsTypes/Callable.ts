@@ -178,9 +178,6 @@ export class Callable implements Brs.BrsValue, Brs.Boxable {
     /** The signature of this callable within the BrightScript runtime. */
     readonly signatures: SignatureAndImplementation[];
 
-    /** The context (m) that this callable is running under (if `undefined` is running on root m) */
-    private context: Brs.RoAssociativeArray | undefined;
-
     /** The location where this callable is on the source code */
     private location: Location | undefined;
 
@@ -297,14 +294,6 @@ export class Callable implements Brs.BrsValue, Brs.Boxable {
 
     getName(): string {
         return this.name ?? "";
-    }
-
-    getContext() {
-        return this.context;
-    }
-
-    setContext(context: Brs.RoAssociativeArray) {
-        this.context = context;
     }
 
     setLocation(location: Location) {
