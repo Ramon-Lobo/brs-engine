@@ -40,12 +40,41 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
     // touch it (not even the ones that call methods), so allocating it per node wasted memory.
     private lazyHttpAgent?: RoHttpAgent;
     m: RoAssociativeArray = new RoAssociativeArray([]);
+    /** The `m` this node holds a permanent reference on (see `adoptM`). */
+    private ownedM?: RoAssociativeArray;
     location: string = "";
 
     constructor(_: AAMember[], readonly nodeSubtype: string = "Node") {
         super("roSGNode");
         this.nodeType = getNodeType(this.nodeSubtype);
         BrsDevice.addNodeStat(this.nodeType);
+    }
+
+    /**
+     * Makes `m` the component scope of this node and ties its lifetime to the node: the node holds
+     * a reference on it until the node itself is disposed. Function scopes take and drop their own
+     * references on `m` while they run, so without an owner the count could reach zero at a nested
+     * function exit and dispose the component's state (an roUrlTransfer and its port callback).
+     * @param m the component's root `m`
+     */
+    adoptM(m: RoAssociativeArray) {
+        const previous = this.ownedM;
+        if (previous !== m) {
+            m.addReference();
+            this.ownedM = m;
+        }
+        this.m = m;
+        if (previous && previous !== m) {
+            previous.removeReference();
+        }
+    }
+
+    dispose() {
+        const owned = this.ownedM;
+        if (owned) {
+            this.ownedM = undefined;
+            owned.removeReference();
+        }
     }
 
     /**

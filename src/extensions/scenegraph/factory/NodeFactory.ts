@@ -478,7 +478,7 @@ function createNodeByTypeDef(typeDef: ComponentDefinition, subtype: string): Nod
             const mPointer = new RoAssociativeArray([]);
             mPointer.set(new BrsString("top"), node);
             mPointer.set(new BrsString("global"), sgRoot.mGlobal);
-            node.m = mPointer;
+            node.adoptM(mPointer);
         }
     }
     return node;
@@ -600,7 +600,7 @@ export function initializeNode(
                     mPointer.set(new BrsString("global"), sgRoot.mGlobal);
                     subInterpreter.environment.setM(mPointer);
                     subInterpreter.environment.setRootM(mPointer);
-                    node!.m = mPointer;
+                    node!.adoptM(mPointer);
                     if (init instanceof Callable) {
                         const originalLocation = interpreter.location;
                         const funcLoc = init.getLocation() ?? originalLocation;
@@ -708,7 +708,7 @@ export function initializeTask(interpreter: Interpreter, taskData: TaskData) {
                 mPointer.set(new BrsString("global"), sgRoot.mGlobal);
                 subInterpreter.environment.setM(mPointer);
                 subInterpreter.environment.setRootM(mPointer);
-                node.m = mPointer;
+                node.adoptM(mPointer);
                 return BrsInvalid.Instance;
             }, currentEnv);
 
