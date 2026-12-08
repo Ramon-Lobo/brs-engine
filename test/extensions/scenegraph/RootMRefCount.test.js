@@ -97,4 +97,59 @@ describe("component root m reference count", () => {
         node.adoptM(nodeM);
         expect(nodeM.getReferenceCount()).toBe(before);
     });
+
+    describe("a Task's callFunc snapshot", () => {
+        let task;
+        let helper;
+        let helperM;
+        let helperDisposed;
+
+        beforeEach(() => {
+            helperM = new RoAssociativeArray([]);
+            const transfer = new RoURLTransfer();
+            helperDisposed = 0;
+            const original = transfer.dispose.bind(transfer);
+            transfer.dispose = () => {
+                helperDisposed++;
+                original();
+            };
+            helperM.set(new BrsString("client"), transfer);
+            helper = SGNodeFactory.createNode("Node");
+            helper.adoptM(helperM);
+
+            task = SGNodeFactory.createNode("Task");
+            const taskM = new RoAssociativeArray([]);
+            taskM.set(new BrsString("helper"), helper);
+            task.adoptM(taskM);
+            task.funcNames.add("dowork");
+            task.captureCallFuncSnapshot();
+        });
+
+        /** Runs a render-initiated callFunc dispatch: the snapshot is the m of the callee. */
+        function dispatch() {
+            const snapshot = task.callFuncM;
+            interpreter.inSubEnv((sub) => {
+                sub.environment.setM(snapshot);
+                sub.environment.setRootM(snapshot);
+                return BrsInvalid.Instance;
+            });
+        }
+
+        it("does not dispose what the snapshot holds when callFunc is dispatched repeatedly", () => {
+            const before = helper.getReferenceCount();
+            for (let i = 0; i < 4; i++) {
+                dispatch();
+            }
+            expect(helper.getReferenceCount()).toBe(before);
+            expect(helperM.getReferenceCount()).toBeGreaterThan(0);
+            expect(helperDisposed).toBe(0);
+        });
+
+        it("releases the snapshot when the Task is disposed", () => {
+            const snapshot = task.callFuncM;
+            dispatch();
+            task.dispose();
+            expect(snapshot.getReferenceCount()).toBe(0);
+        });
+    });
 });
