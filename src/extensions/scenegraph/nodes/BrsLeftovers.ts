@@ -17,9 +17,9 @@ import { SGNodeType } from ".";
  * - `ignoreIdPrefix`: Timers and Animations whose `id` starts with this are not reported or stopped (a caller's
  *   own machinery, such as the test framework's one-shot Timers).
  * - `mark` (read only): `action = "mark"` stores the current start counter here.
- * - `action`: `"mark"`, `"report"` (the items started after `mark` and still running) or `"stop"` (the same
- *   items, stopped without notifying observers). Writing it fills `result`.
- * - `result`: `{ timers, animations, tasks, total, stopped, items: [{ kind, type, id, label, file, line }] }`, or the
+ * - `action`: `"mark"`, `"report"` (the items started after `mark` and still running), `"stop"` (the same
+ *   items, stopped without notifying observers) or `"release"` (see below). `report` and `stop` release too. Writing it fills `result`.
+ * - `result`: `{ timers, animations, tasks, total, stopped, items: [{ kind, type, id, label, file, line }], released }`, or the
  *   same for what was stopped. `file` and `line` name the statement that started the item (the interpreter's
  *   location at that moment) and are absent when the interpreter had none.
  */
@@ -49,10 +49,21 @@ export class BrsLeftovers extends Node {
                 super.setValue("mark", new Int32(sgRoot.leftoverMark));
             } else if (action === "report" || action === "stop") {
                 this.report(action === "stop");
+            } else if (action === "release") {
+                this.release();
             }
             return;
         }
         super.setValue(index, value, alwaysNotify, kind, sync);
+    }
+
+    /**
+     * Lets go of what keeps detached nodes alive past their scope (see `SGRoot.releaseDetachedState`); a runner
+     * calls it at a suite boundary. `result` is `{ focusReleased, hostsReleased, hostsObserving }`: focus pointers
+     * made weak, and observing nodes freed since the last release / still alive.
+     */
+    private release() {
+        this.ownedField("result")?.setValue(toAssociativeArray({ ...sgRoot.releaseDetachedState() }));
     }
 
     private report(stop: boolean) {
@@ -86,6 +97,7 @@ export class BrsLeftovers extends Node {
             total: found.length,
             stopped: stop,
             items,
+            released: { ...sgRoot.releaseDetachedState() },
         });
         const field = this.ownedField("result");
         field?.setValue(result);
