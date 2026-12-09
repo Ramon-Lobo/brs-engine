@@ -188,3 +188,49 @@ describe("app thread young generation size", () => {
         expect(brs.resolveYoungGenerationMb(undefined, { BRS_YOUNG_GEN_MB: "abc" }, 32 * GB)).toBeUndefined();
     });
 });
+
+describe("worker host frame hand-off", { timeout: 30000 }, () => {
+    const run = async (options, whileRunning) => {
+        const file = path.join(__dirname, "resources", "frame-app.brs");
+        const payload = await brs.createPayloadFromFiles([file], deviceData);
+        const frames = [];
+        brs.subscribeHost("frames", (event, data) => {
+            if (event === "frame") {
+                frames.push(data);
+            }
+        });
+        try {
+            const running = brs.executeApp(payload, options);
+            if (whileRunning) {
+                await whileRunning();
+            }
+            const result = await running;
+            expect(result.exitReason).toEqual("EXIT_USER_NAV");
+        } finally {
+            brs.unsubscribeHost("frames");
+        }
+        return frames;
+    };
+    const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+    it("delivers every frame by default and when a consumer is declared", async () => {
+        expect((await run()).length).toBeGreaterThan(20);
+        const frames = await run({ frames: true });
+        expect(frames.length).toBeGreaterThan(20);
+        expect(frames[0].width).toEqual(320);
+        expect(frames[0].height).toEqual(180);
+    });
+
+    it("reads no frame back when nobody consumes them", async () => {
+        expect(await run({ frames: false })).toHaveLength(0);
+    });
+
+    it("produces a frame on demand when frames are off", async () => {
+        const frames = await run({ frames: false }, async () => {
+            await sleep(600);
+            brs.requestFrame();
+        });
+        expect(frames).toHaveLength(1);
+        expect(frames[0].width).toEqual(320);
+    });
+});

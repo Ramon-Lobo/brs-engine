@@ -811,6 +811,8 @@ export enum DataType {
     RDT, // Rendezvous Data Tracking (0/1), ECP `sgrendezvous` track/untrack state
     RDZ, // Rendezvous Logging (0/1), enable/disable logRendezvous console trace
     GPX, // Multiple Controllers Support (0/1), mirrors the `multi_controllers` manifest flag
+    FRM, // Frame consumer (0 = nobody reads frames, skip the read-back and post; anything else = deliver)
+    FRQ, // Frame request counter (host increments it to ask for one frame of the current screen)
     // Key Buffer starts here: KeyBufferSize * KeyArraySpots
     RID, // Remote Id
     KEY, // Key Code

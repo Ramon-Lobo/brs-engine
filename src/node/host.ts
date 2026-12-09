@@ -74,6 +74,12 @@ export interface ExecuteAppOptions {
      * much smaller cap than the app thread). Falls back to `BRS_COVERAGE_TASK_HEAP_MB`, then to `taskHeapMb`.
      */
     coverageTaskHeapMb?: number;
+    /**
+     * Whether anything reads the `frame` events. When `false` the app thread skips the canvas read-back and the post
+     * of every frame (about a tenth of its time on a screen that repaints often), and a frame is only produced when
+     * {@link requestFrame} asks for one. Defaults to `true`.
+     */
+    frames?: boolean;
 }
 
 export interface AppResult {
@@ -284,6 +290,7 @@ export async function executeApp(payload: AppPayload, options?: ExecuteAppOption
         new Int32Array(sharedBuffer).fill(-1);
     }
     controlArray = new Int32Array(sharedBuffer);
+    Atomics.store(controlArray, DataType.FRM, options?.frames === false ? 0 : 1);
     // Share the registry and the channel credential store across all threads (render + tasks),
     // mirroring the browser API.
     const device = payload.device;
@@ -341,6 +348,16 @@ export async function executeApp(payload: AppPayload, options?: ExecuteAppOption
         connectBackground(appWorker, workerEntry, (stream, text) => notifyAll(stream, text));
         appWorker.postMessage(payload);
     });
+}
+
+/**
+ * Asks the running app for one frame of its current screen, delivered as a `frame` event on the app thread's next
+ * frame pass. For hosts that started the app with `frames: false` and need a screenshot now and then.
+ */
+export function requestFrame() {
+    if (controlArray && controlArray.length > DataType.FRQ) {
+        Atomics.add(controlArray, DataType.FRQ, 1);
+    }
 }
 
 /**

@@ -390,6 +390,28 @@ export class BrsDevice {
         }
     }
 
+    private static frameRequestsSeen = -1;
+
+    /**
+     * Whether the frame of a screen has to be read back and posted to the host. A frame is wanted when a consumer is
+     * registered (the shared slot is anything but 0: unset, as in the browser, counts as registered) and the screen
+     * changed, or when the host asked for one frame on demand (see `requestFrame` in the Node host).
+     * @param dirty The screen changed since its last post
+     * @returns true when the frame must be posted
+     */
+    static frameWanted(dirty: boolean): boolean {
+        const shared = this.sharedArray;
+        if (shared.length <= DataType.FRQ) {
+            return dirty;
+        }
+        const requests = Atomics.load(shared, DataType.FRQ);
+        if (requests !== this.frameRequestsSeen) {
+            this.frameRequestsSeen = requests;
+            return true;
+        }
+        return dirty && Atomics.load(shared, DataType.FRM) !== 0;
+    }
+
     /**
      * Sets up the device shared array for inter-thread communication.
      * @param sharedArray Int32Array to be used as the shared array

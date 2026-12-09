@@ -248,6 +248,7 @@ export {
     subscribeHost,
     unsubscribeHost,
     terminateApp,
+    requestFrame,
     resolveYoungGenerationMb,
     defaultYoungGenerationMb,
     resolveHeapMb,
