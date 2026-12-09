@@ -63,9 +63,7 @@ export const Sleep = new Callable("Sleep", {
         returns: ValueKind.Void,
     },
     impl: (_: Interpreter, timeout: Int32) => {
-        let ms = timeout.getValue();
-        ms += performance.now();
-        while (performance.now() < ms) {}
+        BrsDevice.sleep(timeout.getValue());
         return BrsInvalid.Instance;
     },
 });

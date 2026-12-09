@@ -49,6 +49,12 @@ export interface DisplayScreen {
     restoreDisplay?(): void;
 }
 
+/** The last part of a `Sleep()` that is spun rather than waited, in ms: the blocking wait's wake-up is late by up to about this much. */
+const SleepSpinMs = 0.5;
+
+/** Share of the remaining time a `Sleep()` waits per blocking step: the OS timer's lateness grows with the wait (up to about half of it on macOS), so a long wait is cut in steps that cannot overshoot the deadline. */
+const SleepStepRatio = 0.4;
+
 export class BrsDevice {
     static readonly deviceInfo: DeviceInfo = DefaultDeviceInfo;
     static readonly registry: RegistryData = { current: new Map<string, string>(), removed: [], isDirty: false };
@@ -918,9 +924,30 @@ export class BrsDevice {
         }).format(now);
     }
 
+    /**
+     * Blocks the calling thread for `ms` milliseconds, as BrightScript `Sleep()` does. The bulk of the time is a
+     * blocking wait (no CPU used, so a busy-wait does not steal a core from other threads on a small machine),
+     * taken in steps of {@link SleepStepRatio} of the time left so the OS timer's lateness (which grows with the
+     * length of a wait) cannot carry it past the deadline; only the last {@link SleepSpinMs} are spun. Where the
+     * thread may not block (a browser main thread) the whole wait spins, as before.
+     * @param ms Time to block in milliseconds; a value of 0 or less returns at once
+     */
     static sleep(ms: number) {
-        ms += performance.now();
-        while (performance.now() < ms) {}
+        this.sleepUntil(performance.now() + ms);
+    }
+
+    /**
+     * Blocks the calling thread until `performance.now()` reaches `deadline`; see {@link sleep}.
+     * @param deadline Target `performance.now()` time
+     */
+    static sleepUntil(deadline: number) {
+        let now = performance.now();
+        while (now < deadline) {
+            if (deadline - now > SleepSpinMs && this.idleCell !== null) {
+                this.idlePause((deadline - now) * SleepStepRatio);
+            }
+            now = performance.now();
+        }
     }
 
     /**
