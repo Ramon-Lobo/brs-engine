@@ -504,7 +504,19 @@ export class Node extends RoSGNode implements BrsValue {
      * @returns Stored BrightScript value.
      */
     getValue(fieldName: string) {
-        const field = this.resolveField(fieldName.toLowerCase());
+        const mapKey = fieldName.toLowerCase();
+        const held = this.fields.get(mapKey);
+        if (held?.isShared()) {
+            // A class default this node still shares stays shared when it holds a scalar: the caller
+            // gets a copy of the boxed value, as `get` hands out. An array or associative array is
+            // handed out live (callers append to it, e.g. ButtonGroup's `buttons`), so the node
+            // gets its own copy of those first.
+            const value = held.getValue();
+            if (isUnboxable(value)) {
+                return value.copy();
+            }
+        }
+        const field = held?.isShared() || held === undefined ? this.resolveField(mapKey) : held;
         return field ? field.getValue() : BrsInvalid.Instance;
     }
 
@@ -613,6 +625,11 @@ export class Node extends RoSGNode implements BrsValue {
      */
     setValueSilent(fieldName: string, value: BrsType, hidden?: boolean, kind?: FieldKind) {
         const mapKey = fieldName.toLowerCase();
+        if (Node.keepSharedDefaults && hidden === undefined && this.fields.get(mapKey)?.wouldKeepDefault(value)) {
+            this.makeDirty();
+            this.markFieldFresh(mapKey);
+            return;
+        }
         let field = this.resolveField(mapKey);
         if (field) {
             field.setValue(value, false);
@@ -633,6 +650,24 @@ export class Node extends RoSGNode implements BrsValue {
             this.makeDirty();
         }
         this.markFieldFresh(mapKey);
+    }
+
+    /**
+     * Writes a field value like `setValueSilent`, except that a class default this node still shares
+     * stays shared when the value is the one it already holds: nothing would change, so the node does
+     * not need a copy of the field. Everything a write leaves behind on the node is still recorded.
+     * For rebuilding a node from a serialized copy, where nearly every field is still at its default.
+     */
+    setValueSilentUnlessDefault(fieldName: string, value: BrsType, hidden?: boolean, kind?: FieldKind) {
+        // The flag is read by `setValueSilent` after any subclass override has done its own part
+        // (a Group marks itself dirty, a LayoutGroup canonicalizes the value), so those still run.
+        const previous = Node.keepSharedDefaults;
+        Node.keepSharedDefaults = true;
+        try {
+            this.setValueSilent(fieldName, value, hidden, kind);
+        } finally {
+            Node.keepSharedDefaults = previous;
+        }
     }
 
     /**
@@ -2632,6 +2667,9 @@ export class Node extends RoSGNode implements BrsValue {
      * Registers built-in fields declared by the component definition.
      * @param fields Field definitions including defaults.
      */
+    /** True while `setValueSilentUnlessDefault` runs: `setValueSilent` then leaves an unchanged shared default alone. */
+    private static keepSharedDefaults = false;
+
     /** Class default `Field` per field model: the shared field, or null when the default cannot be shared. */
     private static readonly sharedDefaults = new WeakMap<FieldModel, Field | null>();
 

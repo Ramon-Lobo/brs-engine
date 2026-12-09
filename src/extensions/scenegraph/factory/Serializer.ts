@@ -588,7 +588,7 @@ export function toSGNode(obj: any, type: string, subtype: string, child?: boolea
             continue;
         }
         const kind = FieldKind.fromString(fieldTypes[key] ?? "");
-        newNode.setValueSilent(key, brsValueOf(obj[key], undefined, nodeMap), undefined, kind);
+        newNode.setValueSilentUnlessDefault(key, brsValueOf(obj[key], undefined, nodeMap), undefined, kind);
     }
     applyRemotePortObservers(obj, newNode);
     // Recreate fields whose `invalid`/uninitialized value was omitted by JSON serialization, using

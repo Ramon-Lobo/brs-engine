@@ -359,6 +359,57 @@ export class Field {
         return this.shared;
     }
 
+    /**
+     * Whether writing `value` into this still-shared class default would leave it as it is: after the
+     * field's own conversion the value is the same scalar (or array / associative array of scalars) the
+     * default already holds. The caller can then keep the shared default instead of making a per-node
+     * copy of the field just to write the same value into it.
+     */
+    wouldKeepDefault(value: BrsType): boolean {
+        if (!this.shared) {
+            return false;
+        }
+        return Field.sameScalars(this.value, this.convertValue(value), 0);
+    }
+
+    /** Whether two values are the same scalar, or containers of the same scalars under the same keys, in order. */
+    private static sameScalars(a: BrsType, b: BrsType, depth: number): boolean {
+        if (isUnboxable(a) && isUnboxable(b) && a.constructor === b.constructor) {
+            const unboxedA = a.unbox();
+            const unboxedB = b.unbox();
+            return isInvalid(unboxedA) ? isInvalid(unboxedB) : Field.sameScalars(unboxedA, unboxedB, depth);
+        }
+        if (isAnyNumber(a) && isAnyNumber(b) && !isUnboxable(a) && !isUnboxable(b)) {
+            const x = a.getValue();
+            const y = b.getValue();
+            return a.kind === b.kind && typeof x === "number" && typeof y === "number" && Object.is(x, y);
+        }
+        if (isBrsString(a) && isBrsString(b)) {
+            return a.getValue() === b.getValue();
+        }
+        if (isBrsBoolean(a) && isBrsBoolean(b)) {
+            return a.toBoolean() === b.toBoolean();
+        }
+        if (depth >= 2) {
+            return false;
+        }
+        if (a instanceof RoArray && b instanceof RoArray) {
+            const x = a.getElements();
+            const y = b.getElements();
+            return x.length === y.length && x.every((item, i) => Field.sameScalars(item, y[i], depth + 1));
+        }
+        if (a instanceof RoAssociativeArray && b instanceof RoAssociativeArray) {
+            if (a.elements.size !== b.elements.size) {
+                return false;
+            }
+            const y = [...b.elements];
+            return [...a.elements].every(
+                ([key, item], i) => key === y[i][0] && Field.sameScalars(item, y[i][1], depth + 1)
+            );
+        }
+        return false;
+    }
+
     /** A change reached a shared class default: the caller looked the field up without resolving it. */
     private assertOwned() {
         if (this.shared) {
