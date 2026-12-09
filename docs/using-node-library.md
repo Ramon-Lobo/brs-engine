@@ -408,6 +408,10 @@ brs.subscribeHost("my-app", (event, data) => {
   to control the running app; when omitted, the host creates one internally.
 - `options.workerEntry` — absolute path to the engine bundle used as the worker entry. Defaults
   to the installed `brs.node.js`; set it if you relocate or bundle the library.
+- `options.frames` — set `false` when nothing reads the `frame` events (a headless host). The app thread then skips
+  the canvas read-back and the post of every frame, which on a screen that repaints often is about a tenth of its
+  time plus a main-thread garbage collection per frame. Call `requestFrame()` to get one `frame` event of the
+  current screen on demand. Defaults to `true`; the `brs-cli` binary sets it from `--ascii`, `--image`, `--snapshot`.
 - `options.youngGenerationMb` — size in MB of the app thread's V8 young generation
   (`resourceLimits.maxYoungGenerationSizeMb`). A larger young generation means fewer scavenges, so less
   garbage-collection CPU on allocation-heavy apps (many SceneGraph nodes), at the cost of resident memory.

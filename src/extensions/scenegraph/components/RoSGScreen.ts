@@ -173,10 +173,10 @@ export class RoSGScreen extends BrsComponent implements BrsValue, BrsDraw2D, Dis
         this.isDirty = true;
     }
     finishDraw(): void {
-        if (this.isDirty) {
+        if (BrsDevice.frameWanted(this.isDirty)) {
             postMessage(this.context.getImageData(0, 0, this.width, this.height));
-            this.isDirty = false;
         }
+        this.isDirty = false;
     }
 
     equalTo(other: BrsType) {

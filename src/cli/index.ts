@@ -482,7 +482,11 @@ async function runApp(payload: AppPayload) {
                 image: program.image,
             });
             try {
-                const result = await brs.executeApp(payload, { sharedBuffer });
+                const result = await brs.executeApp(payload, {
+                    sharedBuffer,
+                    // Only the terminal frame modes and the Ctrl+S snapshot read frames
+                    frames: typeof program.ascii === "number" || !!program.image || !!program.snapshot,
+                });
                 exitReason = result.exitReason;
             } finally {
                 disableFrameOutput();

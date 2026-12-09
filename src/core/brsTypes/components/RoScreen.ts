@@ -195,10 +195,17 @@ export class RoScreen extends BrsComponent implements BrsValue, BrsDraw2D, Displ
     }
 
     finishDraw(): void {
-        if (!this.doubleBuffer && this.isDirty) {
-            postMessage(this.context[0].getImageData(0, 0, this.width, this.height));
-            this.isDirty = false;
+        if (this.doubleBuffer) {
+            // The front buffer is posted by SwapBuffers; only an on-demand request is served here.
+            if (BrsDevice.frameWanted(false)) {
+                postMessage(this.context[this.lastBuffer].getImageData(0, 0, this.width, this.height));
+            }
+            return;
         }
+        if (BrsDevice.frameWanted(this.isDirty)) {
+            postMessage(this.context[0].getImageData(0, 0, this.width, this.height));
+        }
+        this.isDirty = false;
     }
 
     dispose() {
@@ -219,7 +226,9 @@ export class RoScreen extends BrsComponent implements BrsValue, BrsDraw2D, Displ
     /** Posts the frame on display again: the front buffer, or the only one when single-buffered. */
     restoreDisplay() {
         const shown = this.doubleBuffer ? this.lastBuffer : this.currentBuffer;
-        postMessage(this.context[shown].getImageData(0, 0, this.width, this.height));
+        if (BrsDevice.frameWanted(true)) {
+            postMessage(this.context[shown].getImageData(0, 0, this.width, this.height));
+        }
     }
 
     // Control Key Events
@@ -265,7 +274,9 @@ export class RoScreen extends BrsComponent implements BrsValue, BrsDraw2D, Displ
                 while (timeStamp - this.lastMessage < this.maxMs) {
                     timeStamp = performance.now();
                 }
-                postMessage(this.context[this.currentBuffer].getImageData(0, 0, this.width, this.height));
+                if (BrsDevice.frameWanted(true)) {
+                    postMessage(this.context[this.currentBuffer].getImageData(0, 0, this.width, this.height));
+                }
                 if (this.doubleBuffer) {
                     this.lastBuffer = this.currentBuffer;
                     this.currentBuffer++;
