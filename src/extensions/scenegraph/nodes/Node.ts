@@ -45,7 +45,13 @@ import {
     MethodCallPayload,
 } from "../SGTypes";
 import { RoSGNode, SubRectSpace } from "../components/RoSGNode";
-import { createFlatNode, createNode, getBrsValueFromFieldType, subtypeHierarchy } from "../factory/NodeFactory";
+import {
+    createFlatNode,
+    createNode,
+    getBrsValueFromFieldType,
+    lazyFontDefault,
+    subtypeHierarchy,
+} from "../factory/NodeFactory";
 import { Field } from "../nodes/Field";
 import { toAssociativeArray, jsValueOf, fromSGNode } from "../factory/Serializer";
 import { sgRoot } from "../SGRoot";
@@ -518,6 +524,17 @@ export class Node extends RoSGNode implements BrsValue {
         }
         const field = held?.isShared() || held === undefined ? this.resolveField(mapKey) : held;
         return field ? field.getValue() : BrsInvalid.Instance;
+    }
+
+    /**
+     * The value of a font field to draw with. A font the node never read or wrote is not built just to
+     * be drawn: a shared Font of the same default stands in, which no script can reach or change.
+     * @param fieldName Name of a field of type `font`.
+     * @returns The field's Font, or invalid when it holds none.
+     */
+    getFontForDraw(fieldName: string): BrsType {
+        const peeked = this.fields.get(fieldName.toLowerCase())?.peekLazy();
+        return peeked ?? this.getValue(fieldName);
     }
 
     /**
@@ -2712,6 +2729,14 @@ export class Node extends RoSGNode implements BrsValue {
                     spec.set(mapKey, field);
                 }
             } else {
+                if (fieldType === FieldKind.Font) {
+                    // A default holding a node is built when the node first reads or writes the field.
+                    this.fields.set(
+                        mapKey,
+                        new Field(field.name, lazyFontDefault(field), fieldType, !!field.alwaysNotify, true, false)
+                    );
+                    continue;
+                }
                 // A default holding an immutable scalar is one `Field` per class, shared by every
                 // node until that node writes, observes or links it (resolveField then swaps in the
                 // node's own copy under the same key, so enumeration never changes).

@@ -298,3 +298,13 @@ export interface StartStamped {
     startFile?: string;
     startLine?: number;
 }
+
+/**
+ * The default of a field whose value is a node (a Label's `font`): a per-class recipe, held by the
+ * node's `Field` until something reads or writes the value, so a node that never touches the field
+ * never builds the node. `create` builds the node the field then holds; `peek` answers a node to draw
+ * with, shared and never handed out, when the field is only being drawn from.
+ */
+export class LazyDefault {
+    constructor(readonly create: () => BrsType, readonly peek: () => BrsType) {}
+}

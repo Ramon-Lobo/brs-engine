@@ -64,7 +64,7 @@ export class ScrollingLabel extends Label {
     }
 
     // Helper to check if scrolling is necessary and calculate initial values
-    private checkForScrolling(drawFont = Font.drawFontOf(this.getValue("font"))) {
+    private checkForScrolling(drawFont = Font.drawFontOf(this.getFontForDraw("font"))) {
         const text = this.getValueJS("text") as string;
         const maxWidth = this.getValueJS("maxWidth") as number;
         const ellipsis = this.getValueJS("ellipsisText") || "...";
@@ -168,7 +168,7 @@ export class ScrollingLabel extends Label {
         scale?: number[]
     ): MeasuredText {
         const text = this.getValueJS("text") as string;
-        const drawFont = Font.drawFontOf(this.getValue("font"));
+        const drawFont = Font.drawFontOf(this.getFontForDraw("font"));
         if (!(drawFont instanceof RoFont)) {
             return { text, width: 0, height: 0, ellipsized: false };
         }

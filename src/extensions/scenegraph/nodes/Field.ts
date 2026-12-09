@@ -35,7 +35,7 @@ import { Node } from "./Node";
 import { RoSGNodeEvent } from "../events/RoSGNodeEvent";
 import { getValueKindFromFieldType } from "../factory/NodeFactory";
 import { fromAssociativeArray, toAssociativeArray, jsValueOf } from "../factory/Serializer";
-import { BrsCallback, FieldKind, isContentNode, isFont } from "../SGTypes";
+import { BrsCallback, FieldKind, LazyDefault, isContentNode, isFont } from "../SGTypes";
 import { convertHexColor } from "../SGUtil";
 
 /**
@@ -328,15 +328,43 @@ export class Field {
 
     constructor(
         private readonly name: string = "",
-        private value: BrsType,
+        value: BrsType | LazyDefault,
         private readonly type: FieldKind,
         private readonly alwaysNotify: boolean = false,
         private readonly system: boolean = false,
         private hidden: boolean = false,
         private valueRef: boolean = false
     ) {
-        this.value = this.convertValue(value);
+        this.stored = value instanceof LazyDefault ? value : this.convertValue(value);
         this.noteTransformDetach();
+    }
+
+    /** The value, or the recipe for it while nothing has read or written it (see `LazyDefault`). */
+    private stored: BrsType | LazyDefault;
+
+    /** The field's value; the first read of a lazy default builds it. */
+    private get value(): BrsType {
+        const held = this.stored;
+        if (held instanceof LazyDefault) {
+            const built = this.convertValue(held.create());
+            this.stored = built;
+            return built;
+        }
+        return held;
+    }
+
+    private set value(value: BrsType) {
+        this.stored = value;
+    }
+
+    /** True while the value is still a recipe nothing has read or written: reading it would build it. */
+    isLazy(): boolean {
+        return this.stored instanceof LazyDefault;
+    }
+
+    /** A node to draw with in place of a lazy default's value, or undefined when the value is real. */
+    peekLazy(): BrsType | undefined {
+        return this.stored instanceof LazyDefault ? this.stored.peek() : undefined;
     }
 
     toString(parent?: BrsType): string {

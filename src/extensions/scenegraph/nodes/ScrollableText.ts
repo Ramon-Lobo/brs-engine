@@ -173,7 +173,7 @@ export class ScrollableText extends Group {
     }
 
     private renderContent(draw2D: IfDraw2D, rect: Rect, rotation: number, opacity: number, scale: number[]) {
-        const drawFont = Font.drawFontOf(this.getValue("font"));
+        const drawFont = Font.drawFontOf(this.getFontForDraw("font"));
         if (!(drawFont instanceof RoFont)) {
             return;
         }
