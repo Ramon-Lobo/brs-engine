@@ -32,7 +32,7 @@ export class Timer extends Node {
         this.registerInitializedFields(members);
     }
 
-    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind) {
+    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind, sync: boolean = true) {
         const mapKey = index.toLowerCase();
         const field = this.ownedField(mapKey);
 
@@ -55,7 +55,7 @@ export class Timer extends Node {
             this.fields.set(mapKey, field);
             return;
         }
-        super.setValue(index, value, alwaysNotify, kind);
+        super.setValue(index, value, alwaysNotify, kind, sync);
     }
 
     setCallback(callback: Function) {

@@ -322,14 +322,14 @@ export class ArrayGrid extends Group implements UITransition {
         this.focusField = "listHasFocus";
     }
 
-    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind) {
+    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind, sync: boolean = true) {
         const fieldName = index.toLowerCase();
         if (fieldName === "drawfocusfeedbackontop") {
             this.focusOnTopWritten = true;
         }
         if (fieldName === "content" && value instanceof ContentNode) {
             this.abortMotion();
-            super.setValue(index, value, alwaysNotify, kind);
+            super.setValue(index, value, alwaysNotify, kind, sync);
             this.itemComps.length = 0;
             this.refreshContent();
             this.resetFocusForNewContent(true);
@@ -341,7 +341,7 @@ export class ArrayGrid extends Group implements UITransition {
         } else if (!this.acceptFieldValue(fieldName, value)) {
             return;
         }
-        super.setValue(index, value, alwaysNotify, kind);
+        super.setValue(index, value, alwaysNotify, kind, sync);
         this.afterFieldSet(fieldName);
     }
 
@@ -2860,14 +2860,14 @@ export class ArrayGridItem extends Group {
         this.poster.setValue("failedBitmapUri", new BrsString(this.MissingImageUri));
     }
 
-    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind): void {
+    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind, sync: boolean = true): void {
         const fieldName = index.toLowerCase();
         if (fieldName === "itemcontent" && value instanceof ContentNode) {
             this.poster.setValue("uri", new BrsString(this.getPosterUri(value)));
         } else if (fieldName === "width" || fieldName === "height") {
             this.poster.setValue(index, value, alwaysNotify, kind);
         }
-        super.setValue(index, value, alwaysNotify, kind);
+        super.setValue(index, value, alwaysNotify, kind, sync);
     }
 
     /** @override The poster follows the content's poster URL. */

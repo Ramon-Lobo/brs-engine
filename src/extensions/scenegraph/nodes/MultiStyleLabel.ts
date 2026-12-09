@@ -105,7 +105,7 @@ export class MultiStyleLabel extends Group {
         this.registerInitializedFields(initializedFields);
     }
 
-    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind) {
+    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind, sync: boolean = true) {
         const fieldName = index.toLowerCase();
         const resetFields = [
             "text",
@@ -122,7 +122,7 @@ export class MultiStyleLabel extends Group {
             "ellipsistext",
             "displaypartiallines",
         ];
-        super.setValue(index, value, alwaysNotify, kind);
+        super.setValue(index, value, alwaysNotify, kind, sync);
         if (fieldName === "drawingstyles" || fieldName === "color") {
             this.buildStyles();
         }

@@ -1,6 +1,7 @@
 import { AAMember, BrsString, isBrsString } from "brs-engine";
 import { AnimationBase } from "./AnimationBase";
 import { SGNodeType } from ".";
+import { FieldKind } from "../SGTypes";
 
 /**
  * Mirrors Roku's `ParallelAnimation` container. It relays control commands to each child animation so
@@ -30,8 +31,8 @@ export class ParallelAnimation extends AnimationBase {
      *
      * `none` is deliberately absent: it is inert on a device (see AnimationBase.handleControl).
      */
-    setValue(index: string, value: any, alwaysNotify?: boolean) {
-        super.setValue(index, value, alwaysNotify);
+    setValue(index: string, value: any, alwaysNotify?: boolean, kind?: FieldKind, sync: boolean = true) {
+        super.setValue(index, value, alwaysNotify, kind, sync);
         // Guarded like AnimationBase.setValue: a BrightScript `anim.control = 5` must be ignored,
         // not throw a JS TypeError out of the interpreter.
         if (index.toLowerCase() === "control" && isBrsString(value)) {

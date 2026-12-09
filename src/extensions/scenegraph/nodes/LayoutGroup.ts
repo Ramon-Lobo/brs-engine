@@ -75,9 +75,9 @@ export class LayoutGroup extends Group {
         this.setValueSilent("focusable", BrsBoolean.True);
     }
 
-    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind) {
+    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind, sync: boolean = true) {
         const fieldName = index.toLowerCase();
-        super.setValue(index, this.canonicalizeEnumField(fieldName, value), alwaysNotify, kind);
+        super.setValue(index, this.canonicalizeEnumField(fieldName, value), alwaysNotify, kind, sync);
         if (this.isLayoutField(fieldName)) {
             this.layoutDirty = true;
         }

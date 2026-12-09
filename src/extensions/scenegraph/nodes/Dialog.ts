@@ -151,7 +151,7 @@ export class Dialog extends Group {
         this.lastFocus = node;
     }
 
-    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind) {
+    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind, sync: boolean = true) {
         const fieldName = index.toLowerCase();
         if (fieldName === "focusbutton") {
             const buttons = this.getValueJS("buttons");
@@ -174,7 +174,7 @@ export class Dialog extends Group {
             this.buttonGroup.setValue(index, value);
             return;
         }
-        super.setValue(index, value, alwaysNotify, kind);
+        super.setValue(index, value, alwaysNotify, kind, sync);
     }
 
     setNodeFocus(focusOn: boolean): boolean {

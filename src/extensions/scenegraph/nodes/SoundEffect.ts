@@ -29,14 +29,14 @@ export class SoundEffect extends Node {
         this.audioId = -1;
     }
 
-    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind) {
+    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind, sync: boolean = true) {
         const fieldName = index.toLowerCase();
         if (fieldName === "control" && isBrsString(value)) {
             const validControl = ["play", "stop"];
             const control = value.getValue().toLowerCase();
             if (!validControl.includes(control) || this.audioId < 0) {
                 value = new BrsString("none");
-                super.setValue(index, value, alwaysNotify, kind);
+                super.setValue(index, value, alwaysNotify, kind, sync);
                 return;
             }
             if (control === "play") {
@@ -53,7 +53,7 @@ export class SoundEffect extends Node {
         } else if (fieldName === "volume" && isNumberComp(value) && (jsValueOf(value) < 0 || jsValueOf(value) > 100)) {
             return;
         }
-        super.setValue(index, value, alwaysNotify, kind);
+        super.setValue(index, value, alwaysNotify, kind, sync);
     }
 
     getAudioId() {

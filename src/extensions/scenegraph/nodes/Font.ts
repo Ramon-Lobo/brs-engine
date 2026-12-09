@@ -45,12 +45,12 @@ export class Font extends Node {
         initSystemFonts(this.fontRegistry);
     }
 
-    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind) {
+    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind, sync: boolean = true) {
         const fieldName = index.toLowerCase();
         if (fieldName === "uri" && isBrsString(value)) {
             this.fontRegistry.registerFont(value.getValue(), true);
         }
-        super.setValue(index, value, alwaysNotify, kind);
+        super.setValue(index, value, alwaysNotify, kind, sync);
     }
 
     getUri() {

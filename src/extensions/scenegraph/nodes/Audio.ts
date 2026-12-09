@@ -63,7 +63,7 @@ export class Audio extends Node {
         sgRoot.setAudio(this);
     }
 
-    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind) {
+    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind, sync: boolean = true) {
         const fieldName = index.toLowerCase();
         if (fieldName === "control" && isBrsString(value)) {
             const validControl = ["start", "play", "pause", "resume", "stop"];
@@ -95,7 +95,7 @@ export class Audio extends Node {
         } else if (fieldName === "content" && value instanceof ContentNode) {
             if (!sgRoot.inTaskThread()) postMessage({ audioPlaylist: this.formatContent(value) });
         }
-        super.setValue(index, value, alwaysNotify, kind);
+        super.setValue(index, value, alwaysNotify, kind, sync);
     }
 
     setState(flags: number) {

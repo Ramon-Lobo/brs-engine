@@ -40,11 +40,11 @@ export class StandardMessageDialog extends StandardDialog {
         this.appendChildToParent(new StdDlgButtonArea());
     }
 
-    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind) {
+    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind, sync: boolean = true) {
         if (["message", "bullettext", "bullettype", "bottommessage"].includes(index.toLowerCase())) {
             this.contentDirty = true;
         }
-        super.setValue(index, value, alwaysNotify, kind);
+        super.setValue(index, value, alwaysNotify, kind, sync);
     }
 
     /**

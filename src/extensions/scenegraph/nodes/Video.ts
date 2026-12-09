@@ -252,7 +252,7 @@ export class Video extends Group {
         return super.get(index);
     }
 
-    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind) {
+    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind, sync: boolean = true) {
         const fieldName = index.toLowerCase();
 
         if (fieldName === "control" && isBrsString(value)) {
@@ -302,7 +302,7 @@ export class Video extends Group {
         } else if (fieldName === "contentisplaylist" && isBrsBoolean(value)) {
             const currentFlag = this.getValueJS("contentIsPlaylist");
             const newFlag = value.toBoolean();
-            super.setValue(index, value, alwaysNotify, kind);
+            super.setValue(index, value, alwaysNotify, kind, sync);
             const content = this.getValue("content");
             if (currentFlag !== newFlag && content instanceof ContentNode) {
                 // If the contentIsPlaylist flag changed, we need to reset the content
@@ -338,7 +338,7 @@ export class Video extends Group {
         } else if (fieldName === "trickplaybackgroundoverlay") {
             this.backgroundOverlay.setValue("uri", value);
         }
-        super.setValue(index, value, alwaysNotify, kind);
+        super.setValue(index, value, alwaysNotify, kind, sync);
     }
 
     setState(eventType: number, eventIndex: number) {

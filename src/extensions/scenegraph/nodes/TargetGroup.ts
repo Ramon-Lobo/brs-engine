@@ -63,10 +63,10 @@ export class TargetGroup extends Group {
         this.wrap = (this.getValueJS("wrap") as boolean) ?? false;
     }
 
-    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind) {
+    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind, sync: boolean = true) {
         const fieldName = index.toLowerCase();
         if (fieldName === "content" && value instanceof ContentNode) {
-            super.setValue(index, value, alwaysNotify, kind);
+            super.setValue(index, value, alwaysNotify, kind, sync);
             this.itemComps.length = 0;
             this.refreshContent();
             // Initialize focus on the first item. setFocusedItem() short-circuits when the index is
@@ -78,7 +78,7 @@ export class TargetGroup extends Group {
             }
             return;
         } else if (fieldName === "targetset" && value instanceof TargetSet) {
-            super.setValue(index, value, alwaysNotify, kind);
+            super.setValue(index, value, alwaysNotify, kind, sync);
             this.isDirty = true;
             super.setValueSilent("currTargetSet", value);
             return;
@@ -91,7 +91,7 @@ export class TargetGroup extends Group {
         } else if (fieldName === "wrap") {
             this.wrap = value instanceof BrsBoolean ? value.toBoolean() : this.wrap;
         }
-        super.setValue(index, value, alwaysNotify, kind);
+        super.setValue(index, value, alwaysNotify, kind, sync);
     }
 
     setNodeFocus(focusOn: boolean): boolean {

@@ -39,7 +39,7 @@ export class Label extends Group {
         }
     }
 
-    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind) {
+    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind, sync: boolean = true) {
         const fieldName = index.toLowerCase();
         // brighttest local-only patch (BRS-02): `forceUpperCase` is NOT a field of a real Roku Label. It exists
         // here as a non-device convenience and stores the uppercased text. Never offered upstream.
@@ -56,7 +56,7 @@ export class Label extends Group {
         if (!this.isDirty && fieldName === "text" && this.getValueJS("text") === value.toString()) {
             setDirty = false;
         }
-        super.setValue(index, value, alwaysNotify, kind);
+        super.setValue(index, value, alwaysNotify, kind, sync);
         if (resetFields.includes(fieldName)) {
             // Reset the flag if any relevant field changed and the label is not re-measured yet
             this.setEllipsized(false);

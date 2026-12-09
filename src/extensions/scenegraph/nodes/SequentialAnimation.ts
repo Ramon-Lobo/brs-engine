@@ -1,6 +1,7 @@
 import { AAMember, BrsString, isBrsString } from "brs-engine";
 import { AnimationBase } from "./AnimationBase";
 import { SGNodeType } from ".";
+import { FieldKind } from "../SGTypes";
 
 /**
  * Implements Roku's `SequentialAnimation`, launching child animations one at a time and waiting for each
@@ -20,13 +21,13 @@ export class SequentialAnimation extends AnimationBase {
      * Intercepts `control` writes so `start` initializes the iteration cursor and `stop` cancels any active
      * child animation.
      */
-    setValue(index: string, value: any, alwaysNotify?: boolean) {
+    setValue(index: string, value: any, alwaysNotify?: boolean, kind?: FieldKind, sync: boolean = true) {
         const isControl = index.toLowerCase() === "control";
         // Captured BEFORE the base class acts: `finish` routes through finishImmediately() -> stop(),
         // and this node's stop() override resets the cursor to -1, so by the time control returns the
         // active child is no longer known.
         const activeIndex = this.currentChildIndex;
-        super.setValue(index, value, alwaysNotify);
+        super.setValue(index, value, alwaysNotify, kind, sync);
         // Guarded like AnimationBase.setValue: a BrightScript `anim.control = 5` must be ignored,
         // not throw a JS TypeError out of the interpreter.
         if (!isControl || !isBrsString(value)) {

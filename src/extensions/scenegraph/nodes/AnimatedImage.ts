@@ -87,16 +87,16 @@ export class AnimatedImage extends Group {
         this.registerInitializedFields(initializedFields);
     }
 
-    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind) {
+    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind, sync: boolean = true) {
         const mapKey = index.toLowerCase();
         if (mapKey === "uri" || mapKey === "mimetype") {
-            super.setValue(index, value, alwaysNotify, kind);
+            super.setValue(index, value, alwaysNotify, kind, sync);
             this.maybeLoad();
             return;
         } else if (mapKey === "control") {
             this.handleControl(value.toString().toLowerCase());
         }
-        super.setValue(index, value, alwaysNotify, kind);
+        super.setValue(index, value, alwaysNotify, kind, sync);
     }
 
     /**

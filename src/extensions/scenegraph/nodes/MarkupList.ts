@@ -38,7 +38,7 @@ export class MarkupList extends ArrayGrid {
         this.hasNinePatch = true;
     }
 
-    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind) {
+    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind, sync: boolean = true) {
         const fieldName = index.toLowerCase();
         if (fieldName === "vertfocusanimationstyle") {
             if (!ValidFocusStyles.has(value.toString().toLowerCase())) {
@@ -49,7 +49,7 @@ export class MarkupList extends ArrayGrid {
             // Invalid fields for MarkupList
             return;
         }
-        super.setValue(index, value, alwaysNotify, kind);
+        super.setValue(index, value, alwaysNotify, kind, sync);
         if (fieldName === "content" || fieldName === "vertfocusanimationstyle") {
             this.topRow = 0;
         } else if (fieldName === "numrows") {

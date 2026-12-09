@@ -289,7 +289,7 @@ export class PosterGrid extends ArrayGrid {
         return { extent: y - startY, renderedRows };
     }
 
-    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind) {
+    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind, sync: boolean = true) {
         const fieldName = index.toLowerCase();
         if (fieldName === "vertfocusanimationstyle" && isBrsString(value)) {
             const style = value.getValue().toLowerCase();
@@ -302,7 +302,7 @@ export class PosterGrid extends ArrayGrid {
         }
         const affectsLayout = this.shouldResetLayout(fieldName);
         const invalidateVisuals = this.shouldInvalidateItemVisuals(fieldName);
-        super.setValue(index, value, alwaysNotify, kind);
+        super.setValue(index, value, alwaysNotify, kind, sync);
         if (affectsLayout) {
             this.layoutByIndex.clear();
             if (fieldName === "numcolumns" || fieldName === "basepostersize") {
@@ -1194,12 +1194,12 @@ class PosterGridItem extends Group {
         this.needsChildRefresh = true;
     }
 
-    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind) {
+    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind, sync: boolean = true) {
         if (index.toLowerCase() === "itemcontent" && value instanceof ContentNode) {
             this.content = value;
             this.needsChildRefresh = true;
         }
-        super.setValue(index, value, alwaysNotify, kind);
+        super.setValue(index, value, alwaysNotify, kind, sync);
     }
 
     protected renderNodeContent(

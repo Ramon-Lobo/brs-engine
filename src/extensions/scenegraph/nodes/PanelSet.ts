@@ -97,7 +97,7 @@ export class PanelSet extends Group implements UITransition {
         this.setValueSilent("focusable", BrsBoolean.True);
     }
 
-    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind) {
+    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind, sync: boolean = true) {
         const fieldName = index.toLowerCase();
         if (["numpanels", "isgoingback", "slidingstatus"].includes(fieldName)) {
             return; // Read-only fields; do not set
@@ -110,7 +110,7 @@ export class PanelSet extends Group implements UITransition {
             this.rightArrow.setValue("uri", new BrsString(uri));
             this.updateArrowPositions();
         } else if (fieldName === "arrowhorizoffset" || fieldName === "arrowvertoffset") {
-            super.setValue(index, value, alwaysNotify, kind);
+            super.setValue(index, value, alwaysNotify, kind, sync);
             this.updateArrowPositions();
             return;
         } else if (fieldName === "goback") {
@@ -119,13 +119,13 @@ export class PanelSet extends Group implements UITransition {
             }
             return;
         } else if (fieldName === "height") {
-            super.setValue(index, value, alwaysNotify, kind);
+            super.setValue(index, value, alwaysNotify, kind, sync);
             for (const panel of this.panels) {
                 this.adoptPanel(panel);
             }
             return;
         }
-        super.setValue(index, value, alwaysNotify, kind);
+        super.setValue(index, value, alwaysNotify, kind, sync);
     }
 
     /**
