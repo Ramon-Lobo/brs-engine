@@ -787,6 +787,27 @@ export class SGRoot {
     }
 
     /**
+     * Sleeps until the first task still holding fan-out updates drains its slot, or `ms` passes. The
+     * frame-cap wait calls it when it has nothing to fire or serve and only a full slot is pending:
+     * the drain wakes it at once, so fan-out is delivered as fast as when the loop spun, without the
+     * core. Anything else that turns up meanwhile (a timer, a Task request) waits at most `ms`, as
+     * it does in the idle pause.
+     * @param ms Longest wait in milliseconds.
+     */
+    waitFanoutDrain(ms: number) {
+        for (const thread of this._threads.values()) {
+            const task = thread.task;
+            if (task?.hasPendingFanout()) {
+                if (!task.waitFanoutDrain(ms)) {
+                    BrsDevice.idlePause(ms);
+                }
+                return;
+            }
+        }
+        BrsDevice.idlePause(ms);
+    }
+
+    /**
      * Logs a fault raised while serving one task from the render loop. Each task is served inside its
      * own try/catch: a fault must never tear down the render thread (which would stall every
      * rendezvous and silently drop in-flight updates).

@@ -652,6 +652,28 @@ export class Task extends Node {
     }
 
     /**
+     * Render thread: sleeps while this task's fan-out slot is still full, and wakes the moment the
+     * task drains it (the drain notifies the slot's version word), or after `ms`. For a frame-cap
+     * wait with nothing else to do but feed this slot: it used to spin on the slot instead.
+     * @param ms Longest wait in milliseconds (fractions allowed).
+     * @returns True when it waited (woken or timed out); false when the slot was not full or this thread may not block, so the caller pauses or polls as before.
+     */
+    waitFanoutDrain(ms: number): boolean {
+        const slot = this.fanoutBuffer;
+        const version = slot?.getVersion();
+        if (!slot || !version || ms <= 0) {
+            return false;
+        }
+        try {
+            slot.waitVersion(version, ms);
+            return true;
+        } catch {
+            // Atomics.wait is not allowed on this thread (a browser main thread): poll, as before
+            return false;
+        }
+    }
+
+    /**
      * Flushes queued fan-out updates into the dedicated buffer (render thread only). Writes are
      * synchronous and non-blocking: whenever the single slot is free, consecutive `set` updates are
      * packed into one `{ batch }` payload (bounded by `FANOUT_BATCH_MAX`/`FANOUT_BATCH_MAX_BYTES`),
