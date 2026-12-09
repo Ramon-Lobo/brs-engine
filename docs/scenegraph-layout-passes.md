@@ -173,6 +173,37 @@ the rect actually exists — otherwise degrade the traversal instead of skipping
 must also not clear `isDirty` or record a layout context, or the subtree stays frozen after a reveal.
 Details and the regression tests are in `.claude/docs/scenegraph-invariants.md`.
 
+## Writes that change nothing do not stale the layout
+
+A write is only a layout input when it changes a value. `Group.setValue` used to mark the node stale before
+every write (observers run inside the write and may measure, so the mark must come first), which made a
+refresh re-run the passes of the whole ancestor chain after an app rewrote a field with the value it already
+held: a tile that sets the same text, the same visibility and the same translation vector on every update
+paid 8 passes per `boundingRect()` for nothing, and so did every refresh of a detached subtree (a node that was
+never painted keeps `isDirty` set, so `Label`'s own "same text" check never held).
+
+`Group.writesSameValue` now decides, before the write, that nothing changes: equal numbers, strings or booleans,
+or arrays of them (`sameLayoutValue`), on a visible node, on a field that is not `alwaysNotify` or hidden. That
+write skips the stale mark (observers still run, as before) and `Node.setValue` skips `makeDirty`. Deliberately
+left as full writes, because the old path's result depends on them (found by the differential test below):
+
+- any write on a hidden node: layout passes hard-skip it, so the stale mark and the `[0,0]` measurement are
+  all that keep its rects in step;
+- `LayoutGroup` layout fields (`layoutDirection`, `itemSpacings`, alignments): re-applying a layout to children
+  it already placed measures them again and can move them;
+- a `Label` that has not been measured yet: its first write measures it.
+
+One difference remains, in a state no refresh had settled: a visible `Label` rewritten with its own text and then
+hidden before any bounding-rect read or frame keeps its last laid-out rects (scaled by its ancestors), where
+the old path reported the unscaled `[0,0]` measurement that the rewrite had left in them. Any read in
+between makes the two agree. The test reads once before hiding a node.
+
+`BRS_LAYOUT_SHORTCUTS_DISABLE=1` turns this off (field debugging; the test toggles `sgRoot.layoutShortcuts`).
+`LayoutShortcuts.test.js` runs random sequences of writes, child changes and `boundingRect` /
+`localBoundingRect` / `sceneBoundingRect` reads over Group, LayoutGroup, Label, Poster, Rectangle and
+ScrollingLabel trees (detached and under a Scene) on two identical trees, one with the shortcuts and one with
+them and pruning off, and requires every rect to agree.
+
 ## Related
 
 - `docs/scenegraph-rendezvous.md` — the other place render-thread timing is analysed in depth.

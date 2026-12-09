@@ -83,6 +83,15 @@ export class LayoutGroup extends Group {
         }
     }
 
+    /**
+     * A layout field rewritten with its own value still re-lays the group out, and that is not a no-op: applying a
+     * layout to children it already placed measures them again and can move them (a child whose bounds start
+     * right of its translation), so the rewrite is visible in the bounding rects. It stays a full write.
+     */
+    protected writesSameValue(mapKey: string, value: BrsType): boolean {
+        return !this.isLayoutField(mapKey) && super.writesSameValue(mapKey, value);
+    }
+
     setValueSilent(fieldName: string, value: BrsType) {
         super.setValueSilent(fieldName, this.canonicalizeEnumField(fieldName.toLowerCase(), value));
         if (this.isLayoutField(fieldName)) {

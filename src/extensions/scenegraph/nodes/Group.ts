@@ -23,7 +23,7 @@ import type { Label } from "./Label";
 import type { Poster } from "./Poster";
 import type { Rectangle } from "./Rectangle";
 import type { ScrollingLabel } from "./ScrollingLabel";
-import { Node } from "./Node";
+import { Node, sameLayoutValue } from "./Node";
 import { Field } from "./Field";
 import { FieldKind, FieldModel, isFont } from "../SGTypes";
 import { SGNodeType } from ".";
@@ -181,7 +181,13 @@ export class Group extends Node {
                     return;
                 }
             }
-            this.isDirty = true;
+            // Marked before the write because the write's observers run inside it and may measure. A write that
+            // leaves a plain value as it was changes no layout or paint input, so it stales nothing: marking it
+            // anyway re-ran the layout passes of the whole ancestor chain on every refresh (Roku does not
+            // re-lay-out either: the value is the same).
+            if (!(sgRoot.layoutShortcuts && this.writesSameValue(mapKey, value))) {
+                this.isDirty = true;
+            }
         }
         if (mapKey !== "enablerendertracking") {
             super.setValue(index, value, alwaysNotify, kind, sync);
@@ -193,6 +199,24 @@ export class Group extends Node {
             super.setValue(index, value, alwaysNotify, kind, sync);
             this.applyRenderTrackingEnabled(this.getValueJS("enableRenderTracking") === true);
         }
+    }
+
+    /** Whether `value` is, for layout and paint, what the field already holds (see `sameLayoutValue`). */
+    protected writesSameValue(mapKey: string, value: BrsType): boolean {
+        const field = this.fields.get(mapKey);
+        // A hidden node is skipped by layout passes (renderable types hard-skip), so the stale mark and the
+        // [0,0] measurements are all that keep its rects in step with its writes: it keeps the full write.
+        if (!this.isVisible()) {
+            return false;
+        }
+        if (!field || field.isAlwaysNotify() || field.isHidden() || field.getType() === FieldKind.Node) {
+            return false;
+        }
+        // A string written to a typed field is converted first; only a string over a string field is the same value.
+        if (isBrsString(value) && field.getType() !== FieldKind.String) {
+            return false;
+        }
+        return sameLayoutValue(field.getValue(false), value);
     }
 
     removeParent() {
