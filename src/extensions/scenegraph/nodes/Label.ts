@@ -105,7 +105,7 @@ export class Label extends Group {
     }
 
     protected renderLabel(rect: Rect, rotation: number, opacity: number, draw2D?: IfDraw2D, scale?: number[]) {
-        const font = this.getValue("font");
+        const font = this.getFontForDraw("font");
         const color = this.getValueJS("color") as number;
         const textField = this.getValueJS("text") as string;
         const horizAlign = this.getValueJS("horizAlign") || "left";

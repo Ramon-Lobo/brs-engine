@@ -256,7 +256,7 @@ export class ButtonGroup extends LayoutGroup {
         }
         const buttonsCount = buttons.length;
         const buttonHeight = this.getValueJS("buttonHeight") as number;
-        this.width = this.calculateButtonWidth(buttons, Font.drawFontOf(this.getValue("focusedTextFont")));
+        this.width = this.calculateButtonWidth(buttons, Font.drawFontOf(this.getFontForDraw("focusedTextFont")));
         for (let i = 0; i < buttonsCount; i++) {
             const buttonText = buttons[i];
             if (buttonText) {

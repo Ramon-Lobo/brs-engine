@@ -296,7 +296,7 @@ export class InfoPane extends Group {
         if (!wrap || width <= 0) {
             return measuredHeight;
         }
-        const drawFont = Font.drawFontOf(label.getValue("font"));
+        const drawFont = Font.drawFontOf(label.getFontForDraw("font"));
         if (!(drawFont instanceof RoFont)) {
             return measuredHeight;
         }

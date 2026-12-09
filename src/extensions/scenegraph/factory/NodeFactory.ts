@@ -119,7 +119,7 @@ import { ComponentDefinition, ComponentNode } from "../parser/ComponentDefinitio
 import { brsValueOf, replayPortNodeEvents } from "./Serializer";
 import { sgRoot } from "../SGRoot";
 import { convertHexColor, convertLong, convertNumber } from "../SGUtil";
-import { FieldAliasTarget, FieldKind, ObservedField } from "../SGTypes";
+import { FieldAliasTarget, FieldKind, FieldModel, LazyDefault, ObservedField } from "../SGTypes";
 
 /**
  * Checks if a given string value is a valid SGNodeType.
@@ -1277,6 +1277,37 @@ function parseFont(value?: string): BrsType {
     }
     const font = new Font();
     return font.setSystemFont(value.slice(5).toLowerCase()) ? font : BrsInvalid.Instance;
+}
+
+/** Recipe per field model for a font field's default (see `LazyDefault`). */
+const lazyFontDefaults = new WeakMap<FieldModel, LazyDefault>();
+/** Fonts to draw with in place of an untouched default, one per resolution and default font name. */
+const drawDefaultFonts = new Map<string, BrsType>();
+
+/**
+ * The default of a field of type `font`, built on first use. A node that never reads or writes the field
+ * does not hold a Font node at all, while the field keeps its place in the field map.
+ * @param model Field model whose `value` names the default system font, or is absent for the default Font.
+ * @returns The shared recipe of that model.
+ */
+export function lazyFontDefault(model: FieldModel): LazyDefault {
+    let lazy = lazyFontDefaults.get(model);
+    if (!lazy) {
+        lazy = new LazyDefault(
+            () => parseFont(model.value),
+            () => {
+                const key = `${sgRoot.scene?.ui?.resolution ?? "HD"}|${model.value ?? ""}`;
+                let font = drawDefaultFonts.get(key);
+                if (!font) {
+                    font = parseFont(model.value);
+                    drawDefaultFonts.set(key, font);
+                }
+                return font;
+            }
+        );
+        lazyFontDefaults.set(model, lazy);
+    }
+    return lazy;
 }
 
 /**

@@ -1867,7 +1867,7 @@ export class RowList extends ArrayGrid {
 
     private getLabelFont() {
         if (!this.labelFont) {
-            const drawFont = Font.drawFontOf(this.getValue("rowLabelFont"));
+            const drawFont = Font.drawFontOf(this.getFontForDraw("rowLabelFont"));
             this.labelFont = { drawFont, height: drawFont instanceof RoFont ? drawFont.measureTextHeight() : 0 };
         }
         return this.labelFont;

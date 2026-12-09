@@ -112,7 +112,7 @@ export class Button extends Group {
         const labelMax = maxWidth - this.margin * 2 - iconGap;
 
         const text = this.getValueJS("text") as string;
-        const font = this.getValue(nodeFocus ? "focusedTextFont" : "textFont");
+        const font = this.getFontForDraw(nodeFocus ? "focusedTextFont" : "textFont");
         const drawFont = Font.drawFontOf(font);
         const measured = drawFont instanceof RoFont ? drawFont.measureText(text, labelMax) : { width: 0, height: 0 };
         const labelCalc = Math.max(measured.width, labelMin);

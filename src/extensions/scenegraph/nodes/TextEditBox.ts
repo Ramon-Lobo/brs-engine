@@ -99,7 +99,7 @@ export class TextEditBox extends Group {
         // padding it out to that same chrome height, which used to push the text out of a tight
         // custom background entirely.
         const fallbackLineHeight = this.resolution === "FHD" ? 36 : 24;
-        const drawFont = Font.drawFontOf(this.textLabel.getValue("font"));
+        const drawFont = Font.drawFontOf(this.textLabel.getFontForDraw("font"));
         this.lineHeight = drawFont instanceof RoFont ? drawFont.measureTextHeight() : fallbackLineHeight;
 
         this.chromePaddingX = this.resolution === "FHD" ? 33 : 22;
@@ -381,7 +381,7 @@ export class TextEditBox extends Group {
                 textToMeasure = text.substring(0, Math.min(cursorPosition, text.length));
             }
             if (this.drawFont === undefined) {
-                const maybeFont = Font.drawFontOf(this.textLabel.getValue("font"));
+                const maybeFont = Font.drawFontOf(this.textLabel.getFontForDraw("font"));
                 if (maybeFont instanceof RoFont) {
                     this.drawFont = maybeFont;
                 } else {

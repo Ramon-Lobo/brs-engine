@@ -42,7 +42,7 @@ export class MonospaceLabel extends Label {
         draw2D?: IfDraw2D,
         scale?: number[]
     ): MeasuredText {
-        const drawFont = Font.drawFontOf(this.getValue("font"));
+        const drawFont = Font.drawFontOf(this.getFontForDraw("font"));
         const fullText = (this.getValueJS("text") as string) ?? "";
         if (!(drawFont instanceof RoFont)) {
             return { text: fullText, width: 0, height: 0, ellipsized: false };
