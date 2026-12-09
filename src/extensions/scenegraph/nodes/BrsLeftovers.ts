@@ -59,8 +59,9 @@ export class BrsLeftovers extends Node {
 
     /**
      * Lets go of what keeps detached nodes alive past their scope (see `SGRoot.releaseDetachedState`); a runner
-     * calls it at a suite boundary. `result` is `{ focusReleased, hostsReleased, hostsObserving }`: focus pointers
-     * made weak, and observing nodes freed since the last release / still alive.
+     * calls it at a suite boundary. `result` is `{ focusReleased, hostsReleased, hostsObserving, collected }`: focus
+     * pointers made weak, observing nodes freed since the last release / still alive, and whether a major
+     * collection ran (only once many more observing nodes are alive than the last collection left).
      */
     private release() {
         this.ownedField("result")?.setValue(toAssociativeArray({ ...sgRoot.releaseDetachedState() }));

@@ -72,6 +72,7 @@ describe("release of detached nodes at a scope boundary", () => {
     afterEach(() => {
         sgRoot.setFocused();
         sgRoot.releaseDetached = true;
+        sgRoot.releaseGcThreshold = 500;
     });
 
     test("without a release, dropped detached observers are retained for the job (the problem)", () => {
@@ -94,7 +95,7 @@ describe("release of detached nodes at a scope boundary", () => {
     test("BRS_RELEASE_DETACHED_DISABLE keeps the old behavior", () => {
         sgRoot.releaseDetached = false;
         const { calls, released } = runProbe({ focused: true, release: true });
-        expect(released).toEqual({ focusReleased: 0, hostsReleased: 0, hostsObserving: 0 });
+        expect(released).toEqual({ focusReleased: 0, hostsReleased: 0, hostsObserving: 0, collected: false });
         expect(calls).toBeGreaterThan(0);
     });
 
@@ -164,8 +165,88 @@ describe("release of detached nodes at a scope boundary", () => {
             focusReleased: 0,
             hostsReleased: expect.any(Number),
             hostsObserving: expect.any(Number),
+            collected: expect.any(Boolean),
         });
         leftovers.setValue("action", str("release"));
         expect(leftovers.getValueJS("result")).toHaveProperty("focusReleased", 0);
+    });
+});
+
+describe("the collection a release runs once many observing nodes are alive", () => {
+    /** Drops `count` detached nodes that each observe a Scene field, and returns what they were called back. */
+    function dropHosts(scene, count) {
+        const counters = [];
+        (() => {
+            for (let i = 0; i < count; i++) {
+                counters.push(observe(scene, "backgroundColor", new Node([], "Group")));
+            }
+        })();
+        return () => counters.reduce((sum, calls) => sum + calls(), 0);
+    }
+
+    beforeEach(() => {
+        sgRoot.releaseGcThreshold = 1;
+        sgRoot.releaseDetachedState(); // what earlier tests left alive is the baseline now
+    });
+
+    afterEach(() => {
+        sgRoot.releaseDetached = true;
+        sgRoot.releaseGcThreshold = 500;
+    });
+
+    test("frees the nodes a scope dropped without the caller collecting", () => {
+        const scene = newScene();
+        sgRoot.releaseGcThreshold = 50;
+        const calls = dropHosts(scene, 60);
+
+        const released = sgRoot.releaseDetachedState(); // no gc() here: the release asks for the collection
+
+        expect(released.collected).toBe(true);
+        expect(released.hostsReleased).toBeGreaterThanOrEqual(60);
+        scene.setValue("backgroundColor", str("0x010203FF"));
+        expect(calls()).toBe(0);
+    });
+
+    test("does not collect below the threshold, and then leaves the nodes to V8", () => {
+        const scene = newScene();
+        sgRoot.releaseGcThreshold = 50;
+        dropHosts(scene, 10);
+
+        expect(sgRoot.releaseDetachedState().collected).toBe(false);
+    });
+
+    test("counts against what the last collection left, not against zero", () => {
+        const scene = newScene();
+        sgRoot.releaseGcThreshold = 50;
+        const kept = [];
+        for (let i = 0; i < 60; i++) {
+            const host = new Node([], "Group");
+            kept.push(host);
+            observe(scene, "backgroundColor", host);
+        }
+        expect(sgRoot.releaseDetachedState().collected).toBe(true); // 60 more than before
+        expect(sgRoot.releaseDetachedState().collected).toBe(false); // the same 60 still alive: nothing new
+        expect(kept.length).toBe(60);
+    });
+
+    test("a threshold of 0 never collects", () => {
+        const scene = newScene();
+        sgRoot.releaseGcThreshold = 0;
+        dropHosts(scene, 60);
+
+        expect(sgRoot.releaseDetachedState().collected).toBe(false);
+    });
+
+    test("nodes that are still referenced survive the collection and keep their observers", () => {
+        const scene = newScene();
+        sgRoot.releaseGcThreshold = 50;
+        const attached = new Node([], "Group");
+        scene.appendChildToParent(attached);
+        const count = observe(scene, "backgroundColor", attached);
+        dropHosts(scene, 60);
+
+        expect(sgRoot.releaseDetachedState().collected).toBe(true);
+        scene.setValue("backgroundColor", str("0x040506FF"));
+        expect(count()).toBe(1);
     });
 });
