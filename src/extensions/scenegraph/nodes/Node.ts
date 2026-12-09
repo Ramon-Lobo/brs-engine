@@ -591,6 +591,9 @@ export class Node extends RoSGNode implements BrsValue {
                 // but notified later, once the whole chain is committed — see stageFocusedChild.
                 const sink = mapKey === "focusedchild" ? Node.focusStagingSink : undefined;
                 const staged = sink ? field.getValue(false) : undefined;
+                // A vector written with the numbers it already holds must not stale the layout (below).
+                const vectorBefore =
+                    value instanceof RoArray && sgRoot.layoutShortcuts ? field.getValue(false) : undefined;
                 this.notified = field.setValue(value, sink === undefined);
                 if (sink) {
                     sink.push(field);
@@ -612,7 +615,17 @@ export class Node extends RoSGNode implements BrsValue {
                 // own still goes to the owner, since the local copy may be stale.
                 const changed = staged ? field.differsFrom(staged) : this.notified;
                 if (changed || this.shouldRendezvous()) {
-                    this.makeDirty();
+                    // Arrays never compare equal for notification (observers still fire, as on a device), but a
+                    // vector holding the same numbers as before cannot change layout or paint: marking it dirty
+                    // would stale the whole ancestor chain and re-run its layout passes for nothing.
+                    const same =
+                        vectorBefore &&
+                        !sink &&
+                        !this.shouldRendezvous() &&
+                        sameLayoutValue(vectorBefore, field.getValue(false));
+                    if (!same) {
+                        this.makeDirty();
+                    }
                 }
             } else if (!isInvalid(value)) {
                 errorMsg = `BRIGHTSCRIPT: ERROR: roSGNode.AddReplace: "${this.nodeSubtype}.${index}": Type mismatch!`;
@@ -3221,4 +3234,36 @@ export class Node extends RoSGNode implements BrsValue {
         };
         return toAssociativeArray(threadData);
     }
+}
+
+/**
+ * Whether writing `after` over a field holding `before` leaves every value layout and paint can read as it
+ * was: equal numbers, strings or booleans, or arrays of them (a number written as another numeric kind
+ * counts: only the stored kind could differ, never the value). Anything else, including objects, is "not
+ * known to be the same".
+ */
+export function sameLayoutValue(before: BrsType, after: BrsType): boolean {
+    if (isAnyNumber(before) && isAnyNumber(after)) {
+        return before.getValue() === after.getValue();
+    }
+    if (isBrsString(before) && isBrsString(after)) {
+        return before.getValue() === after.getValue();
+    }
+    if (isBrsBoolean(before) && isBrsBoolean(after)) {
+        return before.toBoolean() === after.toBoolean();
+    }
+    if (before instanceof RoArray && after instanceof RoArray) {
+        const a = before.getElements();
+        const b = after.getElements();
+        if (a.length !== b.length) {
+            return false;
+        }
+        for (let i = 0; i < a.length; i++) {
+            if (!sameLayoutValue(a[i], b[i])) {
+                return false;
+            }
+        }
+        return true;
+    }
+    return false;
 }

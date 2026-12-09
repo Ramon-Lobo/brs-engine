@@ -1,4 +1,5 @@
 import { AAMember, Interpreter, BrsBoolean, BrsString, BrsType, Float, IfDraw2D, MeasuredText, Rect } from "brs-engine";
+import { sgRoot } from "../SGRoot";
 import { Group } from "./Group";
 import { FieldKind, FieldModel } from "../SGTypes";
 import { SGNodeType } from ".";
@@ -52,18 +53,27 @@ export class Label extends Group {
             }
         }
         const resetFields = ["text", "font", "width", "height", "numlines", "maxlines", "wrap", "linespacing"];
+        // A write that leaves the field as it was changes nothing the label's measurement reads, so it neither
+        // re-measures (that measurement places the label's rects at [0,0], which is why any other write must also
+        // stale the layout) nor stales it (see `Group.writesSameValue`). Only a label measured before qualifies, and
+        // not a hidden one (see `Group.writesSameValue`: a hidden label is never laid out by a pass, so its [0,0]
+        // measurement IS its rects).
+        const sameValue =
+            sgRoot.layoutShortcuts && this.measured !== undefined && this.writesSameValue(fieldName, value);
         let setDirty = true;
         if (!this.isDirty && fieldName === "text" && this.getValueJS("text") === value.toString()) {
             setDirty = false;
         }
         super.setValue(index, value, alwaysNotify, kind, sync);
-        if (resetFields.includes(fieldName)) {
+        if (!sameValue && resetFields.includes(fieldName)) {
             // Reset the flag if any relevant field changed and the label is not re-measured yet
             this.setEllipsized(false);
             this.measured = undefined;
             this.getMeasured(); // force re-measure
         }
-        this.isDirty = setDirty;
+        if (!sameValue) {
+            this.isDirty = setDirty;
+        }
     }
 
     getMeasured() {

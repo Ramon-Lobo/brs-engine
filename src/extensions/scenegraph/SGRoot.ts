@@ -393,6 +393,13 @@ export class SGRoot {
     /** Set by BRS_PRUNE_DISABLE: turns pruned layout refreshes off entirely (field debugging). */
     pruneDisabled: boolean = false;
 
+    /**
+     * Layout shortcuts that skip work no input of the layout changed for (a field rewritten with the value it
+     * holds). Set by BRS_LAYOUT_SHORTCUTS_DISABLE=1
+     * to turn them off; the differential layout test toggles it to compare both paths.
+     */
+    layoutShortcuts: boolean = true;
+
     /** Set once any node enables render tracking; gates the detach bookkeeping. */
     renderTrackingUsed: boolean = false;
 
@@ -443,6 +450,7 @@ export class SGRoot {
         // loads in Web Workers, where `process` does not exist.
         if (typeof process !== "undefined" && process.env) {
             this.pruneDisabled = process.env.BRS_PRUNE_DISABLE === "1";
+            this.layoutShortcuts = process.env.BRS_LAYOUT_SHORTCUTS_DISABLE !== "1";
             this.transitionsEnvDisabled = process.env.BRS_UI_TRANSITIONS === "0";
         }
         this._uiTransitionsEnabled = !this.transitionsEnvDisabled;
