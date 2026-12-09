@@ -1268,19 +1268,19 @@ export function getBrsValueFromFieldType(type: string, value?: string, defaultVa
  * @returns The default Font when there is no value, a Font for a known system font name, or
  *   BrsInvalid for any other string (a device stores invalid for those, see font-invalid-probe)
  */
-function parseFont(value?: string): BrsType {
+function parseFont(value?: string, resolution?: string): BrsType {
     if (value === undefined) {
-        return new Font();
+        return new Font([], SGNodeType.Font, resolution);
     }
     if (!value.startsWith("font:")) {
         return BrsInvalid.Instance;
     }
-    const font = new Font();
+    const font = new Font([], SGNodeType.Font, resolution);
     return font.setSystemFont(value.slice(5).toLowerCase()) ? font : BrsInvalid.Instance;
 }
 
-/** Recipe per field model for a font field's default (see `LazyDefault`). */
-const lazyFontDefaults = new WeakMap<FieldModel, LazyDefault>();
+/** Recipes per field model and resolution for a font field's default (see `LazyDefault`). */
+const lazyFontDefaults = new WeakMap<FieldModel, Map<string, LazyDefault>>();
 /** Fonts to draw with in place of an untouched default, one per resolution and default font name. */
 const drawDefaultFonts = new Map<string, BrsType>();
 
@@ -1288,24 +1288,34 @@ const drawDefaultFonts = new Map<string, BrsType>();
  * The default of a field of type `font`, built on first use. A node that never reads or writes the field
  * does not hold a Font node at all, while the field keeps its place in the field map.
  * @param model Field model whose `value` names the default system font, or is absent for the default Font.
- * @returns The shared recipe of that model.
+ * @param resolution UI resolution at the time the node is created; the Font is built for it whenever it is
+ *   built, as an eagerly built one would have been.
+ * @returns The shared recipe of that model and resolution.
  */
-export function lazyFontDefault(model: FieldModel): LazyDefault {
-    let lazy = lazyFontDefaults.get(model);
+export function lazyFontDefault(
+    model: FieldModel,
+    resolution: string = sgRoot.scene?.ui?.resolution ?? "HD"
+): LazyDefault {
+    let perResolution = lazyFontDefaults.get(model);
+    if (!perResolution) {
+        perResolution = new Map();
+        lazyFontDefaults.set(model, perResolution);
+    }
+    let lazy = perResolution.get(resolution);
     if (!lazy) {
         lazy = new LazyDefault(
-            () => parseFont(model.value),
+            () => parseFont(model.value, resolution),
             () => {
-                const key = `${sgRoot.scene?.ui?.resolution ?? "HD"}|${model.value ?? ""}`;
+                const key = `${resolution}|${model.value ?? ""}`;
                 let font = drawDefaultFonts.get(key);
                 if (!font) {
-                    font = parseFont(model.value);
+                    font = parseFont(model.value, resolution);
                     drawDefaultFonts.set(key, font);
                 }
                 return font;
             }
         );
-        lazyFontDefaults.set(model, lazy);
+        perResolution.set(resolution, lazy);
     }
     return lazy;
 }

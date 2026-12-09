@@ -142,4 +142,83 @@ describe("a font field's default node is built on first use", () => {
         label.get(text("font")).setValue("size", new Int32(60));
         expect(scenegraph.Font.drawFontOf(label.getFontForDraw("font"))).not.toBe(drawn);
     });
+
+    // The resolution a Font is built for is the one in force when the node was created, as it was
+    // when the Font was built up front.
+    describe("resolution", () => {
+        const { sgRoot } = scenegraph;
+        const withResolution = (resolution) => {
+            sgRoot._scene = resolution ? { ui: { resolution } } : undefined;
+        };
+        afterEach(() => withResolution(undefined));
+
+        it("keeps a pre-scene Label at the HD size when read after an FHD scene exists", () => {
+            withResolution(undefined);
+            const pre = create("Label");
+            const button = create("Button");
+            withResolution("FHD");
+            expect(pre.get(text("font")).getValueJS("size")).toBe(24);
+            const drawn = scenegraph.Font.drawFontOf(button.getFontForDraw("textFont"));
+            const eager = scenegraph.Font.drawFontOf(button.get(text("textFont")));
+            expect(drawn.measureTextHeight()).toBe(eager.measureTextHeight());
+        });
+
+        it("draws a pre-scene Label with the HD font in an FHD app", () => {
+            withResolution(undefined);
+            const pre = create("Label");
+            withResolution("FHD");
+            const drawn = scenegraph.Font.drawFontOf(pre.getFontForDraw("font"));
+            const hdHeight = drawn.measureTextHeight();
+            const created = create("Label");
+            expect(scenegraph.Font.drawFontOf(created.getFontForDraw("font")).measureTextHeight()).toBeGreaterThan(
+                hdHeight
+            );
+            expect(isLazy(pre, "font")).toBe(true);
+        });
+
+        it("gives a Label created in an FHD scene the FHD size", () => {
+            withResolution("FHD");
+            const label = create("Label");
+            withResolution(undefined);
+            expect(label.get(text("font")).getValueJS("size")).toBe(36);
+        });
+
+        it("gives a Label created in an FHD scene the FHD size when it is read in the scene", () => {
+            withResolution("FHD");
+            expect(create("Label").get(text("font")).getValueJS("size")).toBe(36);
+        });
+
+        it("gives a Label created without a scene (as in a Task before getScene) the HD size", () => {
+            withResolution(undefined);
+            const task = create("Label");
+            withResolution("FHD");
+            expect(task.get(text("font")).getValueJS("size")).toBe(24);
+        });
+    });
+
+    describe("address search", () => {
+        const group = (n) => {
+            const parent = create("Group");
+            const labels = [];
+            for (let i = 0; i < n; i++) {
+                const label = create("Label");
+                labels.push(label);
+                parent.appendChildToParent(label);
+            }
+            return { parent, labels };
+        };
+
+        it("does not build untouched fonts while searching fields for an address", () => {
+            const { parent, labels } = group(5);
+            expect(parent.findNodeByAddress(parent, "0xdeadbeef", true)).toBeUndefined();
+            expect(labels.every((label) => isLazy(label, "font"))).toBe(true);
+        });
+
+        it("still finds a node inside a built font", () => {
+            const { parent, labels } = group(5);
+            const font = labels[2].get(text("font"));
+            expect(parent.findNodeByAddress(parent, font.address, true)).toBe(font);
+            expect(isLazy(labels[3], "font")).toBe(true);
+        });
+    });
 });

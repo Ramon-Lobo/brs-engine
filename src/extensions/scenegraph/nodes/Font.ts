@@ -30,10 +30,10 @@ export class Font extends Node {
     private readonly fontRegistry: RoFontRegistry;
     private systemFont: string;
 
-    constructor(members: AAMember[] = [], readonly name: string = SGNodeType.Font) {
+    constructor(members: AAMember[] = [], readonly name: string = SGNodeType.Font, resolution?: string) {
         super([], name);
         this.setExtendsType(SGNodeType.Font, SGNodeType.Node);
-        this.resolution = sgRoot.scene?.ui?.resolution ?? "HD";
+        this.resolution = resolution ?? sgRoot.scene?.ui?.resolution ?? "HD";
         this.defaultSize = this.resolution === "HD" ? 24 : 36;
 
         this.registerDefaultFields(Font.defaultFields);
