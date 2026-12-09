@@ -45,7 +45,7 @@ export abstract class AnimationBase extends Node {
      * Intercepts writes to `control` so lifecycle changes flow through `handleControl` before updating the
      * stored value. All other fields defer to the base `Node` implementation.
      */
-    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind) {
+    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind, sync: boolean = true) {
         const mapKey = index.toLowerCase();
         const field = this.ownedField(mapKey);
 
@@ -56,7 +56,7 @@ export abstract class AnimationBase extends Node {
             this.fields.set(mapKey, field);
             return;
         }
-        super.setValue(index, value, alwaysNotify, kind);
+        super.setValue(index, value, alwaysNotify, kind, sync);
     }
 
     /**

@@ -89,12 +89,12 @@ export class InfoPane extends Group {
         this.secondaryLabel = this.createContentLabel("infoText2Color", this.fontSize, true, this.lineSpacing);
     }
 
-    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind) {
+    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind, sync: boolean = true) {
         const fieldName = index.toLowerCase();
         if (this.layoutFields.has(fieldName)) {
             this.isDirty = true;
         }
-        super.setValue(index, value, alwaysNotify, kind);
+        super.setValue(index, value, alwaysNotify, kind, sync);
     }
 
     protected renderNodeContent(

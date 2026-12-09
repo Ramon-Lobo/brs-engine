@@ -153,7 +153,7 @@ export class RowList extends ArrayGrid {
         this.rowScrollOffset[0] = 0;
     }
 
-    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind) {
+    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind, sync: boolean = true) {
         const fieldName = index.toLowerCase();
         if (fieldName === "rowfocusanimationstyle") {
             const style = value.toString().toLowerCase();
@@ -185,7 +185,7 @@ export class RowList extends ArrayGrid {
             this.rowTitleComps.length = 0;
             this.titleCompFailed = false;
         }
-        super.setValue(index, value, alwaysNotify, kind);
+        super.setValue(index, value, alwaysNotify, kind, sync);
     }
 
     /** Unmeasured against the list focus model: keeps its own (see `ArrayGrid.listFocusModel`). */

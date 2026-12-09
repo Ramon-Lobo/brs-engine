@@ -33,9 +33,9 @@ export class SimpleLabel extends Group {
         this.refreshFont();
     }
 
-    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind) {
+    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind, sync: boolean = true) {
         const fieldName = index.toLowerCase();
-        super.setValue(index, value, alwaysNotify, kind);
+        super.setValue(index, value, alwaysNotify, kind, sync);
         if (fieldName === "text" || fieldName === "fonturi" || fieldName === "fontsize") {
             this.refreshFont();
             this.measured = undefined;

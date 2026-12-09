@@ -33,7 +33,7 @@ export class BusySpinner extends Group {
         this.setValueSilent("poster", this.poster);
     }
 
-    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind) {
+    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind, sync: boolean = true) {
         const mapKey = index.toLowerCase();
 
         if (mapKey === "control") {
@@ -57,7 +57,7 @@ export class BusySpinner extends Group {
         } else if (mapKey === "uri") {
             this.poster.setValue("uri", value);
         }
-        super.setValue(index, value, alwaysNotify, kind);
+        super.setValue(index, value, alwaysNotify, kind, sync);
     }
 
     setBlendColor(color: BrsType) {

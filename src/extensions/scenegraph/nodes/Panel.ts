@@ -62,7 +62,7 @@ export class Panel extends Group {
         this.setValue("leftPosition", new Float(leftPos));
     }
 
-    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind) {
+    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind, sync: boolean = true) {
         const fieldName = index.toLowerCase();
         if (fieldName === "panelsize") {
             const sizeValue = PanelSizeValues.get(value.toString().toLowerCase());
@@ -70,6 +70,6 @@ export class Panel extends Group {
                 this.setSizeAndPosition(sizeValue);
             }
         }
-        super.setValue(index, value, alwaysNotify, kind);
+        super.setValue(index, value, alwaysNotify, kind, sync);
     }
 }

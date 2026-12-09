@@ -25,12 +25,12 @@ export class OverhangPanelSetScene extends Scene {
         this.appendChildToParent(panelSet);
     }
 
-    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind) {
+    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind, sync: boolean = true) {
         const fieldName = index.toLowerCase();
         if (["overhang", "panelset"].includes(fieldName)) {
             return; // Read-only fields; do not set
         }
-        super.setValue(index, value, alwaysNotify, kind);
+        super.setValue(index, value, alwaysNotify, kind, sync);
     }
 
     setInitState(state: "initializing" | "initialized") {

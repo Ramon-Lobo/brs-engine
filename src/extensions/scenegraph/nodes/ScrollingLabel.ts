@@ -1,5 +1,5 @@
 import { AAMember, BrsType, IfDraw2D, MeasuredText, Rect, RoFont } from "brs-engine";
-import { FieldModel } from "../SGTypes";
+import { FieldKind, FieldModel } from "../SGTypes";
 import { SGNodeType } from ".";
 import { Label } from "./Label";
 import { Font } from "./Font";
@@ -48,9 +48,9 @@ export class ScrollingLabel extends Label {
         this.checkForScrolling();
     }
 
-    setValue(index: string, value: BrsType, alwaysNotify?: boolean) {
+    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind, sync: boolean = true) {
         const wasVisible = this.getValueJS("visible") as boolean;
-        super.setValue(index, value, alwaysNotify); // Call base class set
+        super.setValue(index, value, alwaysNotify, kind, sync); // Call base class set
 
         if (this.isDirty) {
             const fieldName = index.toLowerCase();

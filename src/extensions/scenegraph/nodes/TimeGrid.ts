@@ -224,26 +224,26 @@ export class TimeGrid extends ArrayGrid {
         return focus;
     }
 
-    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind) {
+    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind, sync: boolean = true) {
         const fieldName = index.toLowerCase();
         if ((fieldName === "jumptochannel" || fieldName === "animatetochannel") && isNumberComp(value)) {
-            super.setValue(index, value, alwaysNotify, kind);
+            super.setValue(index, value, alwaysNotify, kind, sync);
             this.jumpToChannel(jsValueOf(value) as number);
             return;
         } else if (fieldName === "jumptoprogram" && isNumberComp(value)) {
-            super.setValue(index, value, alwaysNotify, kind);
+            super.setValue(index, value, alwaysNotify, kind, sync);
             this.focusCell(this.channelIndex, jsValueOf(value) as number);
             return;
         } else if (fieldName === "jumptochannelinfo" && isNumberComp(value)) {
-            super.setValue(index, value, alwaysNotify, kind);
+            super.setValue(index, value, alwaysNotify, kind, sync);
             this.jumpToChannelInfo(jsValueOf(value) as number);
             return;
         } else if (fieldName === "jumptotime" && isBrsString(value)) {
-            super.setValue(index, value, alwaysNotify, kind);
+            super.setValue(index, value, alwaysNotify, kind, sync);
             this.jumpToTime(value.toString());
             return;
         } else if (fieldName === "leftedgetargettime" && isNumberComp(value)) {
-            super.setValue(index, value, alwaysNotify, kind);
+            super.setValue(index, value, alwaysNotify, kind, sync);
             this.scrollToTime(jsValueOf(value) as number);
             return;
         } else if (fieldName === "content") {
@@ -252,7 +252,7 @@ export class TimeGrid extends ArrayGrid {
         }
         // `content` falls through to ArrayGrid.setValue, which calls refreshContent()
         // (overridden below) then setFocusedItem(0) (overridden below).
-        super.setValue(index, value, alwaysNotify, kind);
+        super.setValue(index, value, alwaysNotify, kind, sync);
     }
 
     /** Parse the root -> channels -> programs content tree into the per-channel model. */

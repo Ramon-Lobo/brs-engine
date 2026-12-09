@@ -39,7 +39,7 @@ export class BrsLeftovers extends Node {
         this.registerInitializedFields(members);
     }
 
-    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind) {
+    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind, sync: boolean = true) {
         const mapKey = index.toLowerCase();
         if (mapKey === "label" && isBrsString(value)) {
             sgRoot.setStartLabel(value.getValue());
@@ -52,7 +52,7 @@ export class BrsLeftovers extends Node {
             }
             return;
         }
-        super.setValue(index, value, alwaysNotify, kind);
+        super.setValue(index, value, alwaysNotify, kind, sync);
     }
 
     private report(stop: boolean) {

@@ -87,7 +87,7 @@ export class ButtonGroup extends LayoutGroup {
         this.lastPressHandled = "";
     }
 
-    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind) {
+    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind, sync: boolean = true) {
         const fieldName = index.toLowerCase();
         if (fieldName === "focusbutton") {
             const buttons = this.getValueJS("buttons");
@@ -107,7 +107,7 @@ export class ButtonGroup extends LayoutGroup {
         }
         const replacesButtons =
             fieldName === "buttons" && value instanceof RoArray && !this.isCurrentButtons(jsValueOf(value) as string[]);
-        super.setValue(index, value, alwaysNotify, kind);
+        super.setValue(index, value, alwaysNotify, kind, sync);
         if (replacesButtons) {
             // DEVICE-MEASURED (buttongroup-shrink-probe): a different array removes every child, custom
             // ones included, and creates a new Button per entry. The same array changes nothing.

@@ -171,7 +171,7 @@ export class TrickPlayBar extends Group {
         return false;
     }
 
-    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind) {
+    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind, sync: boolean = true) {
         const fieldName = index.toLowerCase();
         if (fieldName === "visible" && value instanceof BrsBoolean) {
             if (this.getValueJS("visible") !== value.toBoolean()) {
@@ -180,7 +180,7 @@ export class TrickPlayBar extends Group {
         } else if (this.built) {
             this.applyToChildren(fieldName, value);
         }
-        super.setValue(index, value, alwaysNotify, kind);
+        super.setValue(index, value, alwaysNotify, kind, sync);
     }
 
     /** Forwards a bar-level field to the internal child nodes that realize it. */

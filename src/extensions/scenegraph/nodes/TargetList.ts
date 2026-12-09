@@ -33,13 +33,13 @@ export class TargetList extends TargetGroup {
         this.registerInitializedFields(initializedFields);
     }
 
-    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind) {
+    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind, sync: boolean = true) {
         // focusedTargetSet is an array field, but apps commonly assign a single TargetSet to it
         // (fixed-focus case). Field validation rejects a lone Node into an array field, so wrap it.
         if (index.toLowerCase() === "focusedtargetset" && value instanceof TargetSet) {
             value = new RoArray([value]);
         }
-        super.setValue(index, value, alwaysNotify, kind);
+        super.setValue(index, value, alwaysNotify, kind, sync);
     }
 
     protected renderNodeContent(

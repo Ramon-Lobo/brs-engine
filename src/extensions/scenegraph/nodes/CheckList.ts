@@ -42,7 +42,7 @@ export class CheckList extends LabelList {
         return super.get(index);
     }
 
-    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind) {
+    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind, sync: boolean = true) {
         const fieldName = index.toLowerCase();
         if (fieldName === "checkedstate") {
             let states: boolean[] = [];
@@ -62,7 +62,7 @@ export class CheckList extends LabelList {
                 return;
             }
         }
-        super.setValue(index, value, alwaysNotify, kind);
+        super.setValue(index, value, alwaysNotify, kind, sync);
     }
 
     protected handleOK(press: boolean) {

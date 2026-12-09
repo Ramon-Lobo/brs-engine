@@ -62,7 +62,7 @@ export class Poster extends Group {
         this.registerInitializedFields(initializedFields);
     }
 
-    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind) {
+    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind, sync: boolean = true) {
         const fieldName = index.toLowerCase();
         if (fieldName === "uri") {
             const uri = jsValueOf(value);
@@ -85,7 +85,7 @@ export class Poster extends Group {
                 // committed only afterwards (the trailing super.setValue), that clear would be
                 // clobbered by the deferred write and the real image would revert to a placeholder.
                 // Returning here avoids that trailing re-commit.
-                super.setValue(index, value, alwaysNotify, kind);
+                super.setValue(index, value, alwaysNotify, kind, sync);
                 const loadStatus = this.loadUri(uri);
                 if (loadStatus !== "ready") {
                     const failedUri = this.getValueJS("failedBitmapUri") as string;
@@ -111,7 +111,7 @@ export class Poster extends Group {
                 value = new BrsString(mode.toLowerCase());
             }
         }
-        super.setValue(index, value, alwaysNotify, kind);
+        super.setValue(index, value, alwaysNotify, kind, sync);
     }
 
     /**

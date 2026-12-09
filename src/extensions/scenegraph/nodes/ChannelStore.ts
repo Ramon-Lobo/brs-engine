@@ -66,14 +66,14 @@ export class ChannelStore extends Node {
         this.channelStore = new RoChannelStore();
     }
 
-    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind) {
+    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind, sync: boolean = true) {
         const fieldName = index.toLowerCase();
         if (fieldName === "deltaorder") {
             // Intercepted before `super`: unlike every other input this is an incremental mutation
             // of the order, not a snapshot of it.
             this.applyDeltaOrder(value);
         }
-        super.setValue(index, value, alwaysNotify, kind);
+        super.setValue(index, value, alwaysNotify, kind, sync);
         if (fieldName === "command" && isBrsString(value) && value.getValue() !== "") {
             this.handleCommand(value.getValue().toLowerCase());
         } else if (fieldName === "request" && value instanceof RoAssociativeArray) {

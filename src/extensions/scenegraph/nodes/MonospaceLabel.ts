@@ -25,8 +25,8 @@ export class MonospaceLabel extends Label {
         this.registerInitializedFields(initializedFields);
     }
 
-    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind) {
-        super.setValue(index, value, alwaysNotify, kind);
+    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind, sync: boolean = true) {
+        super.setValue(index, value, alwaysNotify, kind, sync);
         const fieldName = index.toLowerCase();
         if (fieldName === "characterwidth" || fieldName === "firstchartruealign") {
             // Cell layout changed: drop the cached measurement and re-measure.

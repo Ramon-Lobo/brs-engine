@@ -51,7 +51,7 @@ export class GridPanel extends Panel {
         super.setValueSilent("rightLabel", this.rightLabel);
     }
 
-    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind) {
+    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind, sync: boolean = true) {
         const fieldName = index.toLowerCase();
         if (["arrayGrid", "grid", "list"].includes(fieldName)) {
             if (!(value instanceof ArrayGrid)) {
@@ -60,15 +60,15 @@ export class GridPanel extends Panel {
             value.setTranslationY(this.labelsAreaHeight);
             value.setValueSilent("width", this.getValue("width"));
             value.setValueSilent("height", this.getValue("height"));
-            super.setValue("arrayGrid", value, alwaysNotify, kind);
-            super.setValue("grid", value, alwaysNotify, kind);
-            super.setValue("list", value, alwaysNotify, kind);
+            super.setValue("arrayGrid", value, alwaysNotify, kind, sync);
+            super.setValue("grid", value, alwaysNotify, kind, sync);
+            super.setValue("list", value, alwaysNotify, kind, sync);
             value.itemFocusCallback = this.onItemFocusChanged.bind(this);
             return;
         } else if (["leftlabel", "rightlabel"].includes(fieldName)) {
             return; // Read-only fields; do not set
         } else if (["width", "height"].includes(fieldName)) {
-            super.setValue(index, value, alwaysNotify, kind);
+            super.setValue(index, value, alwaysNotify, kind, sync);
             const arrayGrid = this.getValue("arrayGrid");
             if (arrayGrid instanceof ArrayGrid) {
                 arrayGrid.setValueSilent(index, value);
@@ -92,7 +92,7 @@ export class GridPanel extends Panel {
                 this.nextPanelCallback(value);
             }
         }
-        super.setValue(index, value, alwaysNotify, kind);
+        super.setValue(index, value, alwaysNotify, kind, sync);
     }
 
     setNodeFocus(focusOn: boolean): boolean {

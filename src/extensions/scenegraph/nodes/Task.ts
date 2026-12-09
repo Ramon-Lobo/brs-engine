@@ -323,7 +323,7 @@ export class Task extends Node {
             }
             return;
         }
-        super.setValue(index, value, alwaysNotify, kind);
+        super.setValue(index, value, alwaysNotify, kind, sync);
         // Re-resolve: `super.setValue` may have *created* the field (the `alwaysNotify !== undefined`
         // branch), and the pre-`super` lookup above used `fields.get`, which misses lazily
         // materialized/aliased fields. Capturing it before the call skipped the sync entirely.

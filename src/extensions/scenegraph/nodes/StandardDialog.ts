@@ -146,7 +146,7 @@ export class StandardDialog extends Group {
         return added;
     }
 
-    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind) {
+    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind, sync: boolean = true) {
         const fieldName = index.toLowerCase();
         if (fieldName === "close") {
             index = "wasClosed";
@@ -168,7 +168,7 @@ export class StandardDialog extends Group {
                 value = new Float(this.width);
             }
         }
-        super.setValue(index, value, alwaysNotify, kind);
+        super.setValue(index, value, alwaysNotify, kind, sync);
     }
 
     setDefaultTranslation() {

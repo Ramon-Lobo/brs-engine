@@ -153,10 +153,10 @@ export class ZoomRowList extends ArrayGrid {
         this.rowWidth = 0;
     }
 
-    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind) {
+    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind, sync: boolean = true) {
         const fieldName = index.toLowerCase();
         if (fieldName === "content") {
-            super.setValue(index, value, alwaysNotify, kind);
+            super.setValue(index, value, alwaysNotify, kind, sync);
             this.rowItemComps.length = 0;
             this.rowItemComps.push([]);
             this.refreshContent();
@@ -195,7 +195,7 @@ export class ZoomRowList extends ArrayGrid {
         } else if (fieldName === "rowwidth" && isNumberComp(value)) {
             this.rowWidth = jsValueOf(value) as number;
         }
-        super.setValue(index, value, alwaysNotify, kind);
+        super.setValue(index, value, alwaysNotify, kind, sync);
     }
 
     protected setFocusedRow(rowIndex: number) {

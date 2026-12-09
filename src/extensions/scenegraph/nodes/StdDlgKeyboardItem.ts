@@ -35,8 +35,8 @@ export class StdDlgKeyboardItem extends Group implements StdDlgItem {
         this.applyLayout(this.getValueJS("keyLayout") as string);
     }
 
-    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind) {
-        super.setValue(index, value, alwaysNotify, kind);
+    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind, sync: boolean = true) {
+        super.setValue(index, value, alwaysNotify, kind, sync);
         if (index.toLowerCase() === "keylayout") {
             this.applyLayout(jsValueOf(value) as string);
         }

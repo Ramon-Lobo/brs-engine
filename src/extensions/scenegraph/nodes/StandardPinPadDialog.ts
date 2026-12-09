@@ -48,11 +48,11 @@ export class StandardPinPadDialog extends StandardDialog {
         this.linkField(this.keyboardItem, "textEditBox", "textEditBox");
     }
 
-    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind) {
+    setValue(index: string, value: BrsType, alwaysNotify?: boolean, kind?: FieldKind, sync: boolean = true) {
         if (index.toLowerCase() === "message") {
             this.contentDirty = true;
         }
-        super.setValue(index, value, alwaysNotify, kind);
+        super.setValue(index, value, alwaysNotify, kind, sync);
     }
 
     setNodeFocus(focusOn: boolean): boolean {
