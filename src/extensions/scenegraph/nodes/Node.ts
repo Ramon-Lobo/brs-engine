@@ -2090,7 +2090,11 @@ export class Node extends RoSGNode implements BrsValue {
         // Search fields if requested
         if (searchFields) {
             for (const [_, field] of root.fields) {
-                const value = field.getValue();
+                if (field.isLazy()) {
+                    // An unbuilt default node cannot be the node searched for; reading it would build it.
+                    continue;
+                }
+                const value = field.getValue(false);
                 if (value instanceof Node) {
                     const match = this.findNodeByAddress(value, address, searchFields, visited);
                     if (match) return match;
