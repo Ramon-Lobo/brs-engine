@@ -285,9 +285,15 @@ export class RoSGScreen extends BrsComponent implements BrsValue, BrsDraw2D, Dis
                     }
                     // Keep feeding Task fan-out slots as the tasks drain them. Runs no BrightScript.
                     const fanoutPending = sgRoot.flushFanouts();
-                    if (!fired && !served && !fanoutPending) {
-                        // Nothing to fire or feed: sleep a moment instead of spinning to the end of the frame
-                        BrsDevice.idlePause(IdlePauseMs);
+                    if (!fired && !served) {
+                        // Nothing to fire or serve: sleep a moment instead of spinning to the end of the frame.
+                        // With fan-out waiting on a Task that has not drained its slot, sleep on that slot
+                        // so the drain wakes this loop at once.
+                        if (fanoutPending) {
+                            sgRoot.waitFanoutDrain(IdlePauseMs);
+                        } else {
+                            BrsDevice.idlePause(IdlePauseMs);
+                        }
                     }
                     timeStamp = Date.now();
                 }
