@@ -58,6 +58,42 @@ const clearKeptObjects: (() => void) | undefined = (() => {
     }
 })();
 
+/**
+ * Runs a major (mark-compact) collection. Returns false where one cannot be asked for. V8 starts one when the heap
+ * has grown enough, which can be many test suites after a detached node was dropped: until then the node and
+ * everything it observes keeps running (see `SGRoot.releaseDetachedState`). Node's `gc` is behind a flag that
+ * can still be set once the isolate runs, so it is enabled on first use (a no-op if `--expose-gc` is already
+ * on) and read from a fresh context; the flag only adds the `gc` global to contexts created afterwards.
+ */
+const collectGarbage: () => boolean = (() => {
+    let gc: (() => void) | undefined;
+    let tried = false;
+    return () => {
+        // Lazy: an app that never has detached observers never touches the engine flags.
+        if (!tried) {
+            tried = true;
+            try {
+                const proc = (globalThis as any).process;
+                gc = (globalThis as any).gc;
+                if (typeof gc !== "function") {
+                    proc?.getBuiltinModule?.("node:v8")?.setFlagsFromString("--expose-gc");
+                    gc = proc?.getBuiltinModule?.("node:vm")?.runInNewContext("gc");
+                }
+                if (typeof gc !== "function") {
+                    gc = undefined;
+                }
+            } catch {
+                gc = undefined;
+            }
+        }
+        if (!gc) {
+            return false;
+        }
+        gc();
+        return true;
+    };
+})();
+
 type FocusSlot = "_focused" | "_chainOwner" | "_chainExtension" | "_lastFocusTarget";
 const focusSlots: FocusSlot[] = ["_focused", "_chainOwner", "_chainExtension", "_lastFocusTarget"];
 
@@ -412,6 +448,14 @@ export class SGRoot {
     /** `releaseDetachedState` runs; BRS_RELEASE_DETACHED_DISABLE=1 turns it off. */
     releaseDetached: boolean = true;
 
+    /**
+     * `releaseDetachedState` also runs a major collection once this many more observing nodes are alive than
+     * the last collection left; 0 turns that off. BRS_RELEASE_GC_THRESHOLD sets it.
+     */
+    releaseGcThreshold: number = 500;
+    /** Observing nodes alive right after the last collection `releaseDetachedState` ran. */
+    private _observingAfterGc: number = 0;
+
     /** Set once any node enables render tracking; gates the detach bookkeeping. */
     renderTrackingUsed: boolean = false;
 
@@ -464,6 +508,14 @@ export class SGRoot {
             this.pruneDisabled = process.env.BRS_PRUNE_DISABLE === "1";
             this.layoutShortcuts = process.env.BRS_LAYOUT_SHORTCUTS_DISABLE !== "1";
             this.releaseDetached = process.env.BRS_RELEASE_DETACHED_DISABLE !== "1";
+            const gcThreshold = Number(process.env.BRS_RELEASE_GC_THRESHOLD);
+            if (
+                process.env.BRS_RELEASE_GC_THRESHOLD !== undefined &&
+                Number.isFinite(gcThreshold) &&
+                gcThreshold >= 0
+            ) {
+                this.releaseGcThreshold = gcThreshold;
+            }
             this.transitionsEnvDisabled = process.env.BRS_UI_TRANSITIONS === "0";
         }
         this._uiTransitionsEnabled = !this.transitionsEnvDisabled;
@@ -678,12 +730,26 @@ export class SGRoot {
      * 2. V8 holds every WeakRef target it created or read in the current job until the job ends, and an app
      *    thread is one job: the observer registry's weak subscribers (and what they reach) stayed. The
      *    kept list is cleared, as the render pass does between frames.
-     * Pointers at nodes under the scene are untouched. BRS_RELEASE_DETACHED_DISABLE=1 turns this off.
-     * @returns How many pointers were made weak, and how many observing hosts were freed since the last call
+     * 3. Neither is enough alone: a node is only freed by a major collection, V8 runs one when the heap has grown
+     *    enough, and a dropped node that observes a Scene or global field is read on every write to it, which
+     *    puts it back on the kept list. In a long run it can outlive its scope by many suites, with every
+     *    observer it has firing on each write (tens of thousands of layout refreshes in a test run). Once
+     *    `releaseGcThreshold` more observing nodes are alive than the last collection left, a major collection
+     *    is run here, right after the kept list was cleared, so the nodes the scope dropped are freed now.
+     *    Only where `gc` can be reached (Node); elsewhere the earlier steps apply on their own.
+     * Pointers at nodes under the scene are untouched. BRS_RELEASE_DETACHED_DISABLE=1 turns this off,
+     * BRS_RELEASE_GC_THRESHOLD=0 turns off step 3.
+     * @returns How many pointers were made weak, how many observing hosts were freed since the last call, how
+     * many are alive, and whether a collection ran
      */
-    releaseDetachedState(): { focusReleased: number; hostsReleased: number; hostsObserving: number } {
+    releaseDetachedState(): {
+        focusReleased: number;
+        hostsReleased: number;
+        hostsObserving: number;
+        collected: boolean;
+    } {
         if (!this.releaseDetached) {
-            return { focusReleased: 0, hostsReleased: 0, hostsObserving: 0 };
+            return { focusReleased: 0, hostsReleased: 0, hostsObserving: 0, collected: false };
         }
         let focusReleased = 0;
         if (typeof WeakRef !== "undefined") {
@@ -697,9 +763,23 @@ export class SGRoot {
             }
         }
         // Count first: reading a WeakRef puts its target on the kept list, which is cleared right after.
-        const hosts = pruneObserverHosts();
+        let hosts = pruneObserverHosts();
         clearKeptObjects?.();
-        return { focusReleased, hostsReleased: hosts.released, hostsObserving: hosts.alive };
+        let hostsReleased = hosts.released;
+        let collected = false;
+        if (
+            this.releaseGcThreshold > 0 &&
+            clearKeptObjects &&
+            hosts.alive - this._observingAfterGc >= this.releaseGcThreshold &&
+            collectGarbage()
+        ) {
+            collected = true;
+            hosts = pruneObserverHosts();
+            clearKeptObjects();
+            hostsReleased += hosts.released;
+            this._observingAfterGc = hosts.alive;
+        }
+        return { focusReleased, hostsReleased, hostsObserving: hosts.alive, collected };
     }
 
     /**
