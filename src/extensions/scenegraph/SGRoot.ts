@@ -20,6 +20,7 @@ import { ComponentDefinition } from "./parser/ComponentDefinition";
 import { Global } from "./nodes/Global";
 import { StartStamped, ThreadInfo } from "./SGTypes";
 import { sgClock } from "./SGClock";
+import { pruneObserverHosts } from "./ObserverHosts";
 import { IDENTITY_SCENE_MAP, SceneMap } from "./SGUtil";
 import type { SoundEffect } from "./nodes/SoundEffect";
 import type { RoSGNode } from "./components/RoSGNode";
@@ -57,6 +58,9 @@ const clearKeptObjects: (() => void) | undefined = (() => {
     }
 })();
 
+type FocusSlot = "_focused" | "_chainOwner" | "_chainExtension" | "_lastFocusTarget";
+const focusSlots: FocusSlot[] = ["_focused", "_chainOwner", "_chainExtension", "_lastFocusTarget"];
+
 /** The Task of a thread registry entry: the running one, or a stopped one that is still alive. */
 function taskOf(thread: { task?: Task; idle?: WeakRef<Task> }): Task | undefined {
     return thread.task ?? thread.idle?.deref();
@@ -77,6 +81,11 @@ export class SGRoot {
     private _chainOwner?: RoSGNode;
     private _chainExtension?: RoSGNode;
     private _lastFocusTarget?: RoSGNode;
+    /**
+     * The four focus pointers above, held weakly once `releaseDetachedState` found their node outside the
+     * scene (see there). A strong pointer set later replaces them; the getters read either.
+     */
+    private _weakFocus: { [K in FocusSlot]?: WeakRef<RoSGNode> } = {};
     private _threadId: number;
     private _resolution: string;
     private readonly _autoSub: { search: string; replace: string };
@@ -248,22 +257,22 @@ export class SGRoot {
     }
 
     get focused(): RoSGNode | undefined {
-        return this._focused;
+        return this._focused ?? this._weakFocus._focused?.deref();
     }
 
     /** The node whose path the next focus transaction unsets (see `Node.applyFocus`). */
     get chainOwner(): RoSGNode | undefined {
-        return this._chainOwner;
+        return this._chainOwner ?? this._weakFocus._chainOwner?.deref();
     }
 
     /** The node a nested forward extended the chain owner's chain to (see `Node.applyNestedFocus`). */
     get chainExtension(): RoSGNode | undefined {
-        return this._chainExtension;
+        return this._chainExtension ?? this._weakFocus._chainExtension?.deref();
     }
 
     /** The target of the last `setFocus(true)` call to return (see `Node.applyNestedFocus`). */
     get lastFocusTarget(): RoSGNode | undefined {
-        return this._lastFocusTarget;
+        return this._lastFocusTarget ?? this._weakFocus._lastFocusTarget?.deref();
     }
 
     get sfx(): (SoundEffect | undefined)[] {
@@ -400,6 +409,9 @@ export class SGRoot {
      */
     layoutShortcuts: boolean = true;
 
+    /** `releaseDetachedState` runs; BRS_RELEASE_DETACHED_DISABLE=1 turns it off. */
+    releaseDetached: boolean = true;
+
     /** Set once any node enables render tracking; gates the detach bookkeeping. */
     renderTrackingUsed: boolean = false;
 
@@ -451,6 +463,7 @@ export class SGRoot {
         if (typeof process !== "undefined" && process.env) {
             this.pruneDisabled = process.env.BRS_PRUNE_DISABLE === "1";
             this.layoutShortcuts = process.env.BRS_LAYOUT_SHORTCUTS_DISABLE !== "1";
+            this.releaseDetached = process.env.BRS_RELEASE_DETACHED_DISABLE !== "1";
             this.transitionsEnvDisabled = process.env.BRS_UI_TRANSITIONS === "0";
         }
         this._uiTransitionsEnabled = !this.transitionsEnvDisabled;
@@ -596,6 +609,7 @@ export class SGRoot {
      */
     setFocused(node?: RoSGNode) {
         this._focused = node;
+        this._weakFocus._focused = undefined;
         this._focusTakenInScene = node !== undefined && this.isUnderScene(node);
         if (!node) {
             this.setChainOwner();
@@ -633,6 +647,8 @@ export class SGRoot {
     setChainOwner(node?: RoSGNode) {
         this._chainOwner = node;
         this._chainExtension = undefined;
+        this._weakFocus._chainOwner = undefined;
+        this._weakFocus._chainExtension = undefined;
     }
 
     /**
@@ -641,6 +657,7 @@ export class SGRoot {
      */
     setChainExtension(node?: RoSGNode) {
         this._chainExtension = node;
+        this._weakFocus._chainExtension = undefined;
     }
 
     /**
@@ -649,6 +666,40 @@ export class SGRoot {
      */
     setLastFocusTarget(node?: RoSGNode) {
         this._lastFocusTarget = node;
+        this._weakFocus._lastFocusTarget = undefined;
+    }
+
+    /**
+     * Lets go of what keeps detached nodes alive, for a scope boundary (a test suite ending): a device frees a
+     * node nothing references any more, but two engine roots retained it here.
+     * 1. A focus pointer (`focused`, `chainOwner`, `chainExtension`, `lastFocusTarget`) at a node outside the scene
+     *    (a focus taken inside a detached tree, kept on purpose for a later mount) becomes a weak one: it keeps
+     *    working while anything else references the node, and the node is freed when nothing does.
+     * 2. V8 holds every WeakRef target it created or read in the current job until the job ends, and an app
+     *    thread is one job: the observer registry's weak subscribers (and what they reach) stayed. The
+     *    kept list is cleared, as the render pass does between frames.
+     * Pointers at nodes under the scene are untouched. BRS_RELEASE_DETACHED_DISABLE=1 turns this off.
+     * @returns How many pointers were made weak, and how many observing hosts were freed since the last call
+     */
+    releaseDetachedState(): { focusReleased: number; hostsReleased: number; hostsObserving: number } {
+        if (!this.releaseDetached) {
+            return { focusReleased: 0, hostsReleased: 0, hostsObserving: 0 };
+        }
+        let focusReleased = 0;
+        if (typeof WeakRef !== "undefined") {
+            for (const slot of focusSlots) {
+                const node = this[slot];
+                if (node && !this.isUnderScene(node)) {
+                    this._weakFocus[slot] = new WeakRef(node);
+                    this[slot] = undefined;
+                    focusReleased++;
+                }
+            }
+        }
+        // Count first: reading a WeakRef puts its target on the kept list, which is cleared right after.
+        const hosts = pruneObserverHosts();
+        clearKeptObjects?.();
+        return { focusReleased, hostsReleased: hosts.released, hostsObserving: hosts.alive };
     }
 
     /**

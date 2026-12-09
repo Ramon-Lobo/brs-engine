@@ -31,6 +31,7 @@ import {
     Uninitialized,
     BrsDevice,
 } from "brs-engine";
+import { noteObserverHost } from "../ObserverHosts";
 import { Node } from "./Node";
 import { RoSGNodeEvent } from "../events/RoSGNodeEvent";
 import { getValueKindFromFieldType } from "../factory/NodeFactory";
@@ -84,6 +85,7 @@ function subscriberIdOf(node: Node): number {
     if (id === undefined) {
         id = ++lastSubscriberId;
         subscriberIds.set(node, id);
+        noteObserverHost(node);
     }
     return id;
 }
