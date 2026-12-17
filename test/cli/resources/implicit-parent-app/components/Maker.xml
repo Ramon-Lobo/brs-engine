@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    Creates nodes with createObject("roSGNode", ...) from its own scope: in init(), in a function
+    reached through callFunc, and in an observer callback. On a device each new node reports the
+    creating component as getParent() without being one of its children.
+-->
+<component name="Maker" extends="Group">
+    <interface>
+        <field id="trig" type="integer" onChange="onTrig" />
+        <function name="mk" />
+        <function name="mkContent" />
+        <function name="initInfo" />
+        <function name="obsInfo" />
+        <function name="clr" />
+    </interface>
+    <script type="text/brightscript" uri="Maker.brs" />
+</component>

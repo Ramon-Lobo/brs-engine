@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- createObject at the scene root: the Scene's init creates nodes, each reports the Scene as parent. -->
+<component name="MakerScene" extends="Scene">
+    <interface>
+        <function name="info" />
+    </interface>
+    <script type="text/brightscript">
+        <![CDATA[
+        sub init()
+            m.before = m.top.getChildCount()
+            m.made = [CreateObject("roSGNode", "Group"), CreateObject("roSGNode", "ContentNode"), CreateObject("roSGNode", "Probe")]
+        end sub
+        function info() as string
+            r = ""
+            for each n in m.made
+                p = n.getParent()
+                if p = invalid
+                    r += n.subtype() + ":p=inv "
+                else if p.isSameNode(m.top)
+                    r += n.subtype() + ":p=scene "
+                else
+                    r += n.subtype() + ":p=" + p.subtype() + " "
+                end if
+            end for
+            return r + "cc=" + m.top.getChildCount().toStr() + " was " + m.before.toStr()
+        end function
+        ]]>
+    </script>
+</component>

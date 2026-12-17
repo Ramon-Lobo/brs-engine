@@ -32,7 +32,7 @@ import { sgRoot } from "./SGRoot";
 import { Task } from "./nodes/Task";
 import { Field } from "./nodes/Field";
 import { Node } from "./nodes/Node";
-import { initializeTask, createNode, updateTypeDefHierarchy, getNodeType } from "./factory/NodeFactory";
+import { initializeTask, createScriptNode, updateTypeDefHierarchy, getNodeType } from "./factory/NodeFactory";
 import { RoSGScreen, pollCurrentScreen } from "./components/RoSGScreen";
 import { getRenderThreadQueue } from "./components/RoRenderThreadQueue";
 import packageInfo from "../../../packages/scenegraph/package.json";
@@ -68,7 +68,7 @@ export class BrightScriptExtension implements BrsExtension {
         BrsObjects.set("roSGScreen", () => new RoSGScreen(), 0);
         BrsObjects.set(
             "roSGNode",
-            (interpreter: Interpreter, type: BrsString) => createNode(type.getValue(), interpreter),
+            (interpreter: Interpreter, type: BrsString) => createScriptNode(type.getValue(), interpreter),
             1
         );
         // Re-register roMessagePort to handle the specific case of ports created in the Main thread

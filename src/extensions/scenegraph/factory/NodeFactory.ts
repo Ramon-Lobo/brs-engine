@@ -426,6 +426,32 @@ export function createNode(type: string, interpreter?: Interpreter, parent?: Nod
 }
 
 /**
+ * `createObject("roSGNode", type)`: creates the node as `createNode` does, then, when the call ran in a
+ * component's scope, records that component as the node's creator, which script `getParent()` reports
+ * until the node is appended somewhere (see `Node.setCreator`). Done after `createNode` returns, so the
+ * new node's own `init()` still sees no parent, as on a device.
+ *
+ * Verified on a device: a component's `init()`, a function reached through `callFunc`, an observer
+ * callback, spec code running on a test node, and the Scene's own scope. Not emulated: a Task thread and
+ * a Task node's own scope, where the device result depends on the kinds of node involved and is not
+ * settled, so a node made in a Task thread keeps the Task as its real parent, set by `createNode`. The
+ * main thread has no component scope, so nothing is recorded there.
+ * @param type Type name of the node to create
+ * @param interpreter Interpreter running the `createObject` call
+ * @returns Created node instance or BrsInvalid if creation fails
+ */
+export function createScriptNode(type: string, interpreter: Interpreter): Node | BrsInvalid {
+    const node = createNode(type, interpreter);
+    if (node instanceof Node && !sgRoot.inTaskThread()) {
+        const host = interpreter.environment.hostNode;
+        if (host instanceof Node && host !== node && !(host instanceof Task)) {
+            node.setCreator(host);
+        }
+    }
+    return node;
+}
+
+/**
  * Creates a SceneGraph node based on the specified type and subtype.
  * Focused on serialization, custom XML nodes are created flat, without children and not initialized.
  * @param type Type name of the node to create

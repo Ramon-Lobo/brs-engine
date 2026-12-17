@@ -137,6 +137,12 @@ export class Node extends RoSGNode implements BrsValue {
 
     /** Parent node reference or invalid when detached. */
     protected parent: Node | BrsInvalid;
+    /**
+     * The component this node was created from by `createObject("roSGNode", ...)`, reported by script
+     * `getParent()` until the node gets a real parent (see `setCreator`). Held weakly so it never keeps
+     * the creator alive, and kept apart from `parent` so nothing that walks the tree sees it.
+     */
+    private creatorRef?: WeakRef<Node>;
     /** Thread identifier that owns the node instance. */
     protected owner: number;
     /**
@@ -972,6 +978,32 @@ export class Node extends RoSGNode implements BrsValue {
     }
 
     /**
+     * Records the component that created this node with `createObject("roSGNode", ...)`. On a device
+     * such a node reports its creator as `getParent()` before it is appended anywhere, though the
+     * creator does not hold it as a child (`getChildCount`, `findNode` and `removeChildren` on the
+     * creator ignore it). The link is dropped by the first real parent (`setNodeParent`) and does not
+     * come back when the node is removed from it; it goes when the creator is collected.
+     * @param creator Component whose scope ran the `createObject` call.
+     */
+    setCreator(creator: Node) {
+        if (typeof WeakRef !== "undefined" && !(this.parent instanceof Node)) {
+            this.creatorRef = new WeakRef(creator);
+        }
+    }
+
+    /**
+     * What script `getParent()` reports: the parent, or for a node never attached anywhere the live
+     * component that created it (see `setCreator`).
+     */
+    getScriptParent(): Node | BrsInvalid {
+        const parent = this.getNodeParent();
+        if (parent instanceof Node || !this.creatorRef) {
+            return parent;
+        }
+        return this.creatorRef.deref() ?? BrsInvalid.Instance;
+    }
+
+    /**
      * Resolves the RSGPalette color set that themes this node.
      *
      * On Roku, palette colors cascade down the scene graph: a node is themed by the nearest
@@ -1050,6 +1082,7 @@ export class Node extends RoSGNode implements BrsValue {
 
     setNodeParent(parent: Node) {
         this.parent = parent;
+        this.creatorRef = undefined;
         this.restoreFocusChainOnAttach();
     }
 
@@ -1089,6 +1122,7 @@ export class Node extends RoSGNode implements BrsValue {
      */
     removeParent() {
         this.parent = BrsInvalid.Instance;
+        this.creatorRef = undefined;
     }
 
     /**

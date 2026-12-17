@@ -251,6 +251,10 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
 
     abstract getNodeChildren(): BrsType[];
     abstract getNodeParent(): RoSGNode | BrsInvalid;
+    /** What script `getParent()` reports; a node can name its creating component (see `Node.setCreator`). */
+    getScriptParent(): RoSGNode | BrsInvalid {
+        return this.getNodeParent();
+    }
     abstract findNodeById(node: RoSGNode, id: string): RoSGNode | BrsInvalid;
     abstract appendChildToParent(child: BrsType): boolean;
     abstract addObserver(
@@ -1302,7 +1306,7 @@ export abstract class RoSGNode extends BrsComponent implements BrsValue, ISGNode
                 if (remote !== undefined) {
                     return remote;
                 }
-                return this.getNodeParent();
+                return this.getScriptParent();
             },
         });
     }
