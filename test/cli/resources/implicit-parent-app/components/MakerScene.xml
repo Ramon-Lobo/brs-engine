@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- createObject at the scene root: not verified on a device, so no implicit parent is emulated there. -->
+<component name="MakerScene" extends="Scene">
+    <interface>
+        <function name="info" />
+    </interface>
+    <script type="text/brightscript">
+        <![CDATA[
+        sub init()
+            m.n = CreateObject("roSGNode", "Group")
+        end sub
+        function info() as string
+            if m.n.getParent() = invalid then return "p=inv"
+            return "p=" + m.n.getParent().subtype()
+        end function
+        ]]>
+    </script>
+</component>

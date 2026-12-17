@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- A component made by Maker; reports its parent from its own init(), before createObject returns. -->
+<component name="Probe" extends="Group">
+    <script type="text/brightscript">
+        <![CDATA[
+        sub init()
+            print "probe init parent invalid = "; m.top.getParent() = invalid
+        end sub
+        ]]>
+    </script>
+</component>
