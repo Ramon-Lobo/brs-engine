@@ -16,6 +16,7 @@ import {
 import { FieldKind, FieldModel } from "../SGTypes";
 import { Poster, SGNodeType } from ".";
 import { Group } from "./Group";
+import { trimItemComponents } from "./TargetGroup";
 import { Node } from "./Node";
 import type { RoSGNode, SubRectSpace } from "../components/RoSGNode";
 import { Field } from "./Field";
@@ -330,8 +331,8 @@ export class ArrayGrid extends Group implements UITransition {
         if (fieldName === "content" && value instanceof ContentNode) {
             this.abortMotion();
             super.setValue(index, value, alwaysNotify, kind, sync);
-            this.itemComps.length = 0;
             this.refreshContent();
+            trimItemComponents(this.itemComps, this.content.length);
             this.resetFocusForNewContent(true);
             return;
         } else if (fieldName === "jumptoitem" && isNumberComp(value)) {

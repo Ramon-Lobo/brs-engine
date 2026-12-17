@@ -1,12 +1,55 @@
-import { AAMember, Interpreter, BrsBoolean, BrsType, Float, Int32, isNumberComp, IfDraw2D, Rect } from "brs-engine";
+import {
+    AAMember,
+    Interpreter,
+    BrsBoolean,
+    BrsString,
+    BrsType,
+    Float,
+    Int32,
+    isNumberComp,
+    IfDraw2D,
+    Rect,
+} from "brs-engine";
 import { FieldKind, FieldModel } from "../SGTypes";
 import { SGNodeType } from ".";
 import { Group } from "./Group";
+import { Node } from "./Node";
+import { Timer } from "./Timer";
+import { AnimationBase } from "./AnimationBase";
 import { ContentNode } from "./ContentNode";
 import { TargetSet } from "./TargetSet";
 import { sgRoot } from "../SGRoot";
 import { createNode } from "../factory/NodeFactory";
 import { brsValueOf } from "../factory/Serializer";
+
+/**
+ * Stops every Timer and Animation under an item component that is being discarded, so it does not keep
+ * running (and firing its observers) from the engine's registry after nothing shows it any more.
+ */
+export function stopItemComponentRunners(node: Node) {
+    if (node instanceof Timer) {
+        node.setValue("control", new BrsString("stop"));
+    } else if (node instanceof AnimationBase) {
+        node.stop();
+    }
+    for (const child of node.getNodeChildren()) {
+        if (child instanceof Node) {
+            stopItemComponentRunners(child);
+        }
+    }
+}
+
+/**
+ * Keeps the first `count` item components of a list so they are rebound to the new content (a device
+ * reuses its item nodes), and discards the ones beyond it after stopping what they started.
+ */
+export function trimItemComponents(itemComps: Group[], count: number) {
+    for (const itemComp of itemComps.splice(count)) {
+        if (itemComp) {
+            stopItemComponentRunners(itemComp);
+        }
+    }
+}
 
 /**
  * TargetGroup maps the items of its `content` ContentNode onto the rectangular regions defined by a
@@ -67,8 +110,8 @@ export class TargetGroup extends Group {
         const fieldName = index.toLowerCase();
         if (fieldName === "content" && value instanceof ContentNode) {
             super.setValue(index, value, alwaysNotify, kind, sync);
-            this.itemComps.length = 0;
             this.refreshContent();
+            trimItemComponents(this.itemComps, this.content.length);
             // Initialize focus on the first item. setFocusedItem() short-circuits when the index is
             // unchanged, so seed the focus fields directly to leave currFocusItemIndex at 0 (not -1).
             this.focusIndex = 0;
