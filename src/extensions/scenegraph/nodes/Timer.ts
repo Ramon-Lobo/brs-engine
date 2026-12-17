@@ -17,6 +17,8 @@ export class Timer extends Node {
     /** Set by `sgRoot.trackTimer` when the Timer starts (see `StartStamped`). */
     startSeq = 0;
     startLabel = "";
+    /** The test label current when this node was constructed (see `StartStamped`). */
+    readonly createdLabel: string = sgRoot.currentStartLabel;
     startFile?: string;
     startLine?: number;
     private lastFireTime: number;

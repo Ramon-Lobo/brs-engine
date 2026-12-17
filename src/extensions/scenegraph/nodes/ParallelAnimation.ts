@@ -1,4 +1,4 @@
-import { AAMember, BrsString, isBrsString } from "brs-engine";
+import { AAMember, isBrsString } from "brs-engine";
 import { AnimationBase } from "./AnimationBase";
 import { SGNodeType } from ".";
 import { FieldKind } from "../SGTypes";
@@ -111,7 +111,7 @@ export class ParallelAnimation extends AnimationBase {
             if (control === "resume" && !child.isPaused()) {
                 continue;
             }
-            child.setValue("control", new BrsString(control));
+            this.relayControl(child, control);
         }
     }
 }

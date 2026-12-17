@@ -140,6 +140,7 @@ export class SGRoot {
     private _startSeq: number = 0;
     /** Label stamped on everything started now (the running test), set by the BrsLeftovers node. */
     private _startLabel: string = "";
+    private _inheritedStart?: StartStamped;
     private _clockMinute: number = Math.floor(sgClock.now() / 60000);
     private readonly _animations: Set<AnimationBase>;
     private readonly _transitions: Set<UITransition> = new Set();
@@ -1122,11 +1123,38 @@ export class SGRoot {
         item.startSeq = ++this._startSeq;
         item.startLabel = this._startLabel;
         // The statement that started it: the interpreter's current location (two reads, nothing formatted).
+        // An animation started by its parent container takes the parent's start location (unset when the parent had none).
+        const inherited = this._inheritedStart;
+        if (inherited) {
+            item.startFile = inherited.startFile;
+            item.startLine = inherited.startLine;
+            return;
+        }
         const loc = this._interpreter?.location;
         if (loc && loc.start.line > 0 && loc.file) {
             item.startFile = loc.file;
             item.startLine = loc.start.line;
         }
+    }
+
+    /**
+     * Runs `start` with every item it stamps taking the file and line of `parent` instead of the interpreter's
+     * location. A container animation starts its children from the render loop (when one finishes, or on repeat),
+     * where the interpreter is parked in whatever called the wait, not in the code that started the container.
+     */
+    startAsChildOf<T>(parent: StartStamped, start: () => T): T {
+        const previous = this._inheritedStart;
+        this._inheritedStart = parent;
+        try {
+            return start();
+        } finally {
+            this._inheritedStart = previous;
+        }
+    }
+
+    /** The label stamped on whatever starts now (the running test's name). */
+    get currentStartLabel(): string {
+        return this._startLabel;
     }
 
     /** The start counter now: everything started later has a higher `startSeq`. */

@@ -1,7 +1,7 @@
 import { AAMember, BrsString, BrsType, Int32, isBrsString, toAssociativeArray } from "brs-engine";
 import { Node } from "./Node";
 import { sgRoot } from "../SGRoot";
-import { FieldKind, FieldModel } from "../SGTypes";
+import { FieldKind, FieldModel, StartStamped } from "../SGTypes";
 import { SGNodeType } from ".";
 
 /**
@@ -14,12 +14,14 @@ import { SGNodeType } from ".";
  *
  * Fields (all in the render thread's registry; Timers inside Task threads are not seen):
  * - `label`: set before each test; everything that starts afterwards is stamped with it.
+ * - `label` is also what `createdLabel` records for a Timer or Animation when it is constructed (a Task reports its
+ *   start label there); an item can be started under a later label than the one it was created under.
  * - `ignoreIdPrefix`: Timers and Animations whose `id` starts with this are not reported or stopped (a caller's
  *   own machinery, such as the test framework's one-shot Timers).
  * - `mark` (read only): `action = "mark"` stores the current start counter here.
  * - `action`: `"mark"`, `"report"` (the items started after `mark` and still running), `"stop"` (the same
  *   items, stopped without notifying observers) or `"release"` (see below). `report` and `stop` release too. Writing it fills `result`.
- * - `result`: `{ timers, animations, tasks, total, stopped, items: [{ kind, type, id, label, file, line }], released }`, or the
+ * - `result`: `{ timers, animations, tasks, total, stopped, items: [{ kind, type, id, label, createdLabel, file, line }], released }`, or the
  *   same for what was stopped. `file` and `line` name the statement that started the item (the interpreter's
  *   location at that moment) and are absent when the interpreter had none.
  */
@@ -79,6 +81,7 @@ export class BrsLeftovers extends Node {
                 type: (item as Node).nodeSubtype,
                 id: String((item as Node).getValueJS("id") ?? ""),
                 label: item.startLabel,
+                createdLabel: (item as StartStamped).createdLabel ?? item.startLabel,
                 ...(located ? { file: item.startFile, line: item.startLine } : {}),
             };
         });

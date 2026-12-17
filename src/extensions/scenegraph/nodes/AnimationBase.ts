@@ -22,6 +22,8 @@ export abstract class AnimationBase extends Node {
     /** Set by `sgRoot.trackAnimation` when the animation starts (see `StartStamped`). */
     startSeq = 0;
     startLabel = "";
+    /** The test label current when this node was constructed (see `StartStamped`). */
+    readonly createdLabel: string = sgRoot.currentStartLabel;
     startFile?: string;
     startLine?: number;
     private lastUpdateTime: number = 0;
@@ -92,6 +94,11 @@ export abstract class AnimationBase extends Node {
             default:
                 break;
         }
+    }
+
+    /** Sends a control to a child animation; whatever it starts reports this container's start location. */
+    protected relayControl(child: AnimationBase, control: string) {
+        sgRoot.startAsChildOf(this, () => child.setValue("control", new BrsString(control)));
     }
 
     /**

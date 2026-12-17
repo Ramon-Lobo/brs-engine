@@ -294,6 +294,8 @@ export type FreshFieldState = {
 export interface StartStamped {
     startSeq: number;
     startLabel: string;
+    /** Label current when the node was constructed (a Timer or Animation); `startLabel` is the one at start. */
+    createdLabel?: string;
     /** File and line of the statement that started it; unset when the interpreter had no location. */
     startFile?: string;
     startLine?: number;

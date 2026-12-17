@@ -140,7 +140,7 @@ describe("BrsLeftovers", () => {
 
         const report = act(h, "report");
         expect(report.total).toBe(1);
-        expect(report.items).toEqual([{ kind: "timer", type: "Timer", id: "heartbeat", label: "" }]);
+        expect(report.items).toEqual([{ kind: "timer", type: "Timer", id: "heartbeat", label: "", createdLabel: "" }]);
 
         const stopped = act(h, "stop");
         expect(stopped.total).toBe(1);
@@ -189,5 +189,67 @@ describe("BrsLeftovers", () => {
         startTimer();
         act(h, "mark");
         expect(h.getValueJS("mark")).toBe(sgRoot.leftoverMark);
+    });
+
+    test("an item started under a later label also reports the label it was created under", () => {
+        const h = harness();
+        act(h, "mark");
+        h.setValue("label", str("builder > builds a widget"));
+        const timer = SGNodeFactory.createNode("Timer");
+        timer.setValue("duration", new Float(1));
+        const anim = SGNodeFactory.createNode("Animation");
+        h.setValue("label", str("unrelated > sets a field"));
+        timer.setValue("control", str("start"));
+        anim.setValue("control", str("start"));
+
+        const items = act(h, "report").items;
+        expect(items.map((i) => [i.kind, i.label, i.createdLabel])).toEqual([
+            ["timer", "unrelated > sets a field", "builder > builds a widget"],
+            ["animation", "unrelated > sets a field", "builder > builds a widget"],
+        ]);
+    });
+
+    test("an animation the container starts reports the container's start location, or none", () => {
+        const saved = sgRoot._interpreter;
+        const at = (file, line) => ({ location: { file, start: { line, column: 1 }, end: { line, column: 9 } } });
+        const h = harness();
+        act(h, "mark");
+        const make = (type, ...children) => {
+            const node = SGNodeFactory.createNode(type);
+            children.forEach((c) => node.appendChildToParent(c));
+            return node;
+        };
+        const leaf = (duration) => {
+            const a = SGNodeFactory.createNode("Animation");
+            a.setValue("duration", new Float(duration));
+            return a;
+        };
+        const located = make("SequentialAnimation", leaf(0.1), leaf(5));
+        const unlocated = make("SequentialAnimation", leaf(0.1), leaf(5));
+        const parallel = make("ParallelAnimation", leaf(5), leaf(5));
+        try {
+            sgRoot._interpreter = at("pkg:/components/Anim.brs", 6);
+            located.setValue("control", str("start"));
+            parallel.setValue("control", str("start"));
+            sgRoot._interpreter = at("", 0);
+            unlocated.setValue("control", str("start"));
+            // The first child finishes and the engine starts the second while the interpreter is in the runner.
+            fakeNow += 200;
+            sgRoot._interpreter = at("pkg:/source/rooibos/TestRunner.brs", 224);
+            sgRoot.processAnimations();
+            sgRoot.processAnimations();
+        } finally {
+            sgRoot._interpreter = saved;
+        }
+        const second = (seq) => seq.children[1];
+        const report = act(h, "report").items;
+        expect(second(located).startFile).toBe("pkg:/components/Anim.brs");
+        expect(second(located).startLine).toBe(6);
+        expect(second(unlocated).startFile).toBeUndefined();
+        expect(second(unlocated).startLine).toBeUndefined();
+        for (const child of parallel.children) {
+            expect([child.startFile, child.startLine]).toEqual(["pkg:/components/Anim.brs", 6]);
+        }
+        expect(report.some((i) => i.file === "pkg:/source/rooibos/TestRunner.brs")).toBe(false);
     });
 });

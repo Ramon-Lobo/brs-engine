@@ -82,7 +82,7 @@ export class SequentialAnimation extends AnimationBase {
         }
         const child = this.children[index];
         if (child instanceof AnimationBase) {
-            child.setValue("control", new BrsString(control));
+            this.relayControl(child, control);
         }
     }
 
@@ -93,7 +93,7 @@ export class SequentialAnimation extends AnimationBase {
         if (this.currentChildIndex >= 0 && this.currentChildIndex < this.children.length) {
             const child = this.children[this.currentChildIndex];
             if (child instanceof AnimationBase) {
-                child.setValue("control", new BrsString("start"));
+                this.relayControl(child, "start");
             }
         } else if (this.getValueJS("repeat") as boolean) {
             this.currentChildIndex = 0;
